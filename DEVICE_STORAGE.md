@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.6 — device storage and club operations
+# PitchPilot Club Edition 4.7 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
 
@@ -27,6 +27,12 @@ Club data includes squads, player profiles and photographs, tactics, training se
 - Matchday team sheets are generated from the players selected on the pitch. They include player photographs, squad numbers, roles, captain and entered match staff.
 - The season dashboard calculates summaries from club-entered fixtures and events. It is not an official league table or live competition feed.
 
+
+## Matchday Command Centre
+
+Matchday official appointments, team staff assignments and the ten-point operational readiness checklist are saved in the active device workspace. The existing matchday team selection and player availability records remain the source for the selection validation indicators. New matchday data is stored through the same device-scoped persistence and encrypted workspace/backup process. No hosted database or cloud sync is used.
+
+Official names and appointments are entered by club staff and are not checked against an association or competition appointment system. Checklist completion is an operational aid, not a certification that a fixture is compliant with competition rules.
 
 ## Match preparation and opposition analysis
 
