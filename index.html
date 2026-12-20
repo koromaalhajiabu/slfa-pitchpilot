@@ -807,7 +807,7 @@
       const [showOpponent, setShowOpponent] = useState(true);
       const [showHeatmap, setShowHeatmap] = useState(false);
       const [boardLayout, setBoardLayout] = useState('vertical'); // 'vertical' or 'horizontal'
-      const [ballPos, setBallPos] = useState({ x: 50, y: 50 });
+      const [ballPos, setBallPos] = useState(() => readPitchPilotStorage('pitchpilot_elite_ball_position', { x: 50, y: 50 }));
       const [selectedPlayer, setSelectedPlayer] = useState(null);
       const [pitchStyle, setPitchStyle] = useState('classic');
 
@@ -815,7 +815,7 @@
       const [isClockRunning, setIsClockRunning] = useState(false);
 
       const [isRecording, setIsRecording] = useState(false);
-      const [animationSteps, setAnimationSteps] = useState([]);
+      const [animationSteps, setAnimationSteps] = useState(() => readPitchPilotStorage('pitchpilot_elite_animation_steps', []));
       const [isPlaying, setIsPlaying] = useState(false);
       const [frameNote, setFrameNote] = useState('');
 
@@ -833,7 +833,7 @@
       const [playbackSpeed, setPlaybackSpeed] = useState(1);
 
 
-      const [lines, setLines] = useState([]);
+      const [lines, setLines] = useState(() => readPitchPilotStorage('pitchpilot_elite_tactical_lines', []));
       const [isDrawing, setIsDrawing] = useState(false);
       const [currentLine, setCurrentLine] = useState(null);
 
@@ -842,6 +842,18 @@
       useEffect(() => {
         localStorage.setItem('pitchpilot_elite_match_info', JSON.stringify(matchInfo));
       }, [matchInfo]);
+
+      useEffect(() => {
+        localStorage.setItem('pitchpilot_elite_ball_position', JSON.stringify(ballPos));
+      }, [ballPos]);
+
+      useEffect(() => {
+        localStorage.setItem('pitchpilot_elite_animation_steps', JSON.stringify(animationSteps));
+      }, [animationSteps]);
+
+      useEffect(() => {
+        localStorage.setItem('pitchpilot_elite_tactical_lines', JSON.stringify(lines));
+      }, [lines]);
 
       useEffect(() => {
         localStorage.setItem('pitchpilot_elite_match_stats', JSON.stringify(matchStats));
