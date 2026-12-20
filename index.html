@@ -1004,7 +1004,7 @@
           '<header><div class="muted">PITCHPILOT ELITE 2.0 · TECHNICAL MATCH REPORT</div><h1>' + reportTitle + '</h1><div class="muted">' + safe(matchInfo.competition || 'Competition') + ' · ' + safe(matchInfo.date || '') + (matchInfo.venue ? ' · ' + safe(matchInfo.venue) : '') + '</div><div class="score">' + safe(matchInfo.homeScore || 0) + ' — ' + safe(matchInfo.awayScore || 0) + '</div></header>' +
           '<div class="grid"><section class="card"><h2>Match indicators</h2><table>' + statRows + '</table></section><section class="card"><h2>Technical notes</h2><p>' + (safe(analysisNotes).replace(/\n/g, '<br>') || 'No technical notes recorded.') + '</p><h2>Saved drill frames</h2><p>' + animationSteps.length + ' frame(s) saved.</p><ul>' + (frameRows || '<li>No drill frames saved.</li>') + '</ul></section></div>' +
           '<h2>Squad register</h2><table><thead><tr><th>No.</th><th>Player</th><th>Position</th><th>Match status</th><th>Apps</th><th>Goals</th><th>Assists</th></tr></thead><tbody>' + rosterRows + '</tbody></table>' +
-          '<footer>Generated locally by PitchPilot Elite 2.0. Review all figures before official submission.</footer><p class="no-print muted">Use your browser print dialog and choose “Save as PDF” to create a PDF copy.</p><script>window.onload=function(){setTimeout(function(){window.print()},350)};</script></body></html>');
+          '<footer>Generated locally by PitchPilot Elite 2.0. Review all figures before official submission.</footer><p class="no-print muted">Use your browser print dialog and choose “Save as PDF” to create a PDF copy.</p><script>window.onload=function(){setTimeout(function(){window.print()},350)};<\\/script></body></html>');
         reportWindow.document.close();
       };
 
@@ -1185,7 +1185,7 @@
                 <button onClick={playSequence} disabled={animationSteps.length === 0 || isPlaying} className="btn btn-blue">
                   {isPlaying ? 'Playing...' : 'Play'}
                 </button>
-                <button onClick={() => { setAnimationSteps([]); setLines([]); }} className="btn-text">Clear</button>
+                <button onClick={() => { setAnimationSteps([]); setLines([]); setIsPlaying(false); setPlaybackIndex(0); }} className="btn-text">Clear</button>
               </div>
             </div>
 
