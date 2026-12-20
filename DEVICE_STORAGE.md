@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.5 — device storage and club operations
+# PitchPilot Club Edition 4.6 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
 
@@ -26,6 +26,13 @@ Club data includes squads, player profiles and photographs, tactics, training se
 - Availability is a club-recorded selection status, not a medical diagnosis.
 - Matchday team sheets are generated from the players selected on the pitch. They include player photographs, squad numbers, roles, captain and entered match staff.
 - The season dashboard calculates summaries from club-entered fixtures and events. It is not an official league table or live competition feed.
+
+
+## Match preparation and opposition analysis
+
+Opposition profiles, pre-match objectives and tactical instructions, player-specific assignments, set-piece plans and printable match dossiers are stored through the active workspace's device-scoped storage layer. They are included in the same IndexedDB persistence, workspace encryption and encrypted backup process as the other club records. They are not uploaded or synchronised.
+
+Scouting information is entered by club staff and should be checked against recent footage and reliable match observations. The app does not provide automated video analysis, opponent-data feeds or verified player intelligence. The print dossier is generated locally by the browser's print function.
 
 ## Advanced tactical intelligence
 
