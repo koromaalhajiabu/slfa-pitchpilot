@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Club Edition 4.6",
+  "name": "PitchPilot Club Edition 4.7",
   "short_name": "PitchPilot",
-  "description": "Device-first football club management with opposition scouting, pre-match planning, player assignments, set-piece preparation, 17 tactical formations and encrypted local storage.",
+  "description": "Device-first football club workspace with matchday command centre, team selection, player availability, officials, staff assignments and operational readiness checklist.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
