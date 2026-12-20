@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.3
+# PitchPilot Club Edition 4.4
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
@@ -20,6 +20,14 @@ Upload a player's original JPG, PNG or WebP file (up to 4 MB) in Player Customiz
 Changing a player's name, shirt number, position, availability or statistics preserves their photo. Formation changes and tactical drill playback also preserve the latest player profile data. Photos are included in the device's encrypted backups and are protected by workspace encryption when enabled.
 
 Use photographs only where the club has the appropriate permission. Images remain on the local device and may increase storage usage.
+
+## 4.4 — Official formation library and custom tactics
+
+- Tactical board includes 17 official formation presets: 4-3-3, 4-4-2, 4-2-3-1, 4-1-4-1, 4-4-1-1, 4-1-2-1-2 diamond, 4-2-2-2, 4-3-2-1, 3-4-3, 3-5-2, 3-4-2-1, 3-4-1-2, 3-2-4-1, 3-1-4-2, 5-3-2, 5-4-1 and 5-2-3.
+- Each preset lays out a goalkeeper and ten outfield positions. Coaches can move players after applying a preset.
+- Formation Guide displays tactical summaries and allows one-click selection.
+- Save Formation stores a custom 11-player shape in the current device workspace. Saved custom formations can be selected or deleted locally.
+- Formation changes preserve player profile information and original player photos by matching existing squad records.
 
 ## 4.3 — Professional club identity and player intelligence
 
