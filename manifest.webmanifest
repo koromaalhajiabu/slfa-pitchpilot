@@ -1,14 +1,14 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Ultimate Pro",
+  "name": "PitchPilot Elite 2.0",
   "short_name": "PitchPilot",
-  "description": "Tactical pitch board for planning formations and player positions. Works offline once installed.",
+  "description": "Football tactical workspace with squad management, player profiles, match analysis, animated drills and printable reports. Works offline once installed.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#020617",
-  "theme_color": "#007229",
+  "background_color": "#07111d",
+  "theme_color": "#087847",
   "icons": [
     {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
