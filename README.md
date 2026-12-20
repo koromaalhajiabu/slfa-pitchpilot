@@ -1,19 +1,37 @@
-# PitchPilot Club Edition 4.1
+# PitchPilot Club Edition 4.2
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
-## 4.1 data protection milestone
+## 4.2 — Club operations, season planning and player identity
+
+The club operations modules include:
+
+- **Fixtures:** plan league, cup and friendly matches, venues, kick-off times, statuses and club-perspective results.
+- **Training planner:** schedule sessions, set coaching themes and objectives, assign coaches, and track session completion.
+- **Player availability:** maintain selection statuses such as available, doubtful, unavailable, suspended or injured, with club notes.
+- **Training attendance:** record present, late, absent and excused against each planned session.
+- **Matchday management:** choose the starting XI and substitutes, assign a captain and record matchday staff details, then print a club team sheet.
+- **Season dashboard:** calculate wins, draws, losses, points, goals for/against, training completion, attendance and leading goal contributors from records entered by the club.
+
+## Original player photographs
+
+Upload a player's original JPG, PNG or WebP file (up to 4 MB) in Player Customization. PitchPilot stores the image data in the player's local profile without resizing, cropping or changing the image. It appears in the squad list, on the tactical pitch and on printable matchday team sheets.
+
+Changing a player's name, shirt number, position, availability or statistics preserves their photo. Formation changes and tactical drill playback also preserve the latest player profile data. Photos are included in the device's encrypted backups and are protected by workspace encryption when enabled.
+
+Use photographs only where the club has the appropriate permission. Images remain on the local device and may increase storage usage.
+
+## 4.1 data protection
 
 - IndexedDB is the primary store for club/team records, with automatic migration from the 4.0 local browser store.
 - Each club workspace can be encrypted at rest using a club-managed passphrase (AES-GCM-256; PBKDF2-SHA-256 key derivation).
 - Up to five automatic local recovery snapshots are retained per workspace.
 - Device exports are encrypted before download and require a separate backup passphrase.
 - Storage health reports browser usage/quota and persistent-storage status where supported.
-- Existing workspace IDs and local records are preserved through the migration.
 
 ## How clubs should use it
 
-Open **Club & Device** to manage club identity, teams, season and device storage. Enable workspace encryption for each club and keep the passphrase safe. Create an encrypted backup regularly, storing the backup file and passphrase separately. To move records to another phone or computer, restore the encrypted backup on that device.
+Open **Club & Device** to manage club identity and data protection. Create fixtures and training sessions, update player availability, mark attendance, and prepare matchday selections. Enable workspace encryption and create regular encrypted backups, storing the passphrases separately.
 
 ## Important limitations
 
@@ -23,7 +41,7 @@ Open **Club & Device** to manage club identity, teams, season and device storage
 - Local snapshots remain on the same device and cannot replace off-device backups.
 - Browser storage can still be cleared or lost. Requesting persistent storage is subject to browser approval and is not a guarantee.
 - Multiple workspaces in one browser profile do not provide separate login permissions. Use a dedicated device or browser profile for each club.
-- Legacy version-1 JSON backups can still be imported, but new exports are encrypted.
-- Large-scale photo/video media storage has not been implemented as a separate IndexedDB media library.
+- League standings and season statistics are calculated from information entered by the club; PitchPilot does not connect to official competition feeds.
+- Player photos are limited to 4 MB each in the current profile uploader.
 
 See [DEVICE_STORAGE.md](./DEVICE_STORAGE.md) for the storage and recovery guide.
