@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.4 — device storage and club operations
+# PitchPilot Club Edition 4.5 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
 
@@ -26,6 +26,10 @@ Club data includes squads, player profiles and photographs, tactics, training se
 - Availability is a club-recorded selection status, not a medical diagnosis.
 - Matchday team sheets are generated from the players selected on the pitch. They include player photographs, squad numbers, roles, captain and entered match staff.
 - The season dashboard calculates summaries from club-entered fixtures and events. It is not an official league table or live competition feed.
+
+## Advanced tactical intelligence
+
+The Tactical Studio adds visual positional adjustments for attacking phases, defensive blocks, high pressing, compactness, counter-attacks and wide transitions. It includes high-press, mid-block and low-block selections; quick-counter, possession and direct transition strategies; and full-back overlap, inside-forward and midfield-overload movement patterns. Coaches can compare the active XI's line counts with another standard formation and store a tactical brief locally. These are coaching templates, not automated performance analysis or a guarantee of tactical effectiveness. Coaches must review and adjust the board for their players and match context. All settings remain in the encrypted device workspace; no cloud sync is used.
 
 ## Tactical formation library
 
