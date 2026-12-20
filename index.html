@@ -578,6 +578,123 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
 
+  
+    /* Elite 2.0 workspace modules */
+    .elite-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .45rem;
+      margin: .65rem 0 .85rem;
+    }
+    .elite-metric {
+      min-width: 0;
+      padding: .62rem .55rem;
+      border: 1px solid rgba(148,163,184,.16);
+      border-radius: .7rem;
+      background: linear-gradient(145deg, rgba(25,46,65,.88), rgba(9,22,36,.9));
+    }
+    .elite-metric strong { display: block; color: #f2f8fc; font-size: 1.12rem; line-height: 1.15; letter-spacing: -.04em; }
+    .elite-metric span { display: block; margin-top: .18rem; color: #8fa5b9; font-size: .52rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .elite-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: .28rem;
+      padding: .28rem;
+      margin: .3rem 0 .8rem;
+      border: 1px solid rgba(148,163,184,.17);
+      border-radius: .75rem;
+      background: rgba(3,12,22,.72);
+    }
+    .elite-tab {
+      min-width: 0;
+      padding: .52rem .22rem;
+      border: 1px solid transparent;
+      border-radius: .5rem;
+      background: transparent;
+      color: #91a6ba;
+      font-size: .58rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .elite-tab.active {
+      border-color: rgba(39,209,127,.24);
+      background: linear-gradient(135deg, rgba(20,139,85,.25), rgba(10,75,54,.2));
+      color: #75e8ae;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .elite-panel {
+      padding: .78rem;
+      border: 1px solid rgba(148,163,184,.17);
+      border-radius: .82rem;
+      background: linear-gradient(145deg, rgba(14,31,47,.94), rgba(7,19,31,.94));
+      margin-bottom: .8rem;
+    }
+    .elite-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; margin-bottom:.65rem; }
+    .elite-panel-head h3 { color:#edf5fb; font-size:.78rem; font-weight:800; letter-spacing:-.02em; }
+    .elite-panel-head p { margin-top:.2rem; color:#8fa5b9; font-size:.58rem; line-height:1.45; }
+    .elite-count {
+      flex:0 0 auto;
+      padding:.22rem .42rem;
+      border:1px solid rgba(39,209,127,.2);
+      border-radius:999px;
+      background:rgba(39,209,127,.08);
+      color:#75e8ae;
+      font-size:.56rem;
+      font-weight:800;
+    }
+    .elite-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+    .elite-form-grid .wide { grid-column:1 / -1; }
+    .elite-form-grid input, .elite-form-grid select, .elite-panel textarea { width:100%; min-width:0; }
+    .elite-add-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(3.2rem,.55fr) minmax(0,1fr) auto; gap:.35rem; align-items:end; }
+    .elite-add-row .input-group { min-width:0; }
+    .elite-add-row input, .elite-add-row select { width:100%; min-width:0; }
+    .elite-player-list { display:flex; flex-direction:column; gap:.34rem; margin-top:.65rem; }
+    .elite-player-item { display:flex; align-items:center; gap:.4rem; padding:.42rem; border:1px solid rgba(148,163,184,.13); border-radius:.58rem; background:rgba(4,14,25,.56); }
+    .elite-player-select { display:flex; align-items:center; flex:1 1 auto; min-width:0; gap:.45rem; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+    .elite-jersey { display:grid; place-items:center; width:1.8rem; height:1.8rem; flex:0 0 auto; border:1px solid rgba(103,179,229,.32); border-radius:.52rem; background:linear-gradient(145deg,#246da6,#123e67); color:#f3faff; font-size:.63rem; font-weight:900; }
+    .elite-player-copy { display:flex; flex-direction:column; gap:.1rem; min-width:0; }
+    .elite-player-copy strong { overflow:hidden; color:#e9f2f8; font-size:.64rem; text-overflow:ellipsis; white-space:nowrap; }
+    .elite-player-copy span { color:#8299ad; font-size:.54rem; }
+    .elite-status { flex:0 0 auto; padding:.2rem .36rem; border-radius:999px; background:rgba(39,209,127,.1); color:#66dda0; font-size:.5rem; font-weight:800; }
+    .elite-status.bench { background:rgba(148,163,184,.1); color:#9badbe; }
+    .elite-remove { padding:.25rem .36rem; border:1px solid rgba(239,68,68,.17); border-radius:.4rem; background:rgba(127,29,29,.14); color:#e99b9b; font-size:.52rem; cursor:pointer; }
+    .elite-inline-note { margin-top:.48rem; color:#7f96aa; font-size:.55rem; line-height:1.45; }
+    .elite-stat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.48rem; }
+    .elite-stat-grid .input-group input { width:100%; }
+    .elite-score-row { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:.4rem; align-items:end; }
+    .elite-score-separator { align-self:center; padding-top:.9rem; color:#7990a5; font-weight:900; }
+    .elite-kpi-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.38rem; margin-top:.6rem; }
+    .elite-kpi { padding:.5rem .35rem; border:1px solid rgba(148,163,184,.13); border-radius:.55rem; background:rgba(3,12,22,.46); text-align:center; }
+    .elite-kpi strong { display:block; color:#eaf4fa; font-size:.84rem; }
+    .elite-kpi span { display:block; margin-top:.16rem; color:#849aaf; font-size:.48rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+    .elite-drill-actions { display:flex; flex-wrap:wrap; gap:.35rem; margin:.55rem 0; }
+    .elite-drill-actions .btn { flex:1 1 auto; }
+    .elite-frame-list { display:flex; flex-direction:column; gap:.35rem; max-height:15rem; overflow:auto; margin-top:.6rem; }
+    .elite-frame {
+      display:flex; align-items:center; gap:.4rem; padding:.42rem;
+      border:1px solid rgba(148,163,184,.15); border-radius:.55rem; background:rgba(3,12,22,.45);
+    }
+    .elite-frame.current { border-color:rgba(39,209,127,.48); background:rgba(10,87,57,.16); }
+    .elite-frame-main { flex:1 1 auto; min-width:0; border:0; background:transparent; color:#dce8f2; text-align:left; cursor:pointer; }
+    .elite-frame-main strong { display:block; color:#dce8f2; font-size:.59rem; }
+    .elite-frame-main span { display:block; overflow:hidden; margin-top:.1rem; color:#8197aa; font-size:.52rem; text-overflow:ellipsis; white-space:nowrap; }
+    .elite-frame-index { display:grid; place-items:center; width:1.45rem; height:1.45rem; flex:0 0 auto; border-radius:.42rem; background:#20374b; color:#cfe1ef; font-size:.55rem; font-weight:900; }
+    .elite-report-preview { padding:.65rem; border:1px dashed rgba(148,163,184,.24); border-radius:.62rem; background:rgba(3,12,22,.42); color:#9aafc1; font-size:.59rem; line-height:1.55; }
+    .elite-report-preview strong { color:#eaf4fa; }
+    .elite-empty { padding:.8rem .55rem; border:1px dashed rgba(148,163,184,.2); border-radius:.55rem; color:#8298ac; font-size:.59rem; text-align:center; line-height:1.5; }
+    .elite-action-full { width:100%; margin-top:.55rem; }
+    .elite-help { margin-top:.5rem; color:#8096a9; font-size:.54rem; line-height:1.5; }
+    .elite-panel label { color:#91a7ba; font-size:.56rem; font-weight:700; }
+    .elite-panel textarea { min-height:5rem; resize:vertical; line-height:1.45; }
+    @media(max-width:639px) {
+      .elite-panel { padding:.68rem; }
+      .elite-add-row { grid-template-columns:minmax(0,1.5fr) minmax(3rem,.55fr); }
+      .elite-add-row .input-group:nth-child(3) { grid-column:1 / 2; }
+      .elite-add-row .btn { grid-column:2 / 3; min-height:2rem; }
+      .elite-player-item { gap:.3rem; }
+      .elite-jersey { width:1.65rem; height:1.65rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -663,6 +780,21 @@
       halfpitch: { class: 'pitch-halfpitch', name: 'Training Half-Pitch' }
     };
 
+
+    function readPitchPilotStorage(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        console.warn('PitchPilot could not read saved data:', key, error);
+        return fallback;
+      }
+    }
+
+    const escapePitchPilotHTML = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+
     function App() {
       const [players, setPlayers] = useState(() => {
         const saved = localStorage.getItem('pitchpilot_premium_players');
@@ -687,11 +819,59 @@
       const [isPlaying, setIsPlaying] = useState(false);
       const [frameNote, setFrameNote] = useState('');
 
+      const [activeWorkspaceTab, setActiveWorkspaceTab] = useState('squad');
+      const [playerDraft, setPlayerDraft] = useState({ name: '', number: '', role: 'Midfielder' });
+      const [matchInfo, setMatchInfo] = useState(() => readPitchPilotStorage('pitchpilot_elite_match_info', {
+        homeTeam: 'Home Team', awayTeam: 'Opposition', competition: 'Friendly', date: new Date().toISOString().slice(0, 10),
+        venue: '', homeScore: 0, awayScore: 0
+      }));
+      const [matchStats, setMatchStats] = useState(() => readPitchPilotStorage('pitchpilot_elite_match_stats', {
+        possession: 50, shots: 0, shotsOnTarget: 0, corners: 0, passesCompleted: 0, passesAttempted: 0, tackles: 0, fouls: 0
+      }));
+      const [analysisNotes, setAnalysisNotes] = useState(() => readPitchPilotStorage('pitchpilot_elite_analysis_notes', ''));
+      const [playbackIndex, setPlaybackIndex] = useState(0);
+      const [playbackSpeed, setPlaybackSpeed] = useState(1);
+
+
       const [lines, setLines] = useState([]);
       const [isDrawing, setIsDrawing] = useState(false);
       const [currentLine, setCurrentLine] = useState(null);
 
       const pitchRef = useRef(null);
+
+      useEffect(() => {
+        localStorage.setItem('pitchpilot_elite_match_info', JSON.stringify(matchInfo));
+      }, [matchInfo]);
+
+      useEffect(() => {
+        localStorage.setItem('pitchpilot_elite_match_stats', JSON.stringify(matchStats));
+      }, [matchStats]);
+
+      useEffect(() => {
+        localStorage.setItem('pitchpilot_elite_analysis_notes', JSON.stringify(analysisNotes));
+      }, [analysisNotes]);
+
+      useEffect(() => {
+        if (!isPlaying || animationSteps.length === 0) return;
+        const step = animationSteps[playbackIndex];
+        if (step) {
+          setPlayers(step.players);
+          if (step.opponent) setOpponentPlayers(step.opponent);
+          if (step.ball) setBallPos(step.ball);
+          if (Array.isArray(step.lines)) setLines(step.lines);
+          if (step.note) setFrameNote(step.note);
+        }
+        const delay = Math.max(250, 1000 / playbackSpeed);
+        const timer = window.setTimeout(() => {
+          if (playbackIndex >= animationSteps.length - 1) {
+            setIsPlaying(false);
+          } else {
+            setPlaybackIndex(index => index + 1);
+          }
+        }, delay);
+        return () => window.clearTimeout(timer);
+      }, [isPlaying, playbackIndex, animationSteps, playbackSpeed]);
+
 
       useEffect(() => {
         localStorage.setItem('pitchpilot_premium_players', JSON.stringify(players));
@@ -747,40 +927,126 @@
         }));
       };
 
+
+      const updateMatchInfo = (field, value) => setMatchInfo(current => ({ ...current, [field]: value }));
+      const updateMatchStat = (field, value) => setMatchStats(current => ({ ...current, [field]: Math.max(0, Number(value) || 0) }));
+
+      const addSquadPlayer = (event) => {
+        event.preventDefault();
+        const name = playerDraft.name.trim();
+        const number = Number(playerDraft.number);
+        if (!name || !Number.isInteger(number) || number < 1 || number > 99) {
+          alert('Enter a player name and a shirt number from 1 to 99.');
+          return;
+        }
+        if (players.some(player => Number(player.number) === number)) {
+          alert('That shirt number is already in this squad.');
+          return;
+        }
+        const availableIds = players.map(player => Number(player.id)).filter(id => id > 0 && id < 100);
+        const nextId = Math.max(0, ...availableIds) + 1;
+        const player = {
+          id: nextId, name, number, role: playerDraft.role.trim() || 'Player',
+          x: 50, y: 50, onPitch: false, nationality: '', age: '',
+          preferredFoot: 'Right', appearances: 0, goals: 0, assists: 0
+        };
+        setPlayers(current => [...current, player]);
+        setSelectedPlayer(player);
+        setPlayerDraft({ name: '', number: '', role: 'Midfielder' });
+      };
+
+      const removeSquadPlayer = (id) => {
+        const player = players.find(item => item.id === id);
+        if (!player) return;
+        if (!window.confirm('Remove ' + player.name + ' from this squad?')) return;
+        setPlayers(current => current.filter(item => item.id !== id));
+        if (selectedPlayer && selectedPlayer.id === id) setSelectedPlayer(null);
+      };
+
+      const applyAnimationFrame = (index) => {
+        const step = animationSteps[index];
+        if (!step) return;
+        setPlayers(step.players);
+        if (step.opponent) setOpponentPlayers(step.opponent);
+        if (step.ball) setBallPos(step.ball);
+        if (Array.isArray(step.lines)) setLines(step.lines);
+        if (step.note) setFrameNote(step.note);
+        setPlaybackIndex(index);
+        setIsPlaying(false);
+      };
+
+      const exportEliteReport = () => {
+        const safe = escapePitchPilotHTML;
+        const rosterRows = players.slice().sort((a, b) => Number(a.number) - Number(b.number)).map(player =>
+          '<tr><td>' + safe(player.number) + '</td><td>' + safe(player.name) + '</td><td>' + safe(player.role) + '</td><td>' + (player.onPitch ? 'Starting XI' : 'Bench') + '</td><td>' + safe(player.appearances || 0) + '</td><td>' + safe(player.goals || 0) + '</td><td>' + safe(player.assists || 0) + '</td></tr>'
+        ).join('');
+        const statRows = [
+          ['Possession', safe(matchStats.possession) + '%'],
+          ['Shots', safe(matchStats.shots)],
+          ['Shots on target', safe(matchStats.shotsOnTarget)],
+          ['Corners', safe(matchStats.corners)],
+          ['Passes completed / attempted', safe(matchStats.passesCompleted) + ' / ' + safe(matchStats.passesAttempted)],
+          ['Tackles', safe(matchStats.tackles)],
+          ['Fouls', safe(matchStats.fouls)]
+        ].map(row => '<tr><th>' + row[0] + '</th><td>' + row[1] + '</td></tr>').join('');
+        const frameRows = animationSteps.map((frame, index) =>
+          '<li><strong>Frame ' + (index + 1) + ':</strong> ' + safe(frame.note || 'Tactical position saved') + '</li>'
+        ).join('');
+        const reportTitle = safe(matchInfo.homeTeam || 'Home Team') + ' vs ' + safe(matchInfo.awayTeam || 'Opposition');
+        const reportWindow = window.open('', '_blank', 'noopener,noreferrer');
+        if (!reportWindow) {
+          alert('Allow pop-ups for PitchPilot to create the printable match report.');
+          return;
+        }
+        reportWindow.document.open();
+        reportWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PitchPilot Match Report</title><style>' +
+          'body{font:14px Arial,sans-serif;color:#142231;margin:32px;line-height:1.45}header{border-bottom:4px solid #087847;padding-bottom:14px;margin-bottom:20px}h1{font-size:25px;margin:0 0 5px}h2{font-size:16px;margin:24px 0 8px;color:#087847}.muted{color:#627487;font-size:12px}.score{font-size:24px;font-weight:800;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{border:1px solid #d7e0e8;border-radius:8px;padding:12px}table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:7px;border-bottom:1px solid #e4eaf0;text-align:left}th{background:#f2f6f8}ul{padding-left:20px}footer{margin-top:34px;border-top:1px solid #d7e0e8;padding-top:10px;color:#6b7c8c;font-size:11px}@media print{body{margin:15mm}.no-print{display:none}}</style></head><body>' +
+          '<header><div class="muted">PITCHPILOT ELITE 2.0 · TECHNICAL MATCH REPORT</div><h1>' + reportTitle + '</h1><div class="muted">' + safe(matchInfo.competition || 'Competition') + ' · ' + safe(matchInfo.date || '') + (matchInfo.venue ? ' · ' + safe(matchInfo.venue) : '') + '</div><div class="score">' + safe(matchInfo.homeScore || 0) + ' — ' + safe(matchInfo.awayScore || 0) + '</div></header>' +
+          '<div class="grid"><section class="card"><h2>Match indicators</h2><table>' + statRows + '</table></section><section class="card"><h2>Technical notes</h2><p>' + (safe(analysisNotes).replace(/\n/g, '<br>') || 'No technical notes recorded.') + '</p><h2>Saved drill frames</h2><p>' + animationSteps.length + ' frame(s) saved.</p><ul>' + (frameRows || '<li>No drill frames saved.</li>') + '</ul></section></div>' +
+          '<h2>Squad register</h2><table><thead><tr><th>No.</th><th>Player</th><th>Position</th><th>Match status</th><th>Apps</th><th>Goals</th><th>Assists</th></tr></thead><tbody>' + rosterRows + '</tbody></table>' +
+          '<footer>Generated locally by PitchPilot Elite 2.0. Review all figures before official submission.</footer><p class="no-print muted">Use your browser print dialog and choose “Save as PDF” to create a PDF copy.</p><script>window.onload=function(){setTimeout(function(){window.print()},350)};</script></body></html>');
+        reportWindow.document.close();
+      };
+
       const recordStep = () => {
         const stepData = {
           players: JSON.parse(JSON.stringify(players)),
           opponent: JSON.parse(JSON.stringify(opponentPlayers)),
           ball: { ...ballPos },
-          note: frameNote
+          note: frameNote,
+          lines: JSON.parse(JSON.stringify(lines))
         };
         setAnimationSteps([...animationSteps, stepData]);
         setFrameNote('');
       };
 
-      const playSequence = async () => {
+      const playSequence = () => {
         if (animationSteps.length === 0) return;
+        setPlaybackIndex(0);
         setIsPlaying(true);
-        for (let step of animationSteps) {
-          setPlayers(step.players);
-          if (step.opponent) setOpponentPlayers(step.opponent);
-          setBallPos(step.ball);
-          if (step.note) setFrameNote(step.note);
-          await new Promise(r => setTimeout(r, 1000));
-        }
-        setIsPlaying(false);
       };
 
-      const exportSnapshot = () => {
+      const exportSnapshot = async () => {
         if (!pitchRef.current) return;
-        const node = pitchRef.current;
-        import('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').catch(() => {});
-        window.html2canvas ? window.html2canvas(node).then(canvas => {
+        try {
+          if (!window.html2canvas) {
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+          }
+          const canvas = await window.html2canvas(pitchRef.current, { backgroundColor: null, scale: 2 });
           const link = document.createElement('a');
-          link.download = 'pitchpilot_premium_snapshot.png';
-          link.href = canvas.toDataURL();
+          link.download = 'pitchpilot-elite-tactical-board.png';
+          link.href = canvas.toDataURL('image/png');
           link.click();
-        }) : alert("Snapshot capture tool loading. Please try again in a moment.");
+        } catch (error) {
+          console.error('Pitch export failed:', error);
+          alert('The PNG export could not be created. Check your connection and try again.');
+        }
       };
 
       const exportTactics = () => {
@@ -1113,6 +1379,135 @@
                   </div>
                 )}
               </AnimatePresence>
+
+              <div className="elite-metrics" aria-label="Squad overview">
+                <div className="elite-metric"><strong>{players.length}</strong><span>Squad</span></div>
+                <div className="elite-metric"><strong>{players.filter(player => player.onPitch).length}</strong><span>On pitch</span></div>
+                <div className="elite-metric"><strong>{animationSteps.length}</strong><span>Drill frames</span></div>
+              </div>
+
+              <div className="elite-tabs" role="tablist" aria-label="PitchPilot Elite workspace">
+                {[
+                  ['squad', 'Squad'],
+                  ['analysis', 'Analysis'],
+                  ['drills', 'Drills'],
+                  ['reports', 'Reports']
+                ].map(([tab, label]) => (
+                  <button key={tab} type="button" role="tab" aria-selected={activeWorkspaceTab === tab}
+                    className={`elite-tab ${activeWorkspaceTab === tab ? 'active' : ''}`}
+                    onClick={() => setActiveWorkspaceTab(tab)}>{label}</button>
+                ))}
+              </div>
+
+              {activeWorkspaceTab === 'squad' && (
+                <section className="elite-panel" aria-label="Squad manager">
+                  <div className="elite-panel-head">
+                    <div><h3>Squad manager</h3><p>Add players, maintain the roster and open a player profile.</p></div>
+                    <span className="elite-count">{players.length} players</span>
+                  </div>
+                  <form onSubmit={addSquadPlayer}>
+                    <div className="elite-add-row">
+                      <div className="input-group"><label htmlFor="elite-player-name">Player name</label><input id="elite-player-name" value={playerDraft.name} maxLength="48" required placeholder="Full name" onChange={event => setPlayerDraft(current => ({ ...current, name: event.target.value }))} /></div>
+                      <div className="input-group"><label htmlFor="elite-player-number">No.</label><input id="elite-player-number" type="number" min="1" max="99" required value={playerDraft.number} placeholder="10" onChange={event => setPlayerDraft(current => ({ ...current, number: event.target.value }))} /></div>
+                      <div className="input-group"><label htmlFor="elite-player-role">Position</label><select id="elite-player-role" value={playerDraft.role} onChange={event => setPlayerDraft(current => ({ ...current, role: event.target.value }))}>{['Goalkeeper','Defender','Centre Back','Right Back','Left Back','Midfielder','Defensive Midfielder','Central Midfielder','Attacking Midfielder','Winger','Forward','Striker'].map(role => <option key={role}>{role}</option>)}</select></div>
+                      <button type="submit" className="btn btn-slfa">Add player</button>
+                    </div>
+                  </form>
+                  <div className="elite-player-list">
+                    {players.slice().sort((a,b) => Number(a.number) - Number(b.number)).map(player => (
+                      <div className="elite-player-item" key={player.id}>
+                        <button type="button" className="elite-player-select" onClick={() => setSelectedPlayer(player)}>
+                          <span className="elite-jersey">{player.number}</span>
+                          <span className="elite-player-copy"><strong>{player.name}</strong><span>{player.role || 'Player'}{player.nationality ? ' · ' + player.nationality : ''}</span></span>
+                        </button>
+                        <span className={`elite-status ${player.onPitch ? '' : 'bench'}`}>{player.onPitch ? 'XI' : 'BENCH'}</span>
+                        <button type="button" className="elite-remove" aria-label={`Remove ${player.name}`} onClick={() => removeSquadPlayer(player.id)}>Remove</button>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="elite-inline-note">Select a player to edit their profile in Player Customization above. Squad changes are saved on this device.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'analysis' && (
+                <section className="elite-panel" aria-label="Match analysis">
+                  <div className="elite-panel-head"><div><h3>Match analysis</h3><p>Record match context and performance indicators for your technical report.</p></div><span className="elite-count">LOCAL</span></div>
+                  <div className="elite-form-grid">
+                    <div className="input-group"><label>Home team</label><input value={matchInfo.homeTeam} onChange={event => updateMatchInfo('homeTeam', event.target.value)} /></div>
+                    <div className="input-group"><label>Opponent</label><input value={matchInfo.awayTeam} onChange={event => updateMatchInfo('awayTeam', event.target.value)} /></div>
+                    <div className="input-group"><label>Competition</label><input value={matchInfo.competition} onChange={event => updateMatchInfo('competition', event.target.value)} /></div>
+                    <div className="input-group"><label>Date</label><input type="date" value={matchInfo.date} onChange={event => updateMatchInfo('date', event.target.value)} /></div>
+                    <div className="input-group wide"><label>Venue</label><input value={matchInfo.venue} placeholder="Stadium / ground" onChange={event => updateMatchInfo('venue', event.target.value)} /></div>
+                  </div>
+                  <div className="elite-score-row" style={{marginTop:'.55rem'}}>
+                    <div className="input-group"><label>Home score</label><input type="number" min="0" value={matchInfo.homeScore} onChange={event => updateMatchInfo('homeScore', Math.max(0, Number(event.target.value) || 0))} /></div>
+                    <span className="elite-score-separator">—</span>
+                    <div className="input-group"><label>Away score</label><input type="number" min="0" value={matchInfo.awayScore} onChange={event => updateMatchInfo('awayScore', Math.max(0, Number(event.target.value) || 0))} /></div>
+                  </div>
+                  <div className="elite-stat-grid" style={{marginTop:'.75rem'}}>
+                    {[
+                      ['possession','Possession %'],['shots','Shots'],['shotsOnTarget','Shots on target'],['corners','Corners'],
+                      ['passesCompleted','Passes completed'],['passesAttempted','Passes attempted'],['tackles','Tackles'],['fouls','Fouls']
+                    ].map(([key,label]) => (
+                      <div className="input-group" key={key}><label>{label}</label><input type="number" min="0" max={key === 'possession' ? 100 : undefined} value={matchStats[key]} onChange={event => updateMatchStat(key, key === 'possession' ? Math.min(100, event.target.value) : event.target.value)} /></div>
+                    ))}
+                  </div>
+                  <div className="elite-kpi-grid">
+                    <div className="elite-kpi"><strong>{matchStats.possession}%</strong><span>Possession</span></div>
+                    <div className="elite-kpi"><strong>{matchStats.shots > 0 ? Math.round((matchStats.shotsOnTarget / matchStats.shots) * 100) : 0}%</strong><span>Shot accuracy</span></div>
+                    <div className="elite-kpi"><strong>{matchStats.passesAttempted > 0 ? Math.round((matchStats.passesCompleted / matchStats.passesAttempted) * 100) : 0}%</strong><span>Pass accuracy</span></div>
+                  </div>
+                  <div className="input-group" style={{marginTop:'.7rem'}}><label>Technical analysis and coaching notes</label><textarea value={analysisNotes} placeholder="What worked? Where did the team create or concede space? What should change?" onChange={event => setAnalysisNotes(event.target.value)} /></div>
+                  <p className="elite-help">Enter verified match figures. These are manually recorded indicators, not automatically tracked live statistics.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'drills' && (
+                <section className="elite-panel" aria-label="Drill animation studio">
+                  <div className="elite-panel-head"><div><h3>Drill animation studio</h3><p>Capture tactical frames, add coaching notes and replay the sequence.</p></div><span className="elite-count">{animationSteps.length} frames</span></div>
+                  <div className="input-group"><label>Frame instruction</label><input value={frameNote} placeholder="e.g. Full-back overlaps as winger moves inside" onChange={event => setFrameNote(event.target.value)} /></div>
+                  <div className="elite-drill-actions">
+                    <button type="button" className={`btn ${isRecording ? 'btn-red-pulse' : 'btn-slate'}`} onClick={() => setIsRecording(!isRecording)}>{isRecording ? 'Stop recording' : 'Record drill'}</button>
+                    <button type="button" className="btn btn-slfa" onClick={recordStep}>Save frame</button>
+                    <button type="button" className="btn btn-blue" disabled={!animationSteps.length} onClick={playSequence}>{isPlaying ? 'Restart playback' : 'Play sequence'}</button>
+                    <button type="button" className="btn btn-slate" disabled={!isPlaying} onClick={() => setIsPlaying(false)}>Pause</button>
+                  </div>
+                  <div className="elite-form-grid">
+                    <div className="input-group"><label>Playback speed</label><select value={playbackSpeed} onChange={event => setPlaybackSpeed(Number(event.target.value))}><option value="0.5">0.5× slow</option><option value="1">1× normal</option><option value="1.5">1.5× fast</option><option value="2">2× fast</option></select></div>
+                    <div className="input-group"><label>Current frame</label><input readOnly value={animationSteps.length ? (playbackIndex + 1) + ' / ' + animationSteps.length : 'No frames saved'} /></div>
+                  </div>
+                  <div className="elite-frame-list">
+                    {animationSteps.length ? animationSteps.map((frame,index) => (
+                      <div className={`elite-frame ${index === playbackIndex ? 'current' : ''}`} key={index}>
+                        <span className="elite-frame-index">{index + 1}</span>
+                        <button type="button" className="elite-frame-main" onClick={() => applyAnimationFrame(index)}><strong>{frame.note || 'Tactical frame ' + (index + 1)}</strong><span>{(frame.players || []).filter(player => player.onPitch).length} players · select to preview</span></button>
+                        <button type="button" className="elite-remove" aria-label={`Delete frame ${index + 1}`} onClick={() => { setAnimationSteps(current => current.filter((_,i) => i !== index)); setIsPlaying(false); setPlaybackIndex(current => Math.max(0, Math.min(current, animationSteps.length - 2))); }}>Delete</button>
+                      </div>
+                    )) : <div className="elite-empty">No drill frames yet. Position the players, enter a frame instruction and select Save frame.</div>}
+                  </div>
+                  <div className="elite-drill-actions">
+                    <button type="button" className="btn btn-slate" disabled={!animationSteps.length} onClick={() => { setIsPlaying(false); applyAnimationFrame(0); }}>Reset to first frame</button>
+                    <button type="button" className="btn btn-text" onClick={() => { if (window.confirm('Clear all saved drill frames and tactical lines?')) { setAnimationSteps([]); setLines([]); setIsPlaying(false); setPlaybackIndex(0); } }}>Clear drill</button>
+                  </div>
+                  <p className="elite-help">Frames store player positions, opponent positions, ball position, tactical lines and the frame note on this device.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'reports' && (
+                <section className="elite-panel" aria-label="Tactical reports and exports">
+                  <div className="elite-panel-head"><div><h3>Reports & exports</h3><p>Generate a printable match report or export a visual copy of the pitch.</p></div><span className="elite-count">EXPORT</span></div>
+                  <div className="elite-report-preview">
+                    <strong>{matchInfo.homeTeam || 'Home Team'} {matchInfo.homeScore} — {matchInfo.awayScore} {matchInfo.awayTeam || 'Opposition'}</strong><br />
+                    {matchInfo.competition || 'Competition'}{matchInfo.date ? ' · ' + matchInfo.date : ''}<br />
+                    {players.length} registered players · {players.filter(player => player.onPitch).length} on pitch · {animationSteps.length} saved drill frames
+                  </div>
+                  <button type="button" className="btn btn-slfa elite-action-full" onClick={exportEliteReport}>Generate PDF / Print report</button>
+                  <button type="button" className="btn btn-blue elite-action-full" onClick={exportSnapshot}>Export pitch as PNG</button>
+                  <button type="button" className="btn btn-slate elite-action-full" onClick={exportTactics}>Download full tactics backup (JSON)</button>
+                  <p className="elite-help">The report opens your browser's print dialog. Choose “Save as PDF”. PNG exports the current pitch, while JSON preserves editable tactical data for later import.</p>
+                </section>
+              )}
+
             </div>
 
             <footer className="footer-note" aria-label="Designer credit">
