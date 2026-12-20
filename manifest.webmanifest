@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Club Edition 4.4",
+  "name": "PitchPilot Club Edition 4.5",
   "short_name": "PitchPilot",
-  "description": "Device-first football club management with 17 official tactical formations, custom saved shapes, club identity, player records, matchday operations and encrypted local storage.",
+  "description": "Device-first football club management with 17 standard tactical formations, attacking and defensive transitions, pressing systems, positional rotations, formation comparison, coach notes, custom shapes and encrypted local storage.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
