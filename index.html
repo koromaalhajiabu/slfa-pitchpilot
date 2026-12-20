@@ -193,6 +193,391 @@
     .footer-note .credit-accent { color: #4ade80; }
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  
+    /* PitchPilot premium workspace refresh */
+    :root {
+      color-scheme: dark;
+      --pp-bg: #07111d;
+      --pp-panel: #101d2b;
+      --pp-panel-2: #142436;
+      --pp-line: rgba(148, 163, 184, .18);
+      --pp-muted: #91a4b8;
+      --pp-text: #edf5fb;
+      --pp-green: #27d17f;
+      --pp-green-dark: #087847;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(21, 128, 84, .17), transparent 42%),
+        linear-gradient(145deg, #07111d 0%, #081321 52%, #050b13 100%);
+      color: var(--pp-text);
+      letter-spacing: -.012em;
+    }
+
+    .app-container { gap: 0; }
+    .pitch-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 10.2rem 1.1rem 1.4rem;
+      background: radial-gradient(ellipse at 50% 48%, rgba(19, 87, 66, .08), transparent 58%);
+    }
+
+    .workspace-topbar {
+      position: absolute;
+      top: .8rem;
+      left: 1.1rem;
+      right: 1.1rem;
+      z-index: 25;
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .8rem;
+      padding: .4rem .65rem;
+      border: 1px solid var(--pp-line);
+      border-radius: .95rem;
+      background: linear-gradient(110deg, rgba(17, 32, 47, .96), rgba(10, 22, 35, .94));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255,255,255,.035);
+      backdrop-filter: blur(16px);
+    }
+    .workspace-brand { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+    .workspace-mark {
+      width: 2.35rem;
+      height: 2.35rem;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid rgba(74, 222, 128, .38);
+      border-radius: .72rem;
+      background: linear-gradient(145deg, #1ba46b, #075c3c);
+      color: #f3fff8;
+      font-size: .82rem;
+      font-weight: 900;
+      letter-spacing: -.06em;
+      box-shadow: 0 5px 18px rgba(16, 185, 129, .16);
+    }
+    .workspace-brand-copy { display: flex; flex-direction: column; gap: .12rem; min-width: 0; }
+    .workspace-brand-copy strong {
+      color: #f2f8fc;
+      font-size: .94rem;
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -.035em;
+    }
+    .workspace-brand-copy span {
+      color: #8da3b8;
+      font-size: .53rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      white-space: nowrap;
+    }
+    .workspace-meta { display: flex; align-items: center; gap: .4rem; }
+    .workspace-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .38rem;
+      min-height: 1.8rem;
+      padding: .3rem .58rem;
+      border: 1px solid var(--pp-line);
+      border-radius: 999px;
+      background: rgba(7, 17, 29, .55);
+      color: #b5c7d7;
+      font-size: .56rem;
+      font-weight: 750;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .workspace-pill .status-dot {
+      width: .42rem;
+      height: .42rem;
+      border-radius: 50%;
+      background: var(--pp-green);
+      box-shadow: 0 0 0 3px rgba(39, 209, 127, .12);
+    }
+
+    .control-bar {
+      top: 4.25rem;
+      left: 50%;
+      right: auto;
+      width: max-content;
+      max-width: calc(100% - 2.2rem);
+      transform: translateX(-50%);
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      gap: .42rem;
+      padding: .48rem .6rem;
+      border: 1px solid rgba(148, 163, 184, .2);
+      border-radius: .9rem;
+      background: rgba(14, 27, 42, .96);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.035);
+      scrollbar-width: none;
+    }
+    .control-bar::-webkit-scrollbar { display: none; }
+    .control-group { flex: 0 0 auto; gap: .32rem; }
+    .control-group label {
+      color: #8fa5ba;
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .035em;
+    }
+    select, input, textarea {
+      min-height: 2rem;
+      padding: .38rem .55rem;
+      border: 1px solid rgba(148, 163, 184, .24);
+      border-radius: .55rem;
+      background: #091523;
+      color: #e7f0f7;
+      font-size: .68rem;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: rgba(39, 209, 127, .8);
+      box-shadow: 0 0 0 3px rgba(39, 209, 127, .12);
+    }
+    .btn {
+      min-height: 2rem;
+      padding: .38rem .66rem;
+      border: 1px solid transparent;
+      border-radius: .55rem;
+      font-size: .64rem;
+      font-weight: 750;
+      letter-spacing: .015em;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .btn-slate {
+      border-color: rgba(148, 163, 184, .15);
+      background: linear-gradient(180deg, #203348, #17283a);
+      color: #d6e2ed;
+    }
+    .btn-slate:hover { background: #2a4259; color: #fff; }
+    .btn-slfa {
+      background: linear-gradient(135deg, #15945c, #087348);
+      color: #f4fff8;
+      box-shadow: 0 4px 12px rgba(8, 120, 72, .18);
+    }
+    .btn-blue {
+      background: linear-gradient(135deg, #1766a6, #124b7d);
+      color: #f4faff;
+    }
+    .btn-purple { background: linear-gradient(135deg, #7953bd, #57368e); color: #fff; }
+    .btn-amber { background: linear-gradient(135deg, #b97921, #8d5415); color: #fff8eb; }
+    .btn-text { padding: .3rem .4rem; color: #9db0c2; font-size: .63rem; }
+    .divider { height: 1.35rem; background: rgba(148, 163, 184, .24); margin: 0 .14rem; }
+
+    .match-clock {
+      top: 7.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      gap: .55rem;
+      min-height: 2rem;
+      padding: .28rem .7rem;
+      border: 1px solid rgba(148, 163, 184, .2);
+      border-radius: 999px;
+      background: rgba(12, 27, 42, .92);
+      color: #dbe8f2;
+      font-size: .66rem;
+      box-shadow: 0 8px 22px rgba(0,0,0,.2);
+    }
+
+    .pitch {
+      width: min(100%, 38rem);
+      border-width: 2px;
+      border-radius: 1.05rem;
+      box-shadow: 0 28px 58px rgba(0,0,0,.38), 0 0 0 7px rgba(255,255,255,.018);
+    }
+    .pitch-classic {
+      background-color: #08733d;
+      background-image: linear-gradient(90deg, rgba(255,255,255,.035) 50%, transparent 50%);
+      background-size: 16.666% 100%;
+      border-color: rgba(218, 244, 228, .76);
+    }
+    .pitch-halfpitch {
+      background-color: #075d35;
+      background-image: linear-gradient(90deg, rgba(255,255,255,.028) 50%, transparent 50%);
+      background-size: 16.666% 100%;
+      border-color: rgba(218, 244, 228, .68);
+    }
+    .pitch-chalkboard { background-color: #101c2a; border-color: #506274; }
+    .pitch-line-h { border-width: 1px; }
+    .center-circle { border-width: 1px; }
+    .penalty-box-top, .penalty-box-bottom { border-width: 1px; }
+    .player-badge {
+      width: 2.1rem;
+      height: 2.1rem;
+      border-width: 2px;
+      background: linear-gradient(145deg, #2676b8, #124b7e);
+      box-shadow: 0 5px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.22);
+      font-size: .72rem;
+    }
+    .player-badge.opponent { background: linear-gradient(145deg, #dc5656, #9d292e); }
+    .player-badge.selected {
+      background: linear-gradient(145deg, #55e59b, #16a66a);
+      box-shadow: 0 0 0 4px rgba(39, 209, 127, .2), 0 5px 14px rgba(0,0,0,.25);
+    }
+    .player-label {
+      padding: .12rem .34rem;
+      border: 1px solid rgba(226, 239, 248, .16);
+      border-radius: .35rem;
+      background: rgba(5, 15, 26, .88);
+      color: #f1f6fa;
+      font-size: .53rem;
+      font-weight: 700;
+      letter-spacing: .015em;
+    }
+    .ball { border-color: #dbe7ef; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+
+    .sidebar {
+      width: 23.5rem;
+      padding: 1.15rem;
+      border-top: 0;
+      border-left: 1px solid var(--pp-line);
+      background: linear-gradient(180deg, rgba(15, 29, 44, .98), rgba(8, 19, 31, .98));
+      box-shadow: -12px 0 32px rgba(0,0,0,.12);
+      gap: 1rem;
+    }
+    .sidebar-header { margin-bottom: .9rem; }
+    .sidebar-header h2 { font-size: 1.05rem; letter-spacing: -.035em; }
+    .pro-badge {
+      padding: .18rem .48rem;
+      border-color: rgba(39, 209, 127, .25);
+      background: rgba(39, 209, 127, .1);
+      color: #5be6a1;
+      font-size: .53rem;
+      letter-spacing: .08em;
+    }
+    .tactical-brief {
+      padding: .8rem;
+      border: 1px solid var(--pp-line);
+      border-radius: .8rem;
+      background: linear-gradient(145deg, rgba(22, 43, 62, .88), rgba(10, 24, 38, .9));
+      margin-bottom: 1rem;
+    }
+    .tactical-brief h3 { margin-bottom: .3rem; color: #e7f0f7; font-size: .78rem; }
+    .tactical-brief p { color: #9fb1c2; font-size: .68rem; line-height: 1.5; }
+    .section-title {
+      margin: .85rem 0 .48rem;
+      color: #9db1c4;
+      font-size: .61rem;
+      letter-spacing: .11em;
+    }
+    .bench-container {
+      gap: .42rem;
+      padding: .65rem;
+      border: 1px solid var(--pp-line);
+      border-radius: .75rem;
+      background: rgba(4, 13, 23, .65);
+      margin-bottom: .8rem;
+    }
+    .bench-item {
+      padding: .35rem .55rem;
+      border: 1px solid rgba(148, 163, 184, .2);
+      border-radius: .5rem;
+      background: #1b3044;
+      color: #dce8f2;
+      font-size: .66rem;
+    }
+    .bench-item:hover { background: #0c7548; }
+    .editor-card {
+      gap: .62rem;
+      padding: .8rem;
+      border: 1px solid var(--pp-line);
+      border-radius: .8rem;
+      background: linear-gradient(145deg, rgba(18, 37, 54, .98), rgba(8, 21, 34, .98));
+    }
+    .editor-header span { color: #5be6a1; font-size: .78rem; }
+    .input-group { gap: .28rem; }
+    .input-group label { color: #a3b6c8; font-size: .65rem; font-weight: 650; }
+    .input-group input, .input-group textarea { min-height: 2.2rem; padding: .48rem .58rem; font-size: .72rem; }
+    .empty-state {
+      padding: 1rem .8rem;
+      border: 1px dashed rgba(148, 163, 184, .28);
+      border-radius: .75rem;
+      background: rgba(5, 15, 26, .35);
+      color: #8fa4b8;
+      font-size: .68rem;
+      line-height: 1.5;
+    }
+    .footer-note {
+      margin-top: 1.25rem;
+      padding: .95rem .8rem;
+      border-color: rgba(39, 209, 127, .2);
+      border-radius: .85rem;
+      background: linear-gradient(135deg, rgba(16, 36, 49, .95), rgba(7, 32, 28, .92));
+      letter-spacing: .16em;
+    }
+    .footer-note .brand-mark {
+      background: linear-gradient(135deg, #29c982, #0d7850);
+      color: #f2fff8;
+    }
+    .footer-note .credit-name { font-size: .76rem; }
+    .footer-note .credit-accent { color: #5be6a1; }
+
+    button, select, input, textarea, .bench-item { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .bench-item:focus-visible {
+      outline: 2px solid #48d996;
+      outline-offset: 2px;
+    }
+
+    @media (min-width: 1280px) {
+      .pitch-area { padding: 10rem 1.2rem 1.3rem; }
+      .sidebar { flex: 0 0 23.5rem; width: 23.5rem; height: 100vh; }
+      .workspace-topbar { left: 1.2rem; right: 1.2rem; }
+    }
+
+    @media (max-width: 1279px) {
+      .pitch-area { flex: 0 0 auto; min-height: 0; }
+      .sidebar {
+        width: calc(100% - 1.3rem);
+        max-height: none;
+        overflow: visible;
+        margin: 0 .65rem .8rem;
+        border: 1px solid var(--pp-line);
+        border-radius: 1rem;
+        box-shadow: 0 14px 30px rgba(0,0,0,.16);
+      }
+    }
+
+    @media (max-width: 639px) {
+      .pitch-area { padding: 9.7rem .65rem 1rem; }
+      .workspace-topbar { top: .55rem; left: .65rem; right: .65rem; min-height: 2.85rem; padding: .35rem .48rem; }
+      .workspace-mark { width: 2.1rem; height: 2.1rem; border-radius: .62rem; }
+      .workspace-brand-copy strong { font-size: .84rem; }
+      .workspace-brand-copy span { font-size: .45rem; letter-spacing: .09em; }
+      .workspace-meta { gap: .25rem; }
+      .workspace-pill { min-height: 1.6rem; padding: .25rem .42rem; font-size: .48rem; }
+      .workspace-pill:last-child { display: none; }
+      .control-bar {
+        top: 3.8rem;
+        left: .65rem;
+        right: .65rem;
+        width: auto;
+        max-width: none;
+        transform: none;
+        padding: .42rem .48rem;
+        border-radius: .72rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        justify-content: flex-start;
+        gap: .38rem;
+      }
+      .control-group label { font-size: .57rem; }
+      .control-group select { min-height: 1.9rem; max-width: 6.2rem; padding: .3rem .38rem; font-size: .62rem; }
+      .control-bar .btn { min-height: 1.9rem; padding: .32rem .52rem; font-size: .59rem; }
+      .divider { height: 1.15rem; }
+      .match-clock { top: 6.55rem; min-height: 1.85rem; font-size: .62rem; }
+      .pitch { width: min(100%, 34rem); border-radius: .85rem; }
+      .pitch-vertical { aspect-ratio: 3 / 4; }
+      .pitch-horizontal { width: min(100%, 34rem); aspect-ratio: 4 / 3; }
+      .player-badge { width: 1.9rem; height: 1.9rem; font-size: .66rem; }
+      .player-label { font-size: .48rem; padding: .1rem .28rem; }
+      .sidebar { padding: .95rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -454,6 +839,20 @@
 
           <div className="pitch-area">
 
+            <div className="workspace-topbar" aria-label="PitchPilot workspace">
+              <div className="workspace-brand">
+                <div className="workspace-mark" aria-hidden="true">PP</div>
+                <div className="workspace-brand-copy">
+                  <strong>PitchPilot</strong>
+                  <span>ULTIMATE PRO · TACTICAL WORKSPACE</span>
+                </div>
+              </div>
+              <div className="workspace-meta">
+                <span className="workspace-pill"><span className="status-dot" /> BOARD READY</span>
+                <span className="workspace-pill">SLFA TURF</span>
+              </div>
+            </div>
+
             <div className="match-clock">
               <span style={{ color: '#00ff66', fontWeight: 'bold' }}>LIVE</span>
               <span>⏱ {formatTime(matchTime)}</span>
@@ -695,7 +1094,7 @@
                       <input 
                         type="number" 
                         value={selectedPlayer.number}
-                        onChange={(e) => handlePlayerDetailChange('number', Number(selectedPlayer.number))}
+                        onChange={(e) => handlePlayerDetailChange('number', Number(e.target.value))}
                       />
                     </div>
 
