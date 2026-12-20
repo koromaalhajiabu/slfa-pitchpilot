@@ -2002,8 +2002,8 @@
       const handleClubCrestUpload = event => {
         const file = event.target.files && event.target.files[0];
         if (!file || !activeDeviceWorkspace) return;
-        if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
-          alert('Choose a JPG, PNG or WebP crest no larger than 2 MB.');
+        if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 750 * 1024) {
+          alert('Choose a JPG, PNG or WebP crest no larger than 750 KB.');
           event.target.value = '';
           return;
         }
@@ -2014,7 +2014,6 @@
             alert('PitchPilot could not validate this crest image.'); return;
           }
           updateActiveDeviceWorkspace('crestDataUrl',data);
-          updateActiveDeviceWorkspace('crestFileName',file.name.slice(0,120));
           event.target.value = '';
         };
         reader.onerror = () => alert('Could not read the crest image from this device.');
