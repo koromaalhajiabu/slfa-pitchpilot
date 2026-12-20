@@ -695,6 +695,60 @@
       .elite-jersey { width:1.65rem; height:1.65rem; }
     }
 
+  
+    /* PitchPilot Elite 3.0 — match intelligence, event analysis and scouting */
+    .elite-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .intel-summary {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.38rem; margin:.55rem 0 .72rem;
+    }
+    .intel-tile { min-width:0; padding:.55rem .42rem; border:1px solid rgba(148,163,184,.15); border-radius:.62rem; background:rgba(4,14,25,.55); text-align:center; }
+    .intel-tile strong { display:block; color:#eff8fc; font-size:.96rem; line-height:1.1; }
+    .intel-tile span { display:block; margin-top:.17rem; color:#8198ad; font-size:.47rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .intel-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.48rem; }
+    .intel-form .wide { grid-column:1 / -1; }
+    .intel-form input,.intel-form select,.intel-form textarea { width:100%; min-width:0; }
+    .intel-form textarea { min-height:3.2rem; resize:vertical; }
+    .intel-event-list,.intel-scout-list { display:flex; flex-direction:column; gap:.38rem; margin-top:.6rem; }
+    .intel-event {
+      display:flex; align-items:center; gap:.45rem; padding:.48rem;
+      border:1px solid rgba(148,163,184,.14); border-radius:.58rem; background:rgba(3,12,22,.48);
+    }
+    .intel-event-time { display:grid; place-items:center; width:2.05rem; min-height:1.8rem; flex:0 0 auto; border-radius:.45rem; background:#20384c; color:#dcecf6; font-size:.61rem; font-weight:900; }
+    .intel-event-copy { flex:1 1 auto; min-width:0; }
+    .intel-event-copy strong { display:block; color:#eaf3f8; font-size:.6rem; }
+    .intel-event-copy span { display:block; overflow:hidden; margin-top:.12rem; color:#8299ac; font-size:.52rem; text-overflow:ellipsis; white-space:nowrap; }
+    .intel-event-delete { padding:.26rem .38rem; border:1px solid rgba(239,68,68,.18); border-radius:.4rem; background:rgba(127,29,29,.14); color:#e8a0a0; font-size:.51rem; }
+    .intel-table-wrap { width:100%; overflow-x:auto; border:1px solid rgba(148,163,184,.14); border-radius:.58rem; }
+    .intel-table { width:100%; min-width:27rem; border-collapse:collapse; font-size:.55rem; }
+    .intel-table th,.intel-table td { padding:.43rem .38rem; border-bottom:1px solid rgba(148,163,184,.1); text-align:left; white-space:nowrap; }
+    .intel-table th { color:#91a8bb; background:rgba(4,14,25,.72); font-size:.49rem; letter-spacing:.07em; text-transform:uppercase; }
+    .intel-table td { color:#d4e1eb; }
+    .intel-table tr:last-child td { border-bottom:0; }
+    .intel-progress { width:4.1rem; height:.35rem; overflow:hidden; border-radius:999px; background:rgba(148,163,184,.13); }
+    .intel-progress i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#15945c,#56dda0); }
+    .intel-player-card,.intel-scout-card { padding:.62rem; border:1px solid rgba(148,163,184,.14); border-radius:.65rem; background:rgba(3,12,22,.44); }
+    .intel-card-top { display:flex; align-items:center; justify-content:space-between; gap:.45rem; margin-bottom:.45rem; }
+    .intel-card-top strong { color:#ecf5fa; font-size:.64rem; }
+    .intel-card-top span { color:#83a0b6; font-size:.52rem; }
+    .intel-mini-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.3rem; }
+    .intel-mini { padding:.35rem .2rem; border-radius:.42rem; background:rgba(22,43,62,.56); text-align:center; }
+    .intel-mini strong { display:block; color:#eaf5fa; font-size:.72rem; }
+    .intel-mini span { display:block; margin-top:.1rem; color:#8299ad; font-size:.45rem; font-weight:750; text-transform:uppercase; }
+    .intel-badge { display:inline-flex; align-items:center; padding:.18rem .38rem; border-radius:999px; background:rgba(39,209,127,.1); color:#6ee2a7; font-size:.49rem; font-weight:850; }
+    .intel-badge.watch { background:rgba(59,130,246,.12); color:#8ec4f7; }
+    .intel-badge.pass { background:rgba(148,163,184,.12); color:#9bacbb; }
+    .intel-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; margin-top:.55rem; }
+    .intel-controls .btn { flex:1 1 auto; }
+    .intel-helper { margin-top:.48rem; color:#8298aa; font-size:.53rem; line-height:1.5; }
+    .intel-scroll { max-height:15rem; overflow:auto; padding-right:.08rem; }
+    @media(max-width:639px) {
+      .intel-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .intel-mini-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .intel-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .intel-tabs { gap:.22rem; }
+      .elite-tab { padding:.48rem .12rem; font-size:.55rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -829,6 +883,15 @@
         possession: 50, shots: 0, shotsOnTarget: 0, corners: 0, passesCompleted: 0, passesAttempted: 0, tackles: 0, fouls: 0
       }));
       const [analysisNotes, setAnalysisNotes] = useState(() => readPitchPilotStorage('pitchpilot_elite_analysis_notes', ''));
+
+      const [matchEvents, setMatchEvents] = useState(() => readPitchPilotStorage('pitchpilot_elite_match_events', []));
+      const [eventDraft, setEventDraft] = useState({ type: 'Goal', playerId: '', minute: '0', note: '' });
+      const [scoutCandidates, setScoutCandidates] = useState(() => readPitchPilotStorage('pitchpilot_elite_scout_candidates', []));
+      const [scoutDraft, setScoutDraft] = useState({
+        name: '', club: '', age: '', position: 'Midfielder', rating: 6, potential: 7,
+        recommendation: 'Monitor', strengths: '', development: '', notes: ''
+      });
+
       const [playbackIndex, setPlaybackIndex] = useState(0);
       const [playbackSpeed, setPlaybackSpeed] = useState(1);
 
@@ -862,6 +925,17 @@
       useEffect(() => {
         localStorage.setItem('pitchpilot_elite_analysis_notes', JSON.stringify(analysisNotes));
       }, [analysisNotes]);
+
+
+      useEffect(() => {
+        localStorage.setItem('pitchpilot_elite_match_events', JSON.stringify(matchEvents));
+      }, [matchEvents]);
+
+      useEffect(() => {
+        localStorage.setItem('pitchpilot_elite_scout_candidates', JSON.stringify(scoutCandidates));
+      }, [scoutCandidates]);
+
+
 
       useEffect(() => {
         if (!isPlaying || animationSteps.length === 0) return;
@@ -940,6 +1014,115 @@
       };
 
 
+
+      const logMatchEvent = (event) => {
+        event.preventDefault();
+        const player = players.find(item => String(item.id) === String(eventDraft.playerId || players[0]?.id));
+        if (!player) {
+          alert('Add a squad player before logging a player event.');
+          return;
+        }
+        const minute = Math.max(0, Math.min(130, Number(eventDraft.minute) || 0));
+        const entry = {
+          id: String(Date.now()) + '-' + String(Math.floor(Math.random() * 100000)),
+          type: eventDraft.type,
+          playerId: player.id,
+          playerName: player.name,
+          shirtNumber: player.number,
+          minute,
+          note: eventDraft.note.trim(),
+          createdAt: new Date().toISOString()
+        };
+        setMatchEvents(current => [...current, entry]);
+        setEventDraft(current => ({ ...current, note: '' }));
+      };
+
+      const deleteMatchEvent = (id) => {
+        setMatchEvents(current => current.filter(item => item.id !== id));
+      };
+
+      const addScoutCandidate = (event) => {
+        event.preventDefault();
+        if (!scoutDraft.name.trim()) {
+          alert('Enter the candidate name.');
+          return;
+        }
+        const candidate = {
+          ...scoutDraft,
+          id: String(Date.now()) + '-' + String(Math.floor(Math.random() * 100000)),
+          name: scoutDraft.name.trim(),
+          age: scoutDraft.age === '' ? '' : Number(scoutDraft.age),
+          rating: Math.max(1, Math.min(10, Number(scoutDraft.rating) || 1)),
+          potential: Math.max(1, Math.min(10, Number(scoutDraft.potential) || 1)),
+          createdAt: new Date().toISOString()
+        };
+        setScoutCandidates(current => [candidate, ...current]);
+        setScoutDraft({ name: '', club: '', age: '', position: 'Midfielder', rating: 6, potential: 7, recommendation: 'Monitor', strengths: '', development: '', notes: '' });
+      };
+
+      const updateScoutCandidate = (id, field, value) => {
+        setScoutCandidates(current => current.map(candidate => candidate.id === id ? { ...candidate, [field]: value } : candidate));
+      };
+
+      const deleteScoutCandidate = (id) => {
+        if (!window.confirm('Remove this scouting record?')) return;
+        setScoutCandidates(current => current.filter(candidate => candidate.id !== id));
+      };
+
+      const playerIntelligence = players.map(player => {
+        const events = matchEvents.filter(item => Number(item.playerId) === Number(player.id));
+        const count = type => events.filter(item => item.type === type).length;
+        const shots = count('Shot on target') + count('Shot off target');
+        const goals = count('Goal');
+        const assists = count('Assist');
+        const keyPasses = count('Key pass');
+        const tackles = count('Tackle');
+        const interceptions = count('Interception');
+        const defensiveActions = tackles + interceptions + count('Clearance') + count('Ball recovery');
+        return {
+          ...player, events: events.length, goals, assists, shots, shotsOnTarget: count('Shot on target'),
+          keyPasses, chancesCreated: count('Chance created') + keyPasses,
+          defensiveActions, saves: count('Save'), yellowCards: count('Yellow card'), redCards: count('Red card'),
+          shotAccuracy: shots ? Math.round((count('Shot on target') / shots) * 100) : 0,
+          goalConversion: shots ? Math.round((goals / shots) * 100) : 0
+        };
+      }).sort((a,b) => (b.goals - a.goals) || (b.assists - a.assists) || (b.keyPasses - a.keyPasses) || (b.defensiveActions - a.defensiveActions));
+
+      const matchIntelligence = matchEvents.reduce((summary, item) => {
+        summary[item.type] = (summary[item.type] || 0) + 1;
+        return summary;
+      }, {});
+      const eventShots = (matchIntelligence['Shot on target'] || 0) + (matchIntelligence['Shot off target'] || 0);
+      const eventGoals = matchIntelligence.Goal || 0;
+      const shortlistCount = scoutCandidates.filter(candidate => candidate.recommendation === 'Shortlist' || candidate.recommendation === 'Trial').length;
+
+      const csvCell = value => {
+        let cell = String(value == null ? '' : value);
+        if (/^[=+\-@]/.test(cell)) cell = "'" + cell;
+        return '"' + cell.replace(/"/g, '""') + '"';
+      };
+      const downloadCSV = (filename, headers, rows) => {
+        const content = [headers, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+        const blob = new Blob(['\ufeff' + content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      };
+      const exportEventsCSV = () => downloadCSV('pitchpilot-match-events.csv',
+        ['Minute','Event','Player','Shirt number','Notes'],
+        matchEvents.slice().sort((a,b) => a.minute - b.minute).map(item => [item.minute, item.type, item.playerName, item.shirtNumber, item.note]));
+      const exportPlayerIntelCSV = () => downloadCSV('pitchpilot-player-performance.csv',
+        ['Player','Shirt number','Position','Goals','Assists','Shots','Shots on target','Shot accuracy %','Key passes','Chances created','Defensive actions','Saves','Yellow cards','Red cards'],
+        playerIntelligence.map(player => [player.name, player.number, player.role, player.goals, player.assists, player.shots, player.shotsOnTarget, player.shotAccuracy, player.keyPasses, player.chancesCreated, player.defensiveActions, player.saves, player.yellowCards, player.redCards]));
+      const exportScoutingCSV = () => downloadCSV('pitchpilot-scouting-shortlist.csv',
+        ['Candidate','Club','Age','Position','Current rating','Potential rating','Recommendation','Strengths','Development areas','Notes'],
+        scoutCandidates.map(candidate => [candidate.name, candidate.club, candidate.age, candidate.position, candidate.rating, candidate.potential, candidate.recommendation, candidate.strengths, candidate.development, candidate.notes]));
+
       const updateMatchInfo = (field, value) => setMatchInfo(current => ({ ...current, [field]: value }));
       const updateMatchStat = (field, value) => setMatchStats(current => ({ ...current, [field]: Math.max(0, Number(value) || 0) }));
 
@@ -1008,6 +1191,15 @@
         const frameRows = animationSteps.map((frame, index) =>
           '<li><strong>Frame ' + (index + 1) + ':</strong> ' + safe(frame.note || 'Tactical position saved') + '</li>'
         ).join('');
+        const eventRows = matchEvents.slice().sort((a,b) => a.minute - b.minute).map(item =>
+          '<tr><td>' + safe(item.minute) + "'" + '</td><td>' + safe(item.type) + '</td><td>#' + safe(item.shirtNumber) + ' ' + safe(item.playerName) + '</td><td>' + safe(item.note) + '</td></tr>'
+        ).join('');
+        const performanceRows = playerIntelligence.map(player =>
+          '<tr><td>#' + safe(player.number) + ' ' + safe(player.name) + '</td><td>' + safe(player.goals) + '</td><td>' + safe(player.assists) + '</td><td>' + safe(player.shots) + '</td><td>' + safe(player.keyPasses) + '</td><td>' + safe(player.defensiveActions) + '</td></tr>'
+        ).join('');
+        const scoutingRows = scoutCandidates.map(candidate =>
+          '<tr><td>' + safe(candidate.name) + '</td><td>' + safe(candidate.club) + '</td><td>' + safe(candidate.position) + '</td><td>' + safe(candidate.rating) + '/10</td><td>' + safe(candidate.potential) + '/10</td><td>' + safe(candidate.recommendation) + '</td></tr>'
+        ).join('');
         const reportTitle = safe(matchInfo.homeTeam || 'Home Team') + ' vs ' + safe(matchInfo.awayTeam || 'Opposition');
         const reportWindow = window.open('', '_blank');
         if (!reportWindow) {
@@ -1020,7 +1212,10 @@
           '<header><div class="muted">PITCHPILOT ELITE 2.0 · TECHNICAL MATCH REPORT</div><h1>' + reportTitle + '</h1><div class="muted">' + safe(matchInfo.competition || 'Competition') + ' · ' + safe(matchInfo.date || '') + (matchInfo.venue ? ' · ' + safe(matchInfo.venue) : '') + '</div><div class="score">' + safe(matchInfo.homeScore || 0) + ' — ' + safe(matchInfo.awayScore || 0) + '</div></header>' +
           '<div class="grid"><section class="card"><h2>Match indicators</h2><table>' + statRows + '</table></section><section class="card"><h2>Technical notes</h2><p>' + (safe(analysisNotes).replace(/\n/g, '<br>') || 'No technical notes recorded.') + '</p><h2>Saved drill frames</h2><p>' + animationSteps.length + ' frame(s) saved.</p><ul>' + (frameRows || '<li>No drill frames saved.</li>') + '</ul></section></div>' +
           '<h2>Squad register</h2><table><thead><tr><th>No.</th><th>Player</th><th>Position</th><th>Match status</th><th>Apps</th><th>Goals</th><th>Assists</th></tr></thead><tbody>' + rosterRows + '</tbody></table>' +
-          '<footer>Generated locally by PitchPilot Elite 2.0. Review all figures before official submission.</footer><p class="no-print muted">Use your browser print dialog and choose “Save as PDF” to create a PDF copy.</p><script>window.onload=function(){setTimeout(function(){window.print()},350)};<\/script></body></html>');
+          '<h2>Player performance from logged events</h2><table><thead><tr><th>Player</th><th>Goals</th><th>Assists</th><th>Shots</th><th>Key passes</th><th>Defensive actions</th></tr></thead><tbody>' + (performanceRows || '<tr><td colspan="6">No player data</td></tr>') + '</tbody></table>' +
+          '<h2>Match event timeline</h2><table><thead><tr><th>Minute</th><th>Event</th><th>Player</th><th>Notes</th></tr></thead><tbody>' + (eventRows || '<tr><td colspan="4">No events logged</td></tr>') + '</tbody></table>' +
+          '<h2>Scouting watchlist</h2><table><thead><tr><th>Candidate</th><th>Club</th><th>Position</th><th>Rating</th><th>Potential</th><th>Recommendation</th></tr></thead><tbody>' + (scoutingRows || '<tr><td colspan="6">No scouting records</td></tr>') + '</tbody></table>' +
+          '<footer>Generated locally by PitchPilot Elite 3.0. Match events and scouting assessments are user-entered and should be verified before official use.</footer><p class="no-print muted">Use your browser print dialog and choose “Save as PDF” to create a PDF copy.</p><script>window.onload=function(){setTimeout(function(){window.print()},350)};<\/script></body></html>');
         reportWindow.document.close();
       };
 
@@ -1415,6 +1610,8 @@
                 {[
                   ['squad', 'Squad'],
                   ['analysis', 'Analysis'],
+                  ['performance', 'Performance'],
+                  ['scouting', 'Scouting'],
                   ['drills', 'Drills'],
                   ['reports', 'Reports']
                 ].map(([tab, label]) => (
@@ -1487,6 +1684,76 @@
                 </section>
               )}
 
+
+              {activeWorkspaceTab === 'performance' && (
+                <section className="elite-panel" aria-label="Performance intelligence">
+                  <div className="elite-panel-head"><div><h3>Match intelligence</h3><p>Log individual actions and review player contribution during the match.</p></div><span className="elite-count">{matchEvents.length} events</span></div>
+                  <div className="intel-summary">
+                    <div className="intel-tile"><strong>{eventGoals}</strong><span>Goals logged</span></div>
+                    <div className="intel-tile"><strong>{eventShots}</strong><span>Shots logged</span></div>
+                    <div className="intel-tile"><strong>{matchIntelligence.Assist || 0}</strong><span>Assists logged</span></div>
+                    <div className="intel-tile"><strong>{(matchIntelligence.Tackle || 0) + (matchIntelligence.Interception || 0) + (matchIntelligence.Clearance || 0) + (matchIntelligence['Ball recovery'] || 0)}</strong><span>Defensive actions</span></div>
+                  </div>
+                  <form onSubmit={logMatchEvent}>
+                    <div className="intel-form">
+                      <div className="input-group"><label>Event type</label><select value={eventDraft.type} onChange={e => setEventDraft(current => ({...current,type:e.target.value}))}>{['Goal','Shot on target','Shot off target','Assist','Key pass','Chance created','Successful pass','Tackle','Interception','Clearance','Ball recovery','Save','Yellow card','Red card','Foul','Offside','Corner won'].map(type => <option key={type}>{type}</option>)}</select></div>
+                      <div className="input-group"><label>Player</label><select required value={eventDraft.playerId || String(players[0]?.id || '')} onChange={e => setEventDraft(current => ({...current,playerId:e.target.value}))}>{players.map(player => <option key={player.id} value={player.id}>#{player.number} · {player.name}</option>)}</select></div>
+                      <div className="input-group"><label>Match minute</label><input type="number" min="0" max="130" value={eventDraft.minute} onChange={e => setEventDraft(current => ({...current,minute:e.target.value}))} /></div>
+                      <div className="input-group"><label>Event note</label><input value={eventDraft.note} maxLength="180" placeholder="Optional context" onChange={e => setEventDraft(current => ({...current,note:e.target.value}))} /></div>
+                    </div>
+                    <div className="intel-controls"><button type="submit" className="btn btn-slfa">Log match event</button><button type="button" className="btn btn-slate" disabled={!matchEvents.length} onClick={exportEventsCSV}>Export event CSV</button></div>
+                  </form>
+                  <h4 className="section-title" style={{marginTop:'.85rem'}}>Event timeline</h4>
+                  <div className="intel-event-list intel-scroll">
+                    {matchEvents.length ? matchEvents.slice().sort((a,b) => (b.minute-a.minute) || String(b.createdAt).localeCompare(String(a.createdAt))).map(item => (
+                      <div className="intel-event" key={item.id}>
+                        <span className="intel-event-time">{item.minute}'</span>
+                        <div className="intel-event-copy"><strong>{item.type}</strong><span>#{item.shirtNumber} · {item.playerName}{item.note ? ' · ' + item.note : ''}</span></div>
+                        <button type="button" className="intel-event-delete" onClick={() => deleteMatchEvent(item.id)}>Remove</button>
+                      </div>
+                    )) : <div className="elite-empty">No events recorded yet. Log goals, shots, key passes, defensive actions and disciplinary events as they happen.</div>}
+                  </div>
+                  <p className="intel-helper">Event records are coach-entered observations. A logged assist is not automatically linked to a goal, and event totals should be checked before official reporting.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'scouting' && (
+                <section className="elite-panel" aria-label="Scouting intelligence">
+                  <div className="elite-panel-head"><div><h3>Scouting centre</h3><p>Build a local watchlist with consistent evaluation notes and recommendations.</p></div><span className="elite-count">{shortlistCount} priority</span></div>
+                  <form onSubmit={addScoutCandidate}>
+                    <div className="intel-form">
+                      <div className="input-group"><label>Candidate name</label><input required maxLength="60" value={scoutDraft.name} placeholder="Player full name" onChange={e => setScoutDraft(current => ({...current,name:e.target.value}))} /></div>
+                      <div className="input-group"><label>Current club</label><input maxLength="60" value={scoutDraft.club} placeholder="Club / academy" onChange={e => setScoutDraft(current => ({...current,club:e.target.value}))} /></div>
+                      <div className="input-group"><label>Age</label><input type="number" min="14" max="60" value={scoutDraft.age} placeholder="Age" onChange={e => setScoutDraft(current => ({...current,age:e.target.value}))} /></div>
+                      <div className="input-group"><label>Position</label><select value={scoutDraft.position} onChange={e => setScoutDraft(current => ({...current,position:e.target.value}))}>{['Goalkeeper','Defender','Centre Back','Full-back','Midfielder','Attacking Midfielder','Winger','Forward','Striker'].map(role => <option key={role}>{role}</option>)}</select></div>
+                      <div className="input-group"><label>Current ability (1–10)</label><input type="number" min="1" max="10" value={scoutDraft.rating} onChange={e => setScoutDraft(current => ({...current,rating:e.target.value}))} /></div>
+                      <div className="input-group"><label>Potential (1–10)</label><input type="number" min="1" max="10" value={scoutDraft.potential} onChange={e => setScoutDraft(current => ({...current,potential:e.target.value}))} /></div>
+                      <div className="input-group"><label>Recommendation</label><select value={scoutDraft.recommendation} onChange={e => setScoutDraft(current => ({...current,recommendation:e.target.value}))}>{['Shortlist','Trial','Monitor','Pass'].map(option => <option key={option}>{option}</option>)}</select></div>
+                      <div className="input-group"><label>Strengths</label><input value={scoutDraft.strengths} placeholder="Technical, pace, vision..." onChange={e => setScoutDraft(current => ({...current,strengths:e.target.value}))} /></div>
+                      <div className="input-group"><label>Development areas</label><input value={scoutDraft.development} placeholder="Areas to improve" onChange={e => setScoutDraft(current => ({...current,development:e.target.value}))} /></div>
+                      <div className="input-group"><label>Scout notes</label><input value={scoutDraft.notes} placeholder="Match, date, observer..." onChange={e => setScoutDraft(current => ({...current,notes:e.target.value}))} /></div>
+                    </div>
+                    <div className="intel-controls"><button type="submit" className="btn btn-slfa">Add scouting report</button><button type="button" className="btn btn-slate" disabled={!scoutCandidates.length} onClick={exportScoutingCSV}>Export scouting CSV</button></div>
+                  </form>
+                  <h4 className="section-title" style={{marginTop:'.85rem'}}>Player watchlist</h4>
+                  <div className="intel-scout-list">
+                    {scoutCandidates.length ? scoutCandidates.slice().sort((a,b) => Number(b.rating)-Number(a.rating) || Number(b.potential)-Number(a.potential)).map(candidate => (
+                      <article className="intel-scout-card" key={candidate.id}>
+                        <div className="intel-card-top"><div><strong>{candidate.name}</strong><div style={{color:'#8198ad',fontSize:'.52rem',marginTop:'.12rem'}}>{candidate.club || 'Club not recorded'} · {candidate.position}{candidate.age ? ' · Age '+candidate.age : ''}</div></div><span className={`intel-badge ${candidate.recommendation === 'Monitor' ? 'watch' : candidate.recommendation === 'Pass' ? 'pass' : ''}`}>{candidate.recommendation}</span></div>
+                        <div className="elite-form-grid">
+                          <div className="input-group"><label>Current ability</label><input type="number" min="1" max="10" value={candidate.rating} onChange={e => updateScoutCandidate(candidate.id,'rating',Math.max(1,Math.min(10,Number(e.target.value)||1)))} /></div>
+                          <div className="input-group"><label>Potential</label><input type="number" min="1" max="10" value={candidate.potential} onChange={e => updateScoutCandidate(candidate.id,'potential',Math.max(1,Math.min(10,Number(e.target.value)||1)))} /></div>
+                          <div className="input-group wide"><label>Recommendation</label><select value={candidate.recommendation} onChange={e => updateScoutCandidate(candidate.id,'recommendation',e.target.value)}>{['Shortlist','Trial','Monitor','Pass'].map(option => <option key={option}>{option}</option>)}</select></div>
+                        </div>
+                        <div className="intel-helper"><strong>Strengths:</strong> {candidate.strengths || 'Not recorded'}<br/><strong>Development:</strong> {candidate.development || 'Not recorded'}<br/><strong>Notes:</strong> {candidate.notes || 'None'}</div>
+                        <div className="intel-controls"><button type="button" className="btn btn-text" onClick={() => deleteScoutCandidate(candidate.id)}>Remove scouting record</button></div>
+                      </article>
+                    )) : <div className="elite-empty">No scouting reports yet. Add a player evaluation to begin building your watchlist.</div>}
+                  </div>
+                  <p className="intel-helper">Ability and potential scores are subjective scout assessments, not verified performance ratings. Candidate records stay on this device until exported.</p>
+                </section>
+              )}
+
               {activeWorkspaceTab === 'drills' && (
                 <section className="elite-panel" aria-label="Drill animation studio">
                   <div className="elite-panel-head"><div><h3>Drill animation studio</h3><p>Capture tactical frames, add coaching notes and replay the sequence.</p></div><span className="elite-count">{animationSteps.length} frames</span></div>
@@ -1529,6 +1796,9 @@
                   <button type="button" className="btn btn-slfa elite-action-full" onClick={exportEliteReport}>Generate PDF / Print report</button>
                   <button type="button" className="btn btn-blue elite-action-full" onClick={exportSnapshot}>Export pitch as PNG</button>
                   <button type="button" className="btn btn-slate elite-action-full" onClick={exportTactics}>Download full tactics backup (JSON)</button>
+                  <button type="button" className="btn btn-blue elite-action-full" disabled={!matchEvents.length} onClick={exportEventsCSV}>Download match events (CSV)</button>
+                  <button type="button" className="btn btn-slate elite-action-full" onClick={exportPlayerIntelCSV}>Download player performance (CSV)</button>
+                  <button type="button" className="btn btn-slate elite-action-full" disabled={!scoutCandidates.length} onClick={exportScoutingCSV}>Download scouting list (CSV)</button>
                   <p className="elite-help">The report opens your browser's print dialog. Choose “Save as PDF”. PNG exports the current pitch, while JSON preserves editable tactical data for later import.</p>
                 </section>
               )}
