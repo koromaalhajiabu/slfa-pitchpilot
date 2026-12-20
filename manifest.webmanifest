@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Elite 3.0",
+  "name": "PitchPilot Club Edition 4.0",
   "short_name": "PitchPilot",
-  "description": "Football match intelligence workspace with event logging, player performance dashboards, scouting assessments, tactical drills and printable reports. Works offline once installed.",
+  "description": "Device-first club management for football clubs: local club workspaces, squads, player profiles, tactics, match analysis, scouting and printable reports. Club information stays on this device.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
