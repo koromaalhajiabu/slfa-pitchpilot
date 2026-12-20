@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.3 - Club Operations & Season Management</title>
+  <title>PitchPilot Club Edition 4.4 - Club Operations & Season Management</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -777,6 +777,13 @@
     .player-record-card{display:block;margin-top:.75rem;}.player-record-card .operations-player{margin-bottom:.9rem;}.player-record-card .operations-player strong{font-size:.85rem;}.player-record-card .operations-player p,.player-record-card .operations-player small{display:block;color:#9bb0c3;font-size:.62rem;margin-top:.18rem;}
     .development-entry-form{display:grid;grid-template-columns:1fr auto;gap:.55rem;align-items:end;margin-top:.65rem;}.development-entry-form .btn{height:2.2rem;}
     @media(max-width:639px){.development-entry-form{grid-template-columns:1fr;}.club-crest-editor{align-items:flex-start;}}
+
+    .formation-guide-panel{margin:.5rem .75rem 1rem;padding:.85rem;border:1px solid rgba(83,210,148,.28);border-radius:1rem;background:linear-gradient(135deg,rgba(7,29,39,.98),rgba(9,19,31,.98));color:#eef7f3}
+    .formation-guide-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.65rem}.formation-guide-head strong,.formation-guide-head span{display:block}.formation-guide-head strong{font-size:.9rem}.formation-guide-head span{font-size:.65rem;color:#9bb0c3;margin-top:.2rem}
+    .formation-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.45rem;max-height:300px;overflow:auto}
+    .formation-guide-card{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;padding:.65rem;border:1px solid rgba(148,163,184,.2);border-radius:.65rem;background:rgba(255,255,255,.035);color:#e9f2f7;cursor:pointer}
+    .formation-guide-card strong{font-size:.8rem;color:#7ce5ad}.formation-guide-card span{font-size:.63rem;line-height:1.4;color:#aebfcb}.formation-guide-card.active{border-color:#35c982;background:rgba(8,120,71,.18)}
+    @media(max-width:640px){.formation-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formation-guide-card{padding:.5rem}}
   </style>
 </head>
 <body>
@@ -843,6 +850,68 @@
         { id: 6, name: 'Decoy', number: 9, role: 'Striker', x: 45, y: 35, onPitch: true },
         { id: 7, name: 'Sub', number: 12, role: 'Bench', x: 50, y: 50, onPitch: false }
       ]
+    };
+
+    const buildFormation = (lines) => {
+      const players = [{ id:1,name:'GK',number:1,role:'Goalkeeper',x:50,y:91,onPitch:true }];
+      const roleNames = {D:'Defender',M:'Midfielder',A:'Forward'};
+      const labels = {D:['RB','RCB','LCB','LB'],M:['RM','RCM','LCM','LM'],A:['RW','ST','LW']};
+      let id = 2, shirt = 2;
+      lines.forEach((line,lineIndex) => {
+        const y = [73,53,33,16][Math.min(lineIndex,3)];
+        const count = line.length;
+        line.forEach((position,index) => {
+          const x = count === 1 ? 50 : 12 + (76 * index / (count - 1));
+          const role = roleNames[position] || 'Midfielder';
+          const name = (labels[position] || ['DM','CM','AM'])[Math.min(index,3)] || role;
+          players.push({id:id++,name,number:shirt++,role,x,y,onPitch:true});
+        });
+      });
+      const bench = [
+        {id:12,name:'Sub GK',number:13,role:'Goalkeeper',x:50,y:50,onPitch:false},
+        {id:13,name:'Sub DEF',number:14,role:'Defender',x:50,y:50,onPitch:false},
+        {id:14,name:'Sub MID',number:16,role:'Midfielder',x:50,y:50,onPitch:false},
+        {id:15,name:'Sub ATT',number:18,role:'Forward',x:50,y:50,onPitch:false}
+      ];
+      return [...players,...bench];
+    };
+    const OFFICIAL_FORMATION_TEMPLATES = {
+      '4-1-4-1': [['D','D','D','D'],['M'],['M','M','M','M'],['A']],
+      '4-4-1-1': [['D','D','D','D'],['M','M','M','M'],['A'],['A']],
+      '4-1-2-1-2 (Diamond)': [['D','D','D','D'],['M'],['M','M'],['M'],['A','A']],
+      '4-2-2-2': [['D','D','D','D'],['M','M'],['M','M'],['A','A']],
+      '4-3-2-1': [['D','D','D','D'],['M','M','M'],['A','A'],['A']],
+      '3-4-3': [['D','D','D'],['M','M','M','M'],['A','A','A']],
+      '3-5-2': [['D','D','D'],['M','M','M','M','M'],['A','A']],
+      '3-4-2-1': [['D','D','D'],['M','M','M','M'],['A','A'],['A']],
+      '3-4-1-2': [['D','D','D'],['M','M','M','M'],['M'],['A','A']],
+      '3-2-4-1': [['D','D','D'],['M','M'],['A','A','A','A'],['A']],
+      '3-1-4-2': [['D','D','D'],['M'],['M','M','M','M'],['A','A']],
+      '5-3-2': [['D','D','D','D','D'],['M','M','M'],['A','A']],
+      '5-4-1': [['D','D','D','D','D'],['M','M','M','M'],['A']],
+      '5-2-3': [['D','D','D','D','D'],['M','M'],['A','A','A']]
+    };
+    Object.entries(OFFICIAL_FORMATION_TEMPLATES).forEach(([name,lines]) => {
+      FORMATIONS[name] = buildFormation(lines);
+    });
+    const FORMATION_NOTES = {
+      '4-3-3':'Wide attacking structure with three forwards and a midfield three.',
+      '4-4-2':'Two banks of four with two forwards; balanced and direct.',
+      '4-2-3-1':'Double pivot supports a three-player attacking midfield line.',
+      '4-1-4-1':'Single holding midfielder protects the back four behind a compact midfield four.',
+      '4-4-1-1':'Two banks of four with a supporting forward behind the striker.',
+      '4-1-2-1-2 (Diamond)':'Narrow midfield diamond; relies on full-backs for width.',
+      '4-2-2-2':'Two holding midfielders and two narrow attacking midfielders behind two strikers.',
+      '4-3-2-1':'Compact midfield three with two inside attackers supporting one striker.',
+      '3-4-3':'Back three, four across midfield and a front three.',
+      '3-5-2':'Back three and a five-player midfield with two strikers.',
+      '3-4-2-1':'Two inside attacking midfielders support a lone striker.',
+      '3-4-1-2':'Central attacking midfielder links a midfield four to two strikers.',
+      '3-2-4-1':'Build-up base of three defenders and two midfielders with four advanced players.',
+      '3-1-4-2':'Single pivot behind a midfield four and two forwards.',
+      '5-3-2':'Five-player defensive line with three midfielders and two forwards.',
+      '5-4-1':'Compact defensive block with one forward outlet.',
+      '5-2-3':'Back five with two central midfielders and three forward outlets.'
     };
 
     const OPPONENT_FORMATION = [
@@ -1380,6 +1449,12 @@
       const [ballPos, setBallPos] = useState(() => readPitchPilotStorage('pitchpilot_elite_ball_position', { x: 50, y: 50 }));
       const [selectedPlayer, setSelectedPlayer] = useState(null);
       const [pitchStyle, setPitchStyle] = useState('classic');
+      const [customFormations, setCustomFormations] = useState(() => readPitchPilotStorage('pitchpilot_custom_formations', []));
+      const [selectedFormationName, setSelectedFormationName] = useState(() => readPitchPilotStorage('pitchpilot_active_formation', '4-3-3'));
+      const [showFormationGuide, setShowFormationGuide] = useState(false);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_custom_formations', customFormations); }, [customFormations]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_active_formation', selectedFormationName); }, [selectedFormationName]);
+
 
       const [matchTime, setMatchTime] = useState(0);
       const [isClockRunning, setIsClockRunning] = useState(false);
@@ -1545,21 +1620,35 @@
       };
 
       const handlePresetChange = (name) => {
-        if (FORMATIONS[name]) {
-          const preset = FORMATIONS[name];
-          const existingByNumber = new Map(players.map(player => [Number(player.number), player]));
-          const startingSlots = preset.map(slot => {
-            const existing = players.find(player => String(player.id) === String(slot.id)) || existingByNumber.get(Number(slot.number));
-            return existing
-              ? { ...slot, ...existing, x: slot.x, y: slot.y, onPitch: true }
-              : { ...slot, onPitch: true };
-          });
-          const startingPlayerIds = new Set(startingSlots.map(player => String(player.id)));
-          const substitutes = players.filter(player => !startingPlayerIds.has(String(player.id)))
-            .map(player => ({ ...player, onPitch: false }));
-          setPlayers([...startingSlots, ...substitutes]);
-          setSelectedPlayer(null);
+        const custom = customFormations.find(item => item.name === name);
+        const preset = custom ? custom.players : FORMATIONS[name];
+        if (!preset) return;
+        const existingByNumber = new Map(players.map(player => [Number(player.number), player]));
+        const existingByRole = new Map(players.filter(player => player.role).map(player => [player.role, player]));
+        const startingSlots = preset.filter(slot => slot.onPitch !== false).slice(0,11).map((slot,index) => {
+          const existing = players.find(player => String(player.id) === String(slot.id)) || existingByNumber.get(Number(slot.number)) || existingByRole.get(slot.role);
+          return existing
+            ? { ...slot, ...existing, id: existing.id, x: slot.x, y: slot.y, onPitch: true }
+            : { ...slot, onPitch: true };
+        });
+        const startingPlayerIds = new Set(startingSlots.map(player => String(player.id)));
+        const substitutes = players.filter(player => !startingPlayerIds.has(String(player.id))).map(player => ({ ...player, onPitch: false }));
+        setPlayers([...startingSlots, ...substitutes]);
+        setSelectedPlayer(null);
+        setSelectedFormationName(name);
+      };
+
+      const saveCustomFormation = () => {
+        const name = window.prompt('Name this custom formation (e.g. 4-2-4 High Press):');
+        if (!name || !name.trim()) return;
+        const cleanName = name.trim().slice(0,48);
+        if (FORMATIONS[cleanName] || customFormations.some(item => item.name.toLowerCase() === cleanName.toLowerCase())) {
+          alert('That formation name already exists. Choose another name.'); return;
         }
+        const snapshot = players.filter(player => player.onPitch).map(player => ({id:player.id,name:player.name,number:player.number,role:player.role,x:player.x,y:player.y,onPitch:true}));
+        if (snapshot.length !== 11) { alert('A custom formation must contain exactly 11 players, including the goalkeeper.'); return; }
+        setCustomFormations(current => [...current,{name:cleanName,players:snapshot,createdAt:new Date().toISOString()}]);
+        setSelectedFormationName(cleanName);
       };
 
       const handlePlayerDetailChange = (field, value) => {
@@ -2350,6 +2439,7 @@
       return (
         <div className="app-container">
 
+          {showFormationGuide && <section className="formation-guide-panel" aria-label="Formation tactical guide"><div className="formation-guide-head"><div><strong>Formation library</strong><span>17 official tactical structures · custom formations saved on this device</span></div><button type="button" className="btn-text" onClick={() => setShowFormationGuide(false)}>Close</button></div><div className="formation-guide-grid">{Object.keys(FORMATIONS).map(name => <button type="button" key={name} className={selectedFormationName === name ? 'formation-guide-card active' : 'formation-guide-card'} onClick={() => handlePresetChange(name)}><strong>{name}</strong><span>{FORMATION_NOTES[name] || 'Official tactical structure.'}</span></button>)}{customFormations.map(item => <button type="button" key={item.name} className={selectedFormationName === item.name ? 'formation-guide-card active' : 'formation-guide-card'} onClick={() => handlePresetChange(item.name)}><strong>{item.name} · Custom</strong><span>Saved club tactical shape.</span><span onClick={event => event.stopPropagation()}><button type="button" className="btn-text" onClick={() => {if(window.confirm('Delete this saved formation?'))setCustomFormations(current=>current.filter(x=>x.name!==item.name));}}>Delete</button></span></button>)}</div></section>}
           <div className="pitch-area">
 
             <div className="workspace-topbar" aria-label="PitchPilot workspace">
@@ -2378,13 +2468,14 @@
             <div className="control-bar">
               <div className="control-group">
                 <label>Preset:</label>
-                <select onChange={(e) => handlePresetChange(e.target.value)}>
-                  {Object.keys(FORMATIONS).map(f => (
-                    <option key={f} value={f}>{f}</option>
-                  ))}
+                <select value={selectedFormationName} onChange={(e) => handlePresetChange(e.target.value)}>
+                  <optgroup label="Official formations">{Object.keys(FORMATIONS).map(f => <option key={f} value={f}>{f}</option>)}</optgroup>
+                  {customFormations.length > 0 && <optgroup label="My saved formations">{customFormations.map(f => <option key={f.name} value={f.name}>{f.name} · Custom</option>)}</optgroup>}
                 </select>
               </div>
 
+              <button type="button" className="btn btn-blue" onClick={saveCustomFormation} title="Save current player positions as a custom formation">Save Formation</button>
+              <button type="button" className="btn btn-slate" onClick={() => setShowFormationGuide(value => !value)}>{showFormationGuide ? 'Hide Guide' : 'Formation Guide'}</button>
               <div className="control-group">
                 <label>Pitch:</label>
                 <select value={pitchStyle} onChange={(e) => setPitchStyle(e.target.value)}>
@@ -3227,7 +3318,7 @@
 
             <footer className="footer-note" aria-label="Designer credit">
               <span className="brand-mark">PP</span>
-              <span className="credit-label">PitchPilot · Club Edition 4.3</span>
+              <span className="credit-label">PitchPilot · Club Edition 4.4</span>
               <span className="credit-name">Designed by <span className="credit-accent">"Alhaji Abu Koroma"</span></span>
             </footer>
           </div>
@@ -3238,7 +3329,7 @@
     const INITIAL_DEVICE_WORKSPACES = ensureDeviceWorkspaceSetup();
     (async function bootPitchPilot() {
       const root = document.getElementById('root');
-      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.3</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
+      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.4</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
       const result = await preparePitchPilotStorage();
       const activeId = getActiveDeviceWorkspaceId();
       const activeWorkspace = INITIAL_DEVICE_WORKSPACES.find(workspace => workspace.id === activeId) || INITIAL_DEVICE_WORKSPACES[0];
