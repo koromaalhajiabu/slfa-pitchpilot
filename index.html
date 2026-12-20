@@ -1331,6 +1331,10 @@
     const escapePitchPilotHTML = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[char]);
+    const isSafePitchPilotPhoto = value =>
+      typeof value === 'string' &&
+      value.length <= 6 * 1024 * 1024 &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/i.test(value);
 
     function App() {
       const [deviceWorkspaces, setDeviceWorkspaces] = useState(INITIAL_DEVICE_WORKSPACES);
@@ -1559,6 +1563,11 @@
           setPlayers(players.map(p => p.id === selectedPlayer.id ? { ...p, [field]: value } : p));
         }
         setSelectedPlayer({ ...selectedPlayer, [field]: value });
+      };
+
+      const updatePlayerProfileFields = (playerId, patch) => {
+        setPlayers(current => current.map(player => player.id === playerId ? { ...player, ...patch } : player));
+        setSelectedPlayer(current => current && current.id === playerId ? { ...current, ...patch } : current);
       };
 
       const togglePlayerPitchStatus = (id) => {
@@ -1961,13 +1970,12 @@
         const reader = new FileReader();
         reader.onload = loadEvent => {
           const photoDataUrl = loadEvent.target.result;
-          if (typeof photoDataUrl !== 'string' || !photoDataUrl.startsWith('data:image/')) {
-            alert('PitchPilot could not read this image file.');
+          if (!isSafePitchPilotPhoto(photoDataUrl)) {
+            alert('PitchPilot could not validate this original image file.');
             return;
           }
           const photoPatch = { photoDataUrl, photoFileName: file.name.slice(0, 140) };
-          setPlayers(current => current.map(player => player.id === selectedPlayer.id ? { ...player, ...photoPatch } : player));
-          setSelectedPlayer(current => current && current.id === selectedPlayer.id ? { ...current, ...photoPatch } : current);
+          updatePlayerProfileFields(selectedPlayer.id, photoPatch);
           event.target.value = '';
         };
         reader.onerror = () => {
@@ -2110,7 +2118,7 @@
         }
         const safe = escapePitchPilotHTML;
         const playerRows = list => list.map(player => {
-          const photo = typeof player.photoDataUrl === 'string' && /^data:image\/(jpeg|png|webp);base64,/i.test(player.photoDataUrl)
+          const photo = isSafePitchPilotPhoto(player.photoDataUrl)
             ? '<img class="player-photo" src="' + safe(player.photoDataUrl) + '" alt="" />'
             : '<span class="player-photo fallback">' + safe(player.number) + '</span>';
           const captain = String(matchdayConfig.captainId) === String(player.id) ? ' · CAPTAIN' : '';
@@ -2468,7 +2476,7 @@
                   className="player-node"
                 >
                   <div className={`player-badge ${selectedPlayer?.id === player.id ? 'selected' : ''}`}>
-                    {player.photoDataUrl
+                    {isSafePitchPilotPhoto(player.photoDataUrl)
                       ? <><img src={player.photoDataUrl} alt="" /><span className="player-number-overlay">{player.number}</span></>
                       : player.number}
                   </div>
@@ -2542,7 +2550,7 @@
                     {selectedPlayer.id <= 100 && (
                       <div className="player-photo-editor">
                         <div className="player-photo-preview">
-                          {selectedPlayer.photoDataUrl
+                          {isSafePitchPilotPhoto(selectedPlayer.photoDataUrl)
                             ? <img src={selectedPlayer.photoDataUrl} alt={selectedPlayer.name + ' original player photo'} />
                             : <span>{String(selectedPlayer.name || 'P').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()}</span>}
                         </div>
@@ -2550,10 +2558,10 @@
                           <strong>Original player photograph</strong>
                           <span>JPG, PNG or WebP · up to 4 MB · stored without cropping or image alteration</span>
                           <label className="btn btn-blue" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',cursor:'pointer',marginTop:'.35rem'}}>
-                            {selectedPlayer.photoDataUrl ? 'Replace photo' : 'Upload original photo'}
+                            {isSafePitchPilotPhoto(selectedPlayer.photoDataUrl) ? 'Replace photo' : 'Upload original photo'}
                             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePlayerPhotoUpload} style={{display:'none'}} />
                           </label>
-                          {selectedPlayer.photoDataUrl && <button type="button" className="btn-text" onClick={() => { handlePlayerDetailChange('photoDataUrl', ''); handlePlayerDetailChange('photoFileName', ''); }}>Remove photo</button>}
+                          {isSafePitchPilotPhoto(selectedPlayer.photoDataUrl) && <button type="button" className="btn-text" onClick={() => updatePlayerProfileFields(selectedPlayer.id, { photoDataUrl: '', photoFileName: '' })}>Remove photo</button>}
                           {selectedPlayer.photoFileName && <small>{selectedPlayer.photoFileName}</small>}
                         </div>
                       </div>
@@ -2733,7 +2741,7 @@
                     {players.slice().sort((a,b) => Number(a.number) - Number(b.number)).map(player => (
                       <div className="elite-player-item" key={player.id}>
                         <button type="button" className="elite-player-select" onClick={() => setSelectedPlayer(player)}>
-                          <span className="elite-jersey">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
+                          <span className="elite-jersey">{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
                           <span className="elite-player-copy"><strong>{player.name}</strong><span>{player.role || 'Player'}{player.nationality ? ' · ' + player.nationality : ''}</span></span>
                         </button>
                         <span className={`elite-status ${player.onPitch ? '' : 'bench'}`}>{player.onPitch ? 'XI' : 'BENCH'}</span>
@@ -2821,7 +2829,7 @@
                       <article className="intel-scout-card" key={player.id}>
                         <div className="intel-card-top">
                           <div className="operations-player">
-                            <span className="elite-jersey">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
+                            <span className="elite-jersey">{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
                             <div><strong>{player.name}</strong><div className="intel-helper">#{player.number} · {player.role || 'Player'}</div></div>
                           </div>
                           <span className={'intel-badge '+((player.availabilityStatus || 'Available') === 'Available' ? '' : 'watch')}>{player.availabilityStatus || 'Available'}</span>
@@ -2855,7 +2863,7 @@
                         <div className="elite-frame-list" style={{marginTop:'.7rem'}}>
                           {players.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map(player => (
                             <div className="elite-frame" key={player.id}>
-                              <span className="elite-frame-index">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
+                              <span className="elite-frame-index">{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
                               <div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.role || 'Player'}</span></div>
                               <select aria-label={'Attendance for '+player.name} value={getAttendanceStatus(session.id,player.id)} onChange={e => setPlayerAttendance(session.id,player.id,e.target.value)}>{['Unmarked','Present','Late','Absent','Excused'].map(status => <option key={status}>{status}</option>)}</select>
                             </div>
@@ -2886,7 +2894,7 @@
                   <div className="elite-frame-list" style={{marginTop:'.65rem'}}>
                     {players.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map(player => (
                       <div className="elite-frame" key={player.id}>
-                        <span className="elite-frame-index">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
+                        <span className="elite-frame-index">{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
                         <div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.role || 'Player'} · {player.availabilityStatus || 'Available'}</span></div>
                         <button type="button" className={'btn '+(player.onPitch ? 'btn-slfa' : 'btn-slate')} disabled={!player.onPitch && (players.filter(item => item.onPitch).length >= 11 || (player.availabilityStatus && player.availabilityStatus !== 'Available'))} onClick={() => togglePlayerPitchStatus(player.id)}>{player.onPitch ? 'Starting XI' : 'Select'}</button>
                       </div>
@@ -2919,7 +2927,7 @@
                   <h4 className="section-title" style={{marginTop:'.8rem'}}>Top goal contributors</h4>
                   <div className="elite-frame-list">
                     {playerIntelligence.slice().sort((a,b)=>(b.goals+b.assists)-(a.goals+a.assists)).slice(0,5).map(player => (
-                      <div className="elite-frame" key={player.id}><span className="elite-frame-index">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span><div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.goals} goals · {player.assists} assists</span></div><strong>{player.goals+player.assists}</strong></div>
+                      <div className="elite-frame" key={player.id}><span className="elite-frame-index">{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : player.number}</span><div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.goals} goals · {player.assists} assists</span></div><strong>{player.goals+player.assists}</strong></div>
                     ))}
                     {!players.length && <div className="elite-empty">Add players to your squad to see season contributors.</div>}
                   </div>
