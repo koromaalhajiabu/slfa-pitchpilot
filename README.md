@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.6
+# PitchPilot Club Edition 4.7
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
@@ -21,6 +21,16 @@ Changing a player's name, shirt number, position, availability or statistics pre
 
 Use photographs only where the club has the appropriate permission. Images remain on the local device and may increase storage usage.
 
+
+## 4.7 — Matchday Command Centre
+
+- Central matchday readiness panel brings team selection, player availability, captain confirmation, officials and operational tasks together.
+- Official appointment fields include referee, assistant referees, fourth official, match commissioner and venue delegate. These are club-entered details, not verified appointments.
+- Staff responsibilities can be assigned to the team manager, assistant coach, kit/equipment manager, player welfare lead and media/communications officer.
+- A ten-point pre-match checklist tracks squad confirmation, availability review, leadership, kits, equipment, transport, venue, staff briefing, officials and documents.
+- Readiness indicators summarise checklist completion and flag selection issues such as an incomplete XI, unavailable starters or a captain outside the starting XI.
+- The printable club team sheet now includes additional officials and staff details.
+- All new information is stored locally through the active encrypted device workspace. No cloud database or synchronisation is introduced.
 
 ## 4.6 — Professional match preparation and opposition analysis
 
