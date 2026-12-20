@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.5 - Club Operations & Season Management</title>
+  <title>PitchPilot Club Edition 4.6 - Match Preparation & Opposition Analysis</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -791,6 +791,45 @@
     .tactical-comparison{margin-top:.75rem;padding:.7rem;border-radius:.7rem;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.16)}.tactical-comparison-title strong,.tactical-comparison-title span{display:block}.tactical-comparison-title strong{font-size:.76rem}.tactical-comparison-title span{font-size:.62rem;color:#9db0bd;margin-top:.15rem}.tactical-compare-row{display:grid;grid-template-columns:minmax(130px,190px) 1fr;gap:.7rem;align-items:end;margin-top:.6rem}.tactical-compare-row>div:first-child{display:flex;flex-direction:column;gap:.3rem}.tactical-compare-stats{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}.tactical-compare-stats span{font-size:.59rem;color:#b8c9d4;padding:.3rem .42rem;border-radius:.4rem;background:rgba(255,255,255,.06)}.tactical-compare-stats b{color:#7ce5ad}.tactical-compare-stats .versus{color:#ffd27a;font-weight:900}.tactical-note{font-size:.64rem;line-height:1.5;color:#aebfca;margin:.6rem 0 0}.tactical-brief{display:flex;flex-direction:column;gap:.35rem;margin-top:.7rem}.tactical-brief textarea{width:100%;resize:vertical;border:1px solid #42586a;border-radius:.5rem;background:#102231;color:#f4f8fb;padding:.55rem;font:inherit;font-size:.7rem}
     @media(max-width:640px){.tactical-studio-head{flex-direction:column}.tactical-compare-row{grid-template-columns:1fr}.tactical-control-grid{grid-template-columns:1fr 1fr}.tactical-control{min-width:0}}
     @media(max-width:390px){.tactical-control-grid{grid-template-columns:1fr}}
+
+    .match-prep-panel { position: relative; z-index: 18; width: min(100% - 2rem, 72rem); max-height: 46vh; overflow: auto; margin: 8.4rem auto .6rem; padding: 1rem; border: 1px solid rgba(148,163,184,.22); border-radius: 1rem; background: linear-gradient(145deg, rgba(17,32,47,.98), rgba(8,20,32,.98)); box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+    .match-prep-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.8rem; }
+    .match-prep-heading div { display:flex; flex-direction:column; gap:.25rem; }
+    .match-prep-heading strong { font-size:1rem; color:#f1f7fb; }
+    .match-prep-heading span,.match-prep-footnote,.match-prep-card small { color:#91a4b8; font-size:.66rem; line-height:1.5; }
+    .match-prep-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+    .match-prep-card { min-width:0; padding:.8rem; border:1px solid rgba(148,163,184,.16); border-radius:.75rem; background:rgba(4,14,25,.62); }
+    .match-prep-card h3 { margin-bottom:.65rem; color:#5ee0a0; font-size:.76rem; letter-spacing:.04em; }
+    .match-prep-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+    .match-prep-fields label,.match-prep-wide { display:flex; flex-direction:column; gap:.25rem; color:#b6c6d4; font-size:.65rem; font-weight:700; }
+    .match-prep-fields label:nth-last-child(-n+3) { grid-column:span 2; }
+    .match-prep-fields input,.match-prep-fields select,.match-prep-fields textarea,.match-prep-wide textarea { width:100%; min-width:0; font-size:.68rem; }
+    .match-prep-wide textarea { margin:.35rem 0; }
+    .match-prep-footnote { margin-top:.7rem; }
+    .match-prep-print { display:none; }
+    @media(max-width:760px) {
+      .match-prep-panel { width:calc(100% - 1rem); max-height:none; margin:8rem auto .6rem; padding:.7rem; }
+      .match-prep-grid,.match-prep-fields { grid-template-columns:1fr; }
+      .match-prep-fields label:nth-last-child(-n+3) { grid-column:auto; }
+      .match-prep-heading { align-items:flex-start; flex-direction:column; }
+    }
+    @media print {
+      @page { size:A4; margin:14mm; }
+      body { background:#fff!important; color:#17212b!important; overflow:visible!important; }
+      body * { visibility:hidden!important; }
+      .match-prep-print,.match-prep-print * { visibility:visible!important; }
+      .match-prep-print { display:block!important; position:absolute; inset:0; width:100%; padding:0; color:#17212b; background:#fff; font:10pt/1.45 Arial,sans-serif; }
+      .match-prep-print header { border-bottom:3px solid #087847; padding-bottom:10px; margin-bottom:14px; }
+      .match-prep-print-brand { color:#087847; font-size:9pt; font-weight:800; letter-spacing:2px; }
+      .match-prep-print h1 { margin:8px 0 4px; font-size:20pt; }
+      .match-prep-print header p { color:#536273; font-size:9pt; }
+      .match-prep-print-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .match-prep-print-grid article { break-inside:avoid; border:1px solid #d5dde5; border-radius:6px; padding:10px; }
+      .match-prep-print h2 { margin-bottom:7px; color:#087847; font-size:11pt; }
+      .match-prep-print p { margin:0 0 6px; white-space:pre-wrap; overflow-wrap:anywhere; }
+      .match-prep-print footer { margin-top:16px; padding-top:8px; border-top:1px solid #d5dde5; color:#64748b; font-size:8pt; }
+      .print-pre-wrap { white-space:pre-wrap; }
+    }
   </style>
 </head>
 <body>
@@ -1467,6 +1506,22 @@
       const [comparisonFormation, setComparisonFormation] = useState('4-2-3-1');
       const [tacticalBrief, setTacticalBrief] = useState(() => readPitchPilotStorage('pitchpilot_tactical_brief', ''));
       useEffect(() => { writePitchPilotStorage('pitchpilot_tactical_brief', tacticalBrief); }, [tacticalBrief]);
+
+      const [showMatchPrep, setShowMatchPrep] = useState(false);
+      const [oppositionProfile, setOppositionProfile] = useState(() => readPitchPilotStorage('pitchpilot_opposition_profile', {
+        teamName: '', formation: '4-3-3', strengths: '', weaknesses: '', keyThreats: '', buildUp: 'Mixed', defensiveLine: 'Medium'
+      }));
+      const [matchPreparation, setMatchPreparation] = useState(() => readPitchPilotStorage('pitchpilot_match_preparation', {
+        objective: '', first15: '', inPossession: '', outOfPossession: '', transitions: '', contingency: ''
+      }));
+      const [playerAssignments, setPlayerAssignments] = useState(() => readPitchPilotStorage('pitchpilot_player_assignments', ''));
+      const [setPiecePlan, setSetPiecePlan] = useState(() => readPitchPilotStorage('pitchpilot_set_piece_plan', {
+        attackingCorners: '', defensiveCorners: '', attackingFreeKicks: '', defensiveFreeKicks: '', penalties: '', throwIns: ''
+      }));
+      useEffect(() => { writePitchPilotStorage('pitchpilot_opposition_profile', oppositionProfile); }, [oppositionProfile]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_match_preparation', matchPreparation); }, [matchPreparation]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_player_assignments', playerAssignments); }, [playerAssignments]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_set_piece_plan', setPiecePlan); }, [setPiecePlan]);
 
       useEffect(() => { writePitchPilotStorage('pitchpilot_custom_formations', customFormations); }, [customFormations]);
       useEffect(() => { writePitchPilotStorage('pitchpilot_active_formation', selectedFormationName); }, [selectedFormationName]);
@@ -2549,6 +2604,61 @@
             <div className="tactical-reset-row"><button type="button" className="btn btn-slate" onClick={() => handlePresetChange(selectedFormationName)}>Reset board to selected formation</button><span>Reapply the saved base shape to clear tactical positional adjustments.</span></div>
             <div className="tactical-brief"><label>Coach's tactical brief</label><textarea rows="3" maxLength="1200" value={tacticalBrief} onChange={e => setTacticalBrief(e.target.value)} placeholder="Record pressing triggers, defensive responsibilities, transition cues, set-piece assignments and opponent-specific instructions..." /><small>Saved automatically in this club's device workspace.</small></div>
           </section>}
+
+          {showMatchPrep && <section className="match-prep-panel" aria-label="Professional match preparation and opposition analysis">
+            <div className="match-prep-heading"><div><strong>Match Preparation & Opposition Analysis</strong><span>Build a coach-led plan for this fixture. All entries save to this club's encrypted device workspace.</span></div><button type="button" className="btn btn-slate" onClick={() => window.print()}>Print Match Brief</button></div>
+            <div className="match-prep-grid">
+              <div className="match-prep-card">
+                <h3>01 · Opposition scouting</h3>
+                <div className="match-prep-fields">
+                  <label>Opponent name<input value={oppositionProfile.teamName} onChange={e=>setOppositionProfile(v=>({...v,teamName:e.target.value}))} placeholder="Opponent / club name"/></label>
+                  <label>Observed formation<select value={oppositionProfile.formation} onChange={e=>setOppositionProfile(v=>({...v,formation:e.target.value}))}>{Object.keys(FORMATIONS).map(name=><option key={name}>{name}</option>)}</select></label>
+                  <label>Build-up approach<select value={oppositionProfile.buildUp} onChange={e=>setOppositionProfile(v=>({...v,buildUp:e.target.value}))}><option>Mixed</option><option>Short passing</option><option>Direct</option><option>Wide / crossing</option><option>Long-ball</option><option>Unobserved</option></select></label>
+                  <label>Defensive line<select value={oppositionProfile.defensiveLine} onChange={e=>setOppositionProfile(v=>({...v,defensiveLine:e.target.value}))}><option>High</option><option>Medium</option><option>Low</option><option>Unobserved</option></select></label>
+                  <label>Strengths<textarea rows="2" maxLength="700" value={oppositionProfile.strengths} onChange={e=>setOppositionProfile(v=>({...v,strengths:e.target.value}))} placeholder="Observed strengths, patterns and danger areas"/></label>
+                  <label>Weaknesses<textarea rows="2" maxLength="700" value={oppositionProfile.weaknesses} onChange={e=>setOppositionProfile(v=>({...v,weaknesses:e.target.value}))} placeholder="Observed gaps and exploitable spaces"/></label>
+                  <label>Key threats<textarea rows="2" maxLength="700" value={oppositionProfile.keyThreats} onChange={e=>setOppositionProfile(v=>({...v,keyThreats:e.target.value}))} placeholder="Key players, movements and set-piece threats"/></label>
+                </div>
+              </div>
+              <div className="match-prep-card">
+                <h3>02 · Match plan</h3>
+                <div className="match-prep-fields">
+                  <label>Primary objective<textarea rows="2" maxLength="500" value={matchPreparation.objective} onChange={e=>setMatchPreparation(v=>({...v,objective:e.target.value}))} placeholder="Define the team's main performance objective"/></label>
+                  <label>Opening 15 minutes<textarea rows="2" maxLength="700" value={matchPreparation.first15} onChange={e=>setMatchPreparation(v=>({...v,first15:e.target.value}))} placeholder="Starting tempo, early risks and first pressing cues"/></label>
+                  <label>In possession<textarea rows="2" maxLength="700" value={matchPreparation.inPossession} onChange={e=>setMatchPreparation(v=>({...v,inPossession:e.target.value}))} placeholder="Build-up, progression, width and final-third plan"/></label>
+                  <label>Out of possession<textarea rows="2" maxLength="700" value={matchPreparation.outOfPossession} onChange={e=>setMatchPreparation(v=>({...v,outOfPossession:e.target.value}))} placeholder="Pressing triggers, block height and compactness"/></label>
+                  <label>Transitions<textarea rows="2" maxLength="700" value={matchPreparation.transitions} onChange={e=>setMatchPreparation(v=>({...v,transitions:e.target.value}))} placeholder="Reaction after regaining or losing possession"/></label>
+                  <label>Contingency / in-game changes<textarea rows="2" maxLength="700" value={matchPreparation.contingency} onChange={e=>setMatchPreparation(v=>({...v,contingency:e.target.value}))} placeholder="Plan B, substitutions and score-state adjustments"/></label>
+                </div>
+              </div>
+              <div className="match-prep-card">
+                <h3>03 · Player-specific assignments</h3>
+                <label className="match-prep-wide">Responsibilities by player / shirt number<textarea rows="7" maxLength="2400" value={playerAssignments} onChange={e=>setPlayerAssignments(e.target.value)} placeholder="Example: #6 — screen central passing lane; #2 — track the left winger; #9 — pin centre-backs and press on the back-pass. Add each player's role, marking task and communication cue."/></label>
+                <small>Use player names or shirt numbers from the current squad. Assignments are coach-entered and are not automatically inferred.</small>
+              </div>
+              <div className="match-prep-card">
+                <h3>04 · Set-piece preparation</h3>
+                <div className="match-prep-fields">
+                  <label>Attacking corners<textarea rows="2" maxLength="600" value={setPiecePlan.attackingCorners} onChange={e=>setSetPiecePlan(v=>({...v,attackingCorners:e.target.value}))} placeholder="Delivery zones, routines and blockers"/></label>
+                  <label>Defensive corners<textarea rows="2" maxLength="600" value={setPiecePlan.defensiveCorners} onChange={e=>setSetPiecePlan(v=>({...v,defensiveCorners:e.target.value}))} placeholder="Zonal / man-marking roles and transition cover"/></label>
+                  <label>Attacking free kicks<textarea rows="2" maxLength="600" value={setPiecePlan.attackingFreeKicks} onChange={e=>setSetPiecePlan(v=>({...v,attackingFreeKicks:e.target.value}))} placeholder="Direct and indirect routines"/></label>
+                  <label>Defensive free kicks<textarea rows="2" maxLength="600" value={setPiecePlan.defensiveFreeKicks} onChange={e=>setSetPiecePlan(v=>({...v,defensiveFreeKicks:e.target.value}))} placeholder="Wall, marking and second-ball roles"/></label>
+                  <label>Penalty takers<textarea rows="2" maxLength="300" value={setPiecePlan.penalties} onChange={e=>setSetPiecePlan(v=>({...v,penalties:e.target.value}))} placeholder="Order and designated takers"/></label>
+                  <label>Throw-ins<textarea rows="2" maxLength="400" value={setPiecePlan.throwIns} onChange={e=>setSetPiecePlan(v=>({...v,throwIns:e.target.value}))} placeholder="Attacking options and defensive organisation"/></label>
+                </div>
+              </div>
+            </div>
+            <div className="match-prep-footnote">Scouting entries are observations supplied by the club. Verify them against recent match footage and update the plan when new information becomes available.</div>
+          </section>}
+          <section className="match-prep-print" aria-label="Printable match preparation report">
+            <header><div className="match-prep-print-brand">PITCHPILOT · CLUB MATCH DOSSIER</div><h1>{matchInfo.homeTeam || activeDeviceWorkspace?.clubName || 'Home Team'} vs {matchInfo.awayTeam || oppositionProfile.teamName || 'Opposition'}</h1><p>{matchInfo.competition || 'Competition'} · {matchInfo.date || ''} · {matchInfo.venue || 'Venue not recorded'}</p><p>Prepared by {matchdayConfig.headCoach || 'Coaching staff'} · Formation: {selectedFormationName}</p></header>
+            <div className="match-prep-print-grid">
+              <article><h2>Opposition profile</h2><p><b>Team:</b> {oppositionProfile.teamName || matchInfo.awayTeam || 'Not recorded'}</p><p><b>Shape:</b> {oppositionProfile.formation} · <b>Build-up:</b> {oppositionProfile.buildUp} · <b>Defensive line:</b> {oppositionProfile.defensiveLine}</p><p><b>Strengths:</b> {oppositionProfile.strengths || 'Not recorded'}</p><p><b>Weaknesses:</b> {oppositionProfile.weaknesses || 'Not recorded'}</p><p><b>Key threats:</b> {oppositionProfile.keyThreats || 'Not recorded'}</p></article>
+              <article><h2>Match plan</h2><p><b>Objective:</b> {matchPreparation.objective || 'Not recorded'}</p><p><b>Opening 15:</b> {matchPreparation.first15 || 'Not recorded'}</p><p><b>In possession:</b> {matchPreparation.inPossession || 'Not recorded'}</p><p><b>Out of possession:</b> {matchPreparation.outOfPossession || 'Not recorded'}</p><p><b>Transitions:</b> {matchPreparation.transitions || 'Not recorded'}</p><p><b>Contingency:</b> {matchPreparation.contingency || 'Not recorded'}</p></article>
+              <article><h2>Player assignments</h2><p className="print-pre-wrap">{playerAssignments || 'Not recorded'}</p></article>
+              <article><h2>Set-piece plan</h2><p><b>Attacking corners:</b> {setPiecePlan.attackingCorners || 'Not recorded'}</p><p><b>Defensive corners:</b> {setPiecePlan.defensiveCorners || 'Not recorded'}</p><p><b>Attacking free kicks:</b> {setPiecePlan.attackingFreeKicks || 'Not recorded'}</p><p><b>Defensive free kicks:</b> {setPiecePlan.defensiveFreeKicks || 'Not recorded'}</p><p><b>Penalties:</b> {setPiecePlan.penalties || 'Not recorded'}</p><p><b>Throw-ins:</b> {setPiecePlan.throwIns || 'Not recorded'}</p></article>
+            </div><footer>Confidential club working document · Prepared locally in PitchPilot · Review all instructions before matchday.</footer>
+          </section>
           <div className="pitch-area">
 
             <div className="workspace-topbar" aria-label="PitchPilot workspace">
@@ -2586,6 +2696,7 @@
               <button type="button" className="btn btn-blue" onClick={saveCustomFormation} title="Save current player positions as a custom formation">Save Formation</button>
               <button type="button" className="btn btn-slate" onClick={() => setShowFormationGuide(value => !value)}>{showFormationGuide ? 'Hide Guide' : 'Formation Guide'}</button>
               <button type="button" className="btn btn-amber" onClick={() => setShowTacticalStudio(value => !value)}>{showTacticalStudio ? 'Close Tactics' : 'Tactical Studio'}</button>
+              <button type="button" className="btn btn-purple" onClick={() => setShowMatchPrep(value => !value)}>{showMatchPrep ? 'Close Match Prep' : 'Match Preparation'}</button>
               <div className="control-group">
                 <label>Pitch:</label>
                 <select value={pitchStyle} onChange={(e) => setPitchStyle(e.target.value)}>
