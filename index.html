@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.0 - Device-First Club Management</title>
+  <title>PitchPilot Club Edition 4.1 - Secure Device-First Club Management</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -848,10 +848,182 @@
       return workspaceId ? key + '__' + workspaceId : key;
     }
 
+    const PITCHPILOT_DB_NAME = 'pitchpilot-club-device-db';
+    const PITCHPILOT_DB_VERSION = 1;
+    const PITCHPILOT_SECURITY_PREFIX = '__pitchpilot_security__:';
+    const PITCHPILOT_STORAGE_CACHE = new Map();
+    const PITCHPILOT_UNLOCKED_KEYS = new Map();
+    const PITCHPILOT_SECURITY_META = new Map();
+    let PITCHPILOT_DB = null;
+    let PITCHPILOT_IDB_READY = false;
+    let PITCHPILOT_SNAPSHOT_TIMER = null;
+    let PITCHPILOT_APP_MOUNTED = false;
+
+    function openPitchPilotDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB is not available in this browser.'));
+          return;
+        }
+        const request = indexedDB.open(PITCHPILOT_DB_NAME, PITCHPILOT_DB_VERSION);
+        request.onupgradeneeded = () => {
+          const database = request.result;
+          if (!database.objectStoreNames.contains('records')) database.createObjectStore('records', { keyPath: 'key' });
+          if (!database.objectStoreNames.contains('snapshots')) database.createObjectStore('snapshots', { keyPath: 'id' });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Could not open device database.'));
+        request.onblocked = () => reject(new Error('The PitchPilot database is busy in another tab. Close other PitchPilot tabs and retry.'));
+      });
+    }
+
+    function idbRequest(request) {
+      return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('IndexedDB request failed.'));
+      });
+    }
+
+    function idbGetAllRecords() {
+      const tx = PITCHPILOT_DB.transaction('records', 'readonly');
+      return idbRequest(tx.objectStore('records').getAll());
+    }
+
+    function idbBulkPutRecords(records) {
+      return new Promise((resolve, reject) => {
+        const tx = PITCHPILOT_DB.transaction('records', 'readwrite');
+        const store = tx.objectStore('records');
+        records.forEach(record => store.put(record));
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Could not write the IndexedDB transaction.'));
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction was aborted.'));
+      });
+    }
+
+    function idbGetAllSnapshots() {
+      const tx = PITCHPILOT_DB.transaction('snapshots', 'readonly');
+      return idbRequest(tx.objectStore('snapshots').getAll());
+    }
+
+    function idbPutSnapshot(snapshot) {
+      return new Promise((resolve, reject) => {
+        const tx = PITCHPILOT_DB.transaction('snapshots', 'readwrite');
+        tx.objectStore('snapshots').put(snapshot);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Could not save the recovery snapshot.'));
+        tx.onabort = () => reject(tx.error || new Error('Recovery snapshot transaction was aborted.'));
+      });
+    }
+
+    function idbDeleteSnapshot(id) {
+      return new Promise((resolve, reject) => {
+        const tx = PITCHPILOT_DB.transaction('snapshots', 'readwrite');
+        tx.objectStore('snapshots').delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Could not remove the recovery snapshot.'));
+      });
+    }
+
+    function idbReplaceAll(records) {
+      return new Promise((resolve, reject) => {
+        const tx = PITCHPILOT_DB.transaction(['records', 'snapshots'], 'readwrite');
+        const recordStore = tx.objectStore('records');
+        recordStore.clear();
+        records.forEach(record => recordStore.put(record));
+        tx.objectStore('snapshots').clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Could not restore device data.'));
+        tx.onabort = () => reject(tx.error || new Error('Device restore was aborted.'));
+      });
+    }
+
+    function idbReplaceWorkspaceRecords(workspaceId, records) {
+      return new Promise((resolve, reject) => {
+        const tx = PITCHPILOT_DB.transaction('records', 'readwrite');
+        const store = tx.objectStore('records');
+        const request = store.getAll();
+        request.onsuccess = () => {
+          request.result.filter(record => isWorkspaceRecordKey(record.key, workspaceId)).forEach(record => store.delete(record.key));
+          records.forEach(record => store.put(record));
+        };
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Could not restore this workspace.'));
+        tx.onabort = () => reject(tx.error || new Error('Workspace restore was aborted.'));
+      });
+    }
+
+    function isWorkspaceRecordKey(key, workspaceId) {
+      return key === PITCHPILOT_SECURITY_PREFIX + workspaceId ||
+        (typeof key === 'string' && key.startsWith('pitchpilot_') && key.endsWith('__' + workspaceId));
+    }
+
+    function base64FromBytes(bytes) {
+      let binary = '';
+      new Uint8Array(bytes).forEach(byte => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    }
+
+    function bytesFromBase64(value) {
+      const binary = atob(value);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      return bytes;
+    }
+
+    async function derivePitchPilotKey(password, salt, iterations) {
+      if (!window.crypto || !crypto.subtle) throw new Error('Secure encryption is unavailable. Open PitchPilot over HTTPS in a supported browser.');
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: bytesFromBase64(salt), iterations: iterations || 250000, hash: 'SHA-256' },
+        material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptPitchPilotValue(key, value) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(value));
+      return { __encrypted: true, algorithm: 'AES-GCM', iv: base64FromBytes(iv), data: base64FromBytes(encrypted) };
+    }
+
+    async function decryptPitchPilotValue(key, record) {
+      const decrypted = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: bytesFromBase64(record.iv) }, key, bytesFromBase64(record.data)
+      );
+      return new TextDecoder().decode(decrypted);
+    }
+
+    function schedulePitchPilotSnapshot(workspaceId) {
+      if (!PITCHPILOT_IDB_READY || !workspaceId) return;
+      if (PITCHPILOT_SNAPSHOT_TIMER) window.clearTimeout(PITCHPILOT_SNAPSHOT_TIMER);
+      PITCHPILOT_SNAPSHOT_TIMER = window.setTimeout(async () => {
+        try {
+          const allRecords = await idbGetAllRecords();
+          const records = allRecords.filter(record => isWorkspaceRecordKey(record.key, workspaceId));
+          if (!records.length) return;
+          const snapshot = {
+            id: workspaceId + ':' + Date.now(),
+            workspaceId,
+            createdAt: new Date().toISOString(),
+            label: 'Automatic recovery point',
+            records
+          };
+          await idbPutSnapshot(snapshot);
+          const allSnapshots = (await idbGetAllSnapshots())
+            .filter(item => item.workspaceId === workspaceId)
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          await Promise.all(allSnapshots.slice(5).map(item => idbDeleteSnapshot(item.id)));
+          window.dispatchEvent(new CustomEvent('pitchpilot-snapshot-updated', { detail: { workspaceId } }));
+        } catch (error) {
+          console.warn('PitchPilot could not create a local recovery point:', error);
+        }
+      }, 2600);
+    }
+
     function readPitchPilotStorage(key, fallback) {
       try {
-        const value = localStorage.getItem(getDeviceScopedKey(key));
-        return value === null ? fallback : JSON.parse(value);
+        const scopedKey = getDeviceScopedKey(key);
+        const value = PITCHPILOT_STORAGE_CACHE.get(scopedKey);
+        return value == null ? fallback : JSON.parse(value);
       } catch (error) {
         console.warn('PitchPilot could not read device data:', key, error);
         return fallback;
@@ -859,12 +1031,198 @@
     }
 
     function writePitchPilotStorage(key, value) {
-      try {
-        localStorage.setItem(getDeviceScopedKey(key), JSON.stringify(value));
-      } catch (error) {
-        console.error('PitchPilot could not save device data:', key, error);
-        alert('This device could not save the latest changes. Export a backup and check available browser storage.');
+      const scopedKey = getDeviceScopedKey(key);
+      const raw = JSON.stringify(value);
+      PITCHPILOT_STORAGE_CACHE.set(scopedKey, raw);
+      if (!PITCHPILOT_IDB_READY) {
+        try { localStorage.setItem(scopedKey, raw); }
+        catch (error) {
+          console.error('PitchPilot local fallback could not save:', key, error);
+          alert('This device could not save the latest change. Export a backup and check available storage.');
+        }
+        return;
       }
+      const workspaceId = getActiveDeviceWorkspaceId();
+      const encryptionKey = PITCHPILOT_UNLOCKED_KEYS.get(workspaceId);
+      (async () => {
+        const valueToStore = encryptionKey ? await encryptPitchPilotValue(encryptionKey, raw) : raw;
+        await idbBulkPutRecords([{ key: scopedKey, value: valueToStore, updatedAt: new Date().toISOString() }]);
+        schedulePitchPilotSnapshot(workspaceId);
+      })().catch(error => {
+        console.error('PitchPilot IndexedDB save failed:', key, error);
+        alert('PitchPilot could not save the latest change to this device. Keep this tab open, export a backup if possible, and check device storage.');
+      });
+    }
+
+    async function createPitchPilotEncryptedBackup(payload, password) {
+      const iterations = 310000;
+      const salt = base64FromBytes(crypto.getRandomValues(new Uint8Array(16)));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await derivePitchPilotKey(password, salt, iterations);
+      const encrypted = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(payload))
+      );
+      return {
+        product: 'PitchPilot Encrypted Device Backup',
+        formatVersion: 2,
+        encryption: { algorithm: 'AES-GCM-256', kdf: 'PBKDF2-SHA-256', iterations, salt, iv: base64FromBytes(iv) },
+        payload: base64FromBytes(encrypted)
+      };
+    }
+
+    async function openPitchPilotEncryptedBackup(envelope, password) {
+      if (!envelope || envelope.product !== 'PitchPilot Encrypted Device Backup' || envelope.formatVersion !== 2 ||
+          !envelope.encryption || envelope.encryption.algorithm !== 'AES-GCM-256' ||
+          envelope.encryption.kdf !== 'PBKDF2-SHA-256' || !Number.isInteger(envelope.encryption.iterations) ||
+          envelope.encryption.iterations < 100000 || envelope.encryption.iterations > 1000000) {
+        throw new Error('This encrypted backup format is not supported.');
+      }
+      const key = await derivePitchPilotKey(password, envelope.encryption.salt, envelope.encryption.iterations);
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: bytesFromBase64(envelope.encryption.iv) }, key, bytesFromBase64(envelope.payload)
+      );
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function preparePitchPilotStorage() {
+      try {
+        PITCHPILOT_DB = await openPitchPilotDatabase();
+        const before = await idbGetAllRecords();
+        const known = new Set(before.map(record => record.key));
+        const migration = [];
+        const legacyKeys = [];
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+          if (key && key.startsWith('pitchpilot_') &&
+              key !== DEVICE_WORKSPACES_KEY &&
+              key !== ACTIVE_DEVICE_WORKSPACE_KEY &&
+              key !== 'pitchpilot_install_dismissed') {
+            const raw = localStorage.getItem(key);
+            if (raw !== null && !known.has(key)) migration.push({ key, value: raw, updatedAt: new Date().toISOString() });
+            legacyKeys.push(key);
+          }
+        }
+        if (migration.length) await idbBulkPutRecords(migration);
+        // Only remove the old copies after the complete IndexedDB migration commits.
+        legacyKeys.forEach(key => localStorage.removeItem(key));
+        const records = await idbGetAllRecords();
+        records.forEach(record => {
+          if (record.key.startsWith('pitchpilot_') && typeof record.value === 'string') {
+            PITCHPILOT_STORAGE_CACHE.set(record.key, record.value);
+          }
+          if (record.key.startsWith(PITCHPILOT_SECURITY_PREFIX)) {
+            const workspaceId = record.key.slice(PITCHPILOT_SECURITY_PREFIX.length);
+            PITCHPILOT_SECURITY_META.set(workspaceId, record.value);
+          }
+        });
+        PITCHPILOT_IDB_READY = true;
+        return { records, mode: 'indexeddb' };
+      } catch (error) {
+        console.error('PitchPilot IndexedDB initialisation failed; using the existing local device store:', error);
+        PITCHPILOT_IDB_READY = false;
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+          if (key && key.startsWith('pitchpilot_')) {
+            const value = localStorage.getItem(key);
+            if (value !== null) PITCHPILOT_STORAGE_CACHE.set(key, value);
+          }
+        }
+        return { records: [], mode: 'local-fallback', error };
+      }
+    }
+
+    async function unlockPitchPilotWorkspace(workspaceId, password) {
+      const metadata = PITCHPILOT_SECURITY_META.get(workspaceId);
+      if (!metadata || !metadata.enabled) return true;
+      const key = await derivePitchPilotKey(password, metadata.salt, metadata.iterations || 250000);
+      const check = await decryptPitchPilotValue(key, metadata.verifier);
+      if (check !== 'PitchPilot workspace unlock check v1') throw new Error('The passphrase is incorrect.');
+      const records = await idbGetAllRecords();
+      const workspaceRecords = records.filter(record =>
+        record.key.startsWith('pitchpilot_') && record.key.endsWith('__' + workspaceId)
+      );
+      const decrypted = await Promise.all(workspaceRecords.map(async record => {
+        if (!record.value || !record.value.__encrypted) throw new Error('A protected workspace record is missing its encryption wrapper.');
+        return [record.key, await decryptPitchPilotValue(key, record.value)];
+      }));
+      decrypted.forEach(([recordKey, raw]) => PITCHPILOT_STORAGE_CACHE.set(recordKey, raw));
+      PITCHPILOT_UNLOCKED_KEYS.set(workspaceId, key);
+      return true;
+    }
+
+    async function enablePitchPilotWorkspaceEncryption(workspaceId, password) {
+      if (!PITCHPILOT_IDB_READY) throw new Error('IndexedDB is required for workspace encryption. This browser is currently using fallback storage.');
+      if (!window.crypto || !crypto.subtle) throw new Error('Web Crypto is unavailable. Use PitchPilot over HTTPS in a supported browser.');
+      const records = (await idbGetAllRecords()).filter(record =>
+        record.key.startsWith('pitchpilot_') && record.key.endsWith('__' + workspaceId)
+      );
+      if (!records.length) throw new Error('No club records were found to protect.');
+      const iterations = 250000;
+      const salt = base64FromBytes(crypto.getRandomValues(new Uint8Array(16)));
+      const key = await derivePitchPilotKey(password, salt, iterations);
+      const encryptedRecords = await Promise.all(records.map(async record => ({
+        key: record.key,
+        value: await encryptPitchPilotValue(key, typeof record.value === 'string' ? record.value : JSON.stringify(record.value)),
+        updatedAt: new Date().toISOString()
+      })));
+      const verifier = await encryptPitchPilotValue(key, 'PitchPilot workspace unlock check v1');
+      const metadata = {
+        enabled: true,
+        algorithm: 'AES-GCM-256',
+        kdf: 'PBKDF2-SHA-256',
+        iterations,
+        salt,
+        verifier,
+        createdAt: new Date().toISOString()
+      };
+      encryptedRecords.push({ key: PITCHPILOT_SECURITY_PREFIX + workspaceId, value: metadata, updatedAt: new Date().toISOString() });
+      await idbBulkPutRecords(encryptedRecords);
+      PITCHPILOT_SECURITY_META.set(workspaceId, metadata);
+      PITCHPILOT_UNLOCKED_KEYS.set(workspaceId, key);
+      schedulePitchPilotSnapshot(workspaceId);
+      return metadata;
+    }
+
+    function showPitchPilotUnlockScreen(workspace, message) {
+      const root = document.getElementById('root');
+      const safeName = String(workspace?.clubName || 'Protected club').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      root.innerHTML = `
+        <main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#12382c,#07111d 58%);font-family:system-ui,sans-serif;color:#edf5fb">
+          <section style="width:min(100%,440px);padding:26px;border:1px solid rgba(148,163,184,.25);border-radius:20px;background:#101d2b;box-shadow:0 25px 70px rgba(0,0,0,.35)">
+            <div style="font-size:12px;letter-spacing:.16em;color:#47d58b;font-weight:800">PITCHPILOT · PRIVATE WORKSPACE</div>
+            <h1 style="font-size:25px;margin:12px 0 6px">Unlock ${safeName}</h1>
+            <p style="color:#9eb1c2;font-size:14px;line-height:1.5">This club's IndexedDB records are encrypted on this device. Enter the club passphrase to unlock them. The passphrase is not stored by PitchPilot.</p>
+            <form id="pitchPilotUnlockForm" style="display:grid;gap:12px;margin-top:20px">
+              <label style="font-size:13px;color:#cbd5e1">Workspace passphrase<input id="pitchPilotUnlockPassword" type="password" autocomplete="current-password" required style="display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #41576b;border-radius:9px;background:#07111d;color:#fff"></label>
+              <p id="pitchPilotUnlockError" role="alert" style="min-height:20px;color:#fca5a5;font-size:13px">${message || ''}</p>
+              <button type="submit" style="padding:12px;border:0;border-radius:9px;background:#087847;color:#fff;font-weight:800">Unlock workspace</button>
+            </form>
+            <p style="font-size:12px;color:#7f95a8;margin-top:16px">No cloud database or remote recovery is used. Keep a secure encrypted backup because a forgotten passphrase cannot be reset by PitchPilot.</p>
+          </section>
+        </main>`;
+      const form = document.getElementById('pitchPilotUnlockForm');
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button');
+        const errorBox = document.getElementById('pitchPilotUnlockError');
+        button.disabled = true;
+        button.textContent = 'Unlocking…';
+        errorBox.textContent = '';
+        try {
+          await unlockPitchPilotWorkspace(workspace.id, document.getElementById('pitchPilotUnlockPassword').value);
+          mountPitchPilotApp();
+        } catch (error) {
+          errorBox.textContent = error.message || 'Unable to unlock this workspace.';
+          button.disabled = false;
+          button.textContent = 'Unlock workspace';
+        }
+      });
+    }
+
+    function mountPitchPilotApp() {
+      if (PITCHPILOT_APP_MOUNTED) return;
+      PITCHPILOT_APP_MOUNTED = true;
+      ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
     }
 
     function ensureDeviceWorkspaceSetup() {
@@ -932,6 +1290,11 @@
       const [activeDeviceWorkspaceId, setActiveDeviceWorkspaceId] = useState(() => getActiveDeviceWorkspaceId());
       const activeDeviceWorkspace = deviceWorkspaces.find(workspace => workspace.id === activeDeviceWorkspaceId) || deviceWorkspaces[0];
       const [newWorkspaceDraft, setNewWorkspaceDraft] = useState({ clubName: '', teamName: 'First Team', category: 'first_team', city: '', season: '2026/27' });
+      const [securityMeta, setSecurityMeta] = useState(() => PITCHPILOT_SECURITY_META.get(getActiveDeviceWorkspaceId()) || null);
+      const [securityPassword, setSecurityPassword] = useState('');
+      const [securityBusy, setSecurityBusy] = useState(false);
+      const [snapshots, setSnapshots] = useState([]);
+      const [storageHealth, setStorageHealth] = useState({ usage: null, quota: null, persistent: null });
 
       const [players, setPlayers] = useState(() => readPitchPilotStorage('pitchpilot_premium_players', FORMATIONS['4-3-3']));
       const [opponentPlayers, setOpponentPlayers] = useState(() => readPitchPilotStorage('pitchpilot_premium_opponent', OPPONENT_FORMATION));
@@ -978,6 +1341,30 @@
       const [currentLine, setCurrentLine] = useState(null);
 
       const pitchRef = useRef(null);
+
+      useEffect(() => {
+        let cancelled = false;
+        (async () => {
+          try {
+            if (PITCHPILOT_IDB_READY) {
+              const all = await idbGetAllSnapshots();
+              if (!cancelled) setSnapshots(all.filter(item => item.workspaceId === activeDeviceWorkspaceId).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)));
+            }
+            if (navigator.storage && navigator.storage.estimate) {
+              const estimate = await navigator.storage.estimate();
+              const persistent = navigator.storage.persisted ? await navigator.storage.persisted() : null;
+              if (!cancelled) setStorageHealth({ usage: estimate.usage ?? null, quota: estimate.quota ?? null, persistent });
+            }
+          } catch (error) { console.warn('Storage health check failed:', error); }
+        })();
+        const refreshSnapshots = async event => {
+          if (event.detail?.workspaceId !== activeDeviceWorkspaceId || !PITCHPILOT_IDB_READY) return;
+          const all = await idbGetAllSnapshots();
+          if (!cancelled) setSnapshots(all.filter(item => item.workspaceId === activeDeviceWorkspaceId).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)));
+        };
+        window.addEventListener('pitchpilot-snapshot-updated', refreshSnapshots);
+        return () => { cancelled = true; window.removeEventListener('pitchpilot-snapshot-updated', refreshSnapshots); };
+      }, [activeDeviceWorkspaceId]);
 
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_match_info', matchInfo);
@@ -1259,79 +1646,148 @@
         }
       };
 
-      const exportDeviceBackup = () => {
+      const exportDeviceBackup = async () => {
         try {
-          const storage = {};
-          for (let index = 0; index < localStorage.length; index += 1) {
-            const key = localStorage.key(index);
-            if (key && key.startsWith('pitchpilot_')) storage[key] = localStorage.getItem(key);
-          }
-          const backup = {
-            product: 'PitchPilot Device Backup',
-            formatVersion: 1,
+          if (!PITCHPILOT_IDB_READY) throw new Error('IndexedDB is unavailable. Resolve the device storage warning before exporting an encrypted backup.');
+          const first = window.prompt('Create a passphrase for this encrypted backup (at least 12 characters). Keep it safe; PitchPilot cannot recover it.');
+          if (first === null) return;
+          if (first.length < 12) throw new Error('Use a backup passphrase with at least 12 characters.');
+          const second = window.prompt('Re-enter the backup passphrase to confirm.');
+          if (second === null) return;
+          if (first !== second) throw new Error('The two passphrases do not match.');
+          const records = await idbGetAllRecords();
+          const backupPayload = {
+            product: 'PitchPilot Device Backup Data',
+            formatVersion: 2,
             exportedAt: new Date().toISOString(),
             activeDeviceWorkspaceId: getActiveDeviceWorkspaceId(),
             workspaces: deviceWorkspaces,
-            storage
+            records
           };
-          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+          const envelope = await createPitchPilotEncryptedBackup(backupPayload, first);
+          const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = 'pitchpilot-device-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          link.download = 'pitchpilot-encrypted-device-backup-' + new Date().toISOString().slice(0, 10) + '.json';
           document.body.appendChild(link);
           link.click();
           link.remove();
-          window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+          alert('Encrypted backup created. Store the file and passphrase separately in secure locations.');
         } catch (error) {
-          console.error('Device backup failed:', error);
-          alert('Could not create the device backup. Check available device storage.');
+          console.error('Encrypted device backup failed:', error);
+          alert('Could not create the encrypted backup: ' + error.message);
         }
       };
 
-      const importDeviceBackup = (event) => {
+      const importDeviceBackup = async (event) => {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (loadEvent) => {
-          try {
-            const backup = JSON.parse(loadEvent.target.result);
-            if (backup.product !== 'PitchPilot Device Backup' || backup.formatVersion !== 1 ||
-                !Array.isArray(backup.workspaces) || !backup.workspaces.length ||
-                !backup.storage || typeof backup.storage !== 'object' || Array.isArray(backup.storage)) {
-              throw new Error('This is not a valid PitchPilot device backup.');
-            }
-            const storageEntries = Object.entries(backup.storage);
-            if (storageEntries.some(([key, value]) => !key.startsWith('pitchpilot_') || typeof value !== 'string')) {
-              throw new Error('The backup contains invalid local data entries.');
-            }
-            if (!window.confirm('Restore this PitchPilot backup on this device? Current PitchPilot workspaces and records on this browser will be replaced. Export a backup first if you need to keep them.')) {
-              event.target.value = '';
-              return;
-            }
-            // Validate quota first with a small temporary write, then replace PitchPilot-owned keys.
-            localStorage.setItem('pitchpilot_backup_restore_check', '1');
-            localStorage.removeItem('pitchpilot_backup_restore_check');
+        try {
+          let backup = JSON.parse(await file.text());
+          if (backup.product === 'PitchPilot Encrypted Device Backup' && backup.formatVersion === 2) {
+            const password = window.prompt('Enter the passphrase used to encrypt this backup.');
+            if (password === null) return;
+            backup = await openPitchPilotEncryptedBackup(backup, password);
+          }
+          let records = [];
+          if (backup.product === 'PitchPilot Device Backup' && backup.formatVersion === 1 &&
+              backup.storage && typeof backup.storage === 'object' && !Array.isArray(backup.storage)) {
+            records = Object.entries(backup.storage).map(([key, value]) => ({ key, value, updatedAt: new Date().toISOString() }));
+          } else if (backup.product === 'PitchPilot Device Backup Data' && backup.formatVersion === 2 &&
+                     Array.isArray(backup.records)) {
+            records = backup.records;
+          } else {
+            throw new Error('This is not a supported PitchPilot device backup.');
+          }
+          if (!Array.isArray(backup.workspaces) || !backup.workspaces.length ||
+              records.some(record => !record || typeof record.key !== 'string' ||
+                !(record.key.startsWith('pitchpilot_') || record.key.startsWith(PITCHPILOT_SECURITY_PREFIX)))) {
+            throw new Error('The backup contains invalid workspace or record data.');
+          }
+          if (records.some(record => record.key.startsWith('pitchpilot_') && typeof record.value !== 'string' &&
+              !(record.value && record.value.__encrypted === true))) {
+            throw new Error('A backup record has an unsupported data format.');
+          }
+          if (!window.confirm('Restore this backup? All current PitchPilot workspaces, records and recovery snapshots in this browser will be replaced. Export a separate backup first if anything must be retained.')) return;
+          if (PITCHPILOT_IDB_READY) {
+            await idbReplaceAll(records);
+          } else {
             const existingKeys = [];
             for (let index = 0; index < localStorage.length; index += 1) {
               const key = localStorage.key(index);
-              if (key && key.startsWith('pitchpilot_')) existingKeys.push(key);
+              if (key && key.startsWith('pitchpilot_') && key !== 'pitchpilot_install_dismissed') existingKeys.push(key);
             }
             existingKeys.forEach(key => localStorage.removeItem(key));
-            storageEntries.forEach(([key, value]) => localStorage.setItem(key, value));
-            localStorage.setItem(DEVICE_WORKSPACES_KEY, JSON.stringify(backup.workspaces));
-            const restoredId = backup.workspaces.some(workspace => workspace.id === backup.activeDeviceWorkspaceId)
-              ? backup.activeDeviceWorkspaceId : backup.workspaces[0].id;
-            localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, restoredId);
-            window.location.reload();
-          } catch (error) {
-            console.error('Device backup import failed:', error);
-            alert('Backup could not be restored: ' + error.message);
-          } finally {
-            event.target.value = '';
+            records.forEach(record => {
+              if (typeof record.value === 'string') localStorage.setItem(record.key, record.value);
+            });
           }
-        };
-        reader.readAsText(file, 'UTF-8');
+          localStorage.setItem(DEVICE_WORKSPACES_KEY, JSON.stringify(backup.workspaces));
+          const restoredId = backup.workspaces.some(workspace => workspace.id === backup.activeDeviceWorkspaceId)
+            ? backup.activeDeviceWorkspaceId : backup.workspaces[0].id;
+          localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, restoredId);
+          window.location.reload();
+        } catch (error) {
+          console.error('Device backup restore failed:', error);
+          alert('Backup could not be restored: ' + (error.message || 'Unknown error'));
+        } finally {
+          event.target.value = '';
+        }
+      };
+
+      const handleEnableWorkspaceEncryption = async event => {
+        event.preventDefault();
+        if (securityPassword.length < 12) {
+          alert('Use a workspace passphrase with at least 12 characters.');
+          return;
+        }
+        if (!window.confirm('Enable encryption for this club workspace? Existing records will be encrypted in IndexedDB. You must remember the passphrase; PitchPilot cannot reset it. Create an encrypted backup and store it safely.')) return;
+        setSecurityBusy(true);
+        try {
+          const metadata = await enablePitchPilotWorkspaceEncryption(activeDeviceWorkspaceId, securityPassword);
+          setSecurityMeta(metadata);
+          setSecurityPassword('');
+          alert('Workspace encryption is enabled. The records are encrypted on this device and will require the passphrase after the next reload.');
+          window.location.reload();
+        } catch (error) {
+          alert('Could not enable workspace encryption: ' + error.message);
+        } finally {
+          setSecurityBusy(false);
+        }
+      };
+
+      const lockActiveWorkspace = () => {
+        PITCHPILOT_UNLOCKED_KEYS.delete(activeDeviceWorkspaceId);
+        window.location.reload();
+      };
+
+      const restoreLocalSnapshot = async snapshot => {
+        if (!snapshot || !Array.isArray(snapshot.records)) return;
+        if (!window.confirm('Restore this automatic recovery point? Current records for this club workspace will be replaced with the snapshot.')) return;
+        try {
+          await idbReplaceWorkspaceRecords(activeDeviceWorkspaceId, snapshot.records);
+          window.location.reload();
+        } catch (error) {
+          alert('Recovery point could not be restored: ' + error.message);
+        }
+      };
+
+      const requestPersistentStorage = async () => {
+        try {
+          if (!navigator.storage || !navigator.storage.persist) {
+            alert('This browser does not expose a persistent-storage request. Keep encrypted backups regularly.');
+            return;
+          }
+          const granted = await navigator.storage.persist();
+          setStorageHealth(current => ({ ...current, persistent: granted }));
+          alert(granted
+            ? 'The browser granted persistent-storage protection. Device cleanup policies may still vary.'
+            : 'The browser did not grant persistent storage. Regular encrypted backups remain essential.');
+        } catch (error) {
+          alert('Could not request persistent storage: ' + error.message);
+        }
       };
 
       const updateMatchInfo = (field, value) => setMatchInfo(current => ({ ...current, [field]: value }));
@@ -1870,16 +2326,50 @@
                     </div>
                     <button type="submit" className="btn btn-slfa elite-action-full">Create and open local workspace</button>
                   </form>
-                  <h4 className="section-title" style={{marginTop:'.9rem'}}>Device backup and restore</h4>
-                  <button type="button" className="btn btn-slfa elite-action-full" onClick={exportDeviceBackup}>Export all club data from this device</button>
+                  <h4 className="section-title" style={{marginTop:'.9rem'}}>Data protection</h4>
+                  <div className="elite-report-preview">
+                    <strong>{securityMeta?.enabled ? 'Workspace encryption enabled' : 'Workspace encryption is not enabled'}</strong><br />
+                    {securityMeta?.enabled
+                      ? 'This club workspace is encrypted in IndexedDB using AES-GCM-256. It is unlocked for this session and will ask for the passphrase after you lock or reload PitchPilot.'
+                      : 'Protect this club’s records on this device with a passphrase. The passphrase is never stored by PitchPilot. A forgotten passphrase cannot be reset.'}
+                  </div>
+                  {!securityMeta?.enabled ? (
+                    <form onSubmit={handleEnableWorkspaceEncryption} style={{marginTop:'.65rem'}}>
+                      <div className="input-group"><label htmlFor="pitchpilot-workspace-passphrase">New workspace passphrase (minimum 12 characters)</label><input id="pitchpilot-workspace-passphrase" type="password" minLength="12" autoComplete="new-password" value={securityPassword} onChange={event => setSecurityPassword(event.target.value)} required /></div>
+                      <button type="submit" className="btn btn-purple elite-action-full" disabled={securityBusy || !PITCHPILOT_IDB_READY}>{securityBusy ? 'Encrypting workspace…' : 'Encrypt this workspace'}</button>
+                    </form>
+                  ) : (
+                    <button type="button" className="btn btn-amber elite-action-full" onClick={lockActiveWorkspace}>Lock this workspace now</button>
+                  )}
+                  <h4 className="section-title" style={{marginTop:'.9rem'}}>Encrypted backup and restore</h4>
+                  <button type="button" className="btn btn-slfa elite-action-full" onClick={exportDeviceBackup} disabled={!PITCHPILOT_IDB_READY}>Create encrypted device backup</button>
                   <label className="btn btn-slate elite-action-full" style={{display:'block',textAlign:'center',cursor:'pointer'}}>
-                    Restore PitchPilot device backup
+                    Restore encrypted or legacy backup
                     <input type="file" accept=".json,application/json" onChange={importDeviceBackup} style={{display:'none'}} />
                   </label>
-                  <p className="elite-help">Export a backup regularly and copy it to a secure location. To move a club to another phone or computer, export the backup here and restore it on the other device.</p>
+                  <p className="elite-help">Backups are encrypted with a separate passphrase before download. Use the same backup passphrase when restoring to another device. Workspace encryption passphrases remain separate.</p>
+                  <h4 className="section-title" style={{marginTop:'.9rem'}}>Automatic recovery points</h4>
+                  <p className="elite-help">PitchPilot keeps up to five recent local snapshots for this workspace after saved changes. Snapshots stay in this device’s IndexedDB and are not cloud backups.</p>
+                  <div className="elite-frame-list">
+                    {snapshots.length ? snapshots.map(snapshot => (
+                      <div className="elite-frame" key={snapshot.id}>
+                        <span className="elite-frame-index">↺</span>
+                        <div className="elite-frame-main"><strong>{new Date(snapshot.createdAt).toLocaleString()}</strong><span>{snapshot.records.length} stored records · {snapshot.label}</span></div>
+                        <button type="button" className="elite-remove" onClick={() => restoreLocalSnapshot(snapshot)}>Restore</button>
+                      </div>
+                    )) : <div className="elite-empty">No automatic recovery points yet. A snapshot is created after the next saved change.</div>}
+                  </div>
+                  <h4 className="section-title" style={{marginTop:'.9rem'}}>Device storage health</h4>
+                  <div className="elite-report-preview">
+                    <strong>{PITCHPILOT_IDB_READY ? 'IndexedDB active' : 'Local browser fallback active'}</strong><br />
+                    {storageHealth.usage == null ? 'Storage usage details are not available in this browser.' :
+                      'Approx. ' + (storageHealth.usage / 1048576).toFixed(2) + ' MB used of ' + (storageHealth.quota / 1048576).toFixed(1) + ' MB available.'}<br />
+                    Persistent storage: {storageHealth.persistent == null ? 'not reported' : (storageHealth.persistent ? 'granted' : 'not granted')}
+                  </div>
+                  <button type="button" className="btn btn-blue elite-action-full" onClick={requestPersistentStorage}>Request persistent device storage</button>
                   <div className="elite-report-preview" style={{marginTop:'.7rem'}}>
-                    <strong>Storage and privacy notice</strong><br />
-                    Records stay in this browser's local storage. Clearing browser data, uninstalling the app or losing the device can remove records. Browser storage is not encrypted by PitchPilot; use a device screen lock and keep backup files secure. No cloud recovery is available.
+                    <strong>Privacy and recovery limits</strong><br />
+                    Records are stored on this device only. There is no Supabase, hosted database or automatic cloud sync. Encryption protects an encrypted workspace while stored in IndexedDB; workspace names and basic selectors remain visible in browser storage. Clearing site data, losing the device or forgetting a passphrase can still make records unrecoverable. Keep encrypted backups in a separate secure location.
                   </div>
                 </section>
               )}
@@ -2090,7 +2580,7 @@
 
             <footer className="footer-note" aria-label="Designer credit">
               <span className="brand-mark">PP</span>
-              <span className="credit-label">PitchPilot · Club Edition 4.0</span>
+              <span className="credit-label">PitchPilot · Club Edition 4.1</span>
               <span className="credit-name">Designed by <span className="credit-accent">"Alhaji Abu Koroma"</span></span>
             </footer>
           </div>
@@ -2098,7 +2588,18 @@
       );
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    const INITIAL_DEVICE_WORKSPACES = ensureDeviceWorkspaceSetup();
+    (async function bootPitchPilot() {
+      const root = document.getElementById('root');
+      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.1</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
+      const result = await preparePitchPilotStorage();
+      const activeId = getActiveDeviceWorkspaceId();
+      const activeWorkspace = INITIAL_DEVICE_WORKSPACES.find(workspace => workspace.id === activeId) || INITIAL_DEVICE_WORKSPACES[0];
+      const metadata = PITCHPILOT_SECURITY_META.get(activeWorkspace?.id);
+      if (metadata && metadata.enabled) showPitchPilotUnlockScreen(activeWorkspace, '');
+      else mountPitchPilotApp();
+      if (result.mode === 'local-fallback') console.warn('PitchPilot started in local fallback mode. IndexedDB could not be initialised.');
+    })();
   </script>
 
   <!-- Install support: offline caching and "Install app" prompt -->
