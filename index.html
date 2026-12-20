@@ -945,6 +945,10 @@
         }
         const availableIds = players.map(player => Number(player.id)).filter(id => id > 0 && id < 100);
         const nextId = Math.max(0, ...availableIds) + 1;
+        if (nextId > 99) {
+          alert('The squad has reached the supported 99-player roster limit.');
+          return;
+        }
         const player = {
           id: nextId, name, number, role: playerDraft.role.trim() || 'Player',
           x: 50, y: 50, onPitch: false, nationality: '', age: '',
@@ -1288,7 +1292,7 @@
           <div className="sidebar">
             <div>
               <div className="sidebar-header">
-                <h2>PitchPilot <span className="pro-badge">Ultimate Pro</span></h2>
+                <h2>PitchPilot <span className="pro-badge">Elite 2.0</span></h2>
               </div>
 
               <div className="tactical-brief">
@@ -1463,8 +1467,8 @@
                   </div>
                   <div className="elite-kpi-grid">
                     <div className="elite-kpi"><strong>{matchStats.possession}%</strong><span>Possession</span></div>
-                    <div className="elite-kpi"><strong>{matchStats.shots > 0 ? Math.round((matchStats.shotsOnTarget / matchStats.shots) * 100) : 0}%</strong><span>Shot accuracy</span></div>
-                    <div className="elite-kpi"><strong>{matchStats.passesAttempted > 0 ? Math.round((matchStats.passesCompleted / matchStats.passesAttempted) * 100) : 0}%</strong><span>Pass accuracy</span></div>
+                    <div className="elite-kpi"><strong>{matchStats.shots > 0 ? Math.min(100, Math.round((matchStats.shotsOnTarget / matchStats.shots) * 100)) : 0}%</strong><span>Shot accuracy</span></div>
+                    <div className="elite-kpi"><strong>{matchStats.passesAttempted > 0 ? Math.min(100, Math.round((matchStats.passesCompleted / matchStats.passesAttempted) * 100)) : 0}%</strong><span>Pass accuracy</span></div>
                   </div>
                   <div className="input-group" style={{marginTop:'.7rem'}}><label>Technical analysis and coaching notes</label><textarea value={analysisNotes} placeholder="What worked? Where did the team create or concede space? What should change?" onChange={event => setAnalysisNotes(event.target.value)} /></div>
                   <p className="elite-help">Enter verified match figures. These are manually recorded indicators, not automatically tracked live statistics.</p>
@@ -1521,7 +1525,7 @@
 
             <footer className="footer-note" aria-label="Designer credit">
               <span className="brand-mark">PP</span>
-              <span className="credit-label">PitchPilot · Ultimate Pro</span>
+              <span className="credit-label">PitchPilot · Elite 2.0</span>
               <span className="credit-name">Designed by <span className="credit-accent">"Alhaji Abu Koroma"</span></span>
             </footer>
           </div>
