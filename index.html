@@ -1094,6 +1094,9 @@
       }, {});
       const eventShots = (matchIntelligence['Shot on target'] || 0) + (matchIntelligence['Shot off target'] || 0);
       const eventGoals = matchIntelligence.Goal || 0;
+      const eventShotsOnTarget = matchIntelligence['Shot on target'] || 0;
+      const eventShotAccuracy = eventShots ? Math.round((eventShotsOnTarget / eventShots) * 100) : 0;
+      const eventGoalConversion = eventShots ? Math.round((eventGoals / eventShots) * 100) : 0;
       const shortlistCount = scoutCandidates.filter(candidate => candidate.recommendation === 'Shortlist' || candidate.recommendation === 'Trial').length;
 
       const csvCell = value => {
@@ -1111,7 +1114,7 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-        URL.revokeObjectURL(url);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1200);
       };
       const exportEventsCSV = () => downloadCSV('pitchpilot-match-events.csv',
         ['Minute','Event','Player','Shirt number','Notes'],
@@ -1694,6 +1697,26 @@
                     <div className="intel-tile"><strong>{matchIntelligence.Assist || 0}</strong><span>Assists logged</span></div>
                     <div className="intel-tile"><strong>{(matchIntelligence.Tackle || 0) + (matchIntelligence.Interception || 0) + (matchIntelligence.Clearance || 0) + (matchIntelligence['Ball recovery'] || 0)}</strong><span>Defensive actions</span></div>
                   </div>
+                  <div className="intel-summary">
+                    <div className="intel-tile"><strong>{eventShotAccuracy}%</strong><span>Shot accuracy</span></div>
+                    <div className="intel-tile"><strong>{eventGoalConversion}%</strong><span>Goal conversion</span></div>
+                    <div className="intel-tile"><strong>{matchIntelligence['Key pass'] || 0}</strong><span>Key passes</span></div>
+                    <div className="intel-tile"><strong>{matchIntelligence.Save || 0}</strong><span>Goalkeeper saves</span></div>
+                  </div>
+                  <h4 className="section-title">Player performance dashboard</h4>
+                  <div className="intel-table-wrap">
+                    <table className="intel-table">
+                      <thead><tr><th>Player</th><th>G</th><th>A</th><th>Shots</th><th>Shot acc.</th><th>Goal conv.</th><th>Key passes</th><th>Def. actions</th></tr></thead>
+                      <tbody>
+                        {playerIntelligence.map(player => (
+                          <tr key={player.id}>
+                            <td>#{player.number} {player.name}</td><td>{player.goals}</td><td>{player.assists}</td><td>{player.shots}</td><td>{player.shotAccuracy}%</td><td>{player.goalConversion}%</td><td>{player.keyPasses}</td><td>{player.defensiveActions}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="intel-helper">Player rankings are derived only from the individual match events you log here. Unlogged actions are not counted.</p>
                   <form onSubmit={logMatchEvent}>
                     <div className="intel-form">
                       <div className="input-group"><label>Event type</label><select value={eventDraft.type} onChange={e => setEventDraft(current => ({...current,type:e.target.value}))}>{['Goal','Shot on target','Shot off target','Assist','Key pass','Chance created','Successful pass','Tackle','Interception','Clearance','Ball recovery','Save','Yellow card','Red card','Foul','Offside','Corner won'].map(type => <option key={type}>{type}</option>)}</select></div>
