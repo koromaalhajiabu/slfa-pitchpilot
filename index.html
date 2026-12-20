@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.4 - Club Operations & Season Management</title>
+  <title>PitchPilot Club Edition 4.5 - Club Operations & Season Management</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -784,6 +784,13 @@
     .formation-guide-card{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;padding:.65rem;border:1px solid rgba(148,163,184,.2);border-radius:.65rem;background:rgba(255,255,255,.035);color:#e9f2f7;cursor:pointer}
     .formation-guide-card strong{font-size:.8rem;color:#7ce5ad}.formation-guide-card span{font-size:.63rem;line-height:1.4;color:#aebfcb}.formation-guide-card.active{border-color:#35c982;background:rgba(8,120,71,.18)}
     @media(max-width:640px){.formation-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formation-guide-card{padding:.5rem}}
+
+    .tactical-studio-panel{margin:.45rem .75rem 1rem;padding:.9rem;border:1px solid rgba(245,180,65,.3);border-radius:1rem;background:linear-gradient(145deg,rgba(17,31,43,.99),rgba(8,20,31,.99));color:#edf4f7}
+    .tactical-studio-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;margin-bottom:.8rem}.tactical-studio-head strong,.tactical-studio-head span{display:block}.tactical-studio-head strong{font-size:.92rem}.tactical-studio-head span{font-size:.66rem;line-height:1.45;color:#9fb2c1;margin-top:.2rem}.tactical-phase-pill{white-space:nowrap;border:1px solid rgba(245,180,65,.35);border-radius:99px;padding:.35rem .55rem;color:#ffd27a;font-size:.58rem;font-weight:800}
+    .tactical-control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.55rem}.tactical-control{display:flex;flex-direction:column;gap:.35rem;padding:.65rem;border:1px solid rgba(148,163,184,.16);border-radius:.7rem;background:rgba(255,255,255,.035)}.tactical-control label,.tactical-brief label,.tactical-compare-row label{font-size:.68rem;font-weight:750;color:#d9e7ee}.tactical-control select,.tactical-compare-row select{width:100%;min-height:2.2rem;border:1px solid #42586a;border-radius:.45rem;background:#142535;color:#f4f8fb;padding:.35rem;font-size:.7rem}.tactical-control small,.tactical-brief small{font-size:.61rem;line-height:1.4;color:#9db0bd}
+    .tactical-comparison{margin-top:.75rem;padding:.7rem;border-radius:.7rem;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.16)}.tactical-comparison-title strong,.tactical-comparison-title span{display:block}.tactical-comparison-title strong{font-size:.76rem}.tactical-comparison-title span{font-size:.62rem;color:#9db0bd;margin-top:.15rem}.tactical-compare-row{display:grid;grid-template-columns:minmax(130px,190px) 1fr;gap:.7rem;align-items:end;margin-top:.6rem}.tactical-compare-row>div:first-child{display:flex;flex-direction:column;gap:.3rem}.tactical-compare-stats{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}.tactical-compare-stats span{font-size:.59rem;color:#b8c9d4;padding:.3rem .42rem;border-radius:.4rem;background:rgba(255,255,255,.06)}.tactical-compare-stats b{color:#7ce5ad}.tactical-compare-stats .versus{color:#ffd27a;font-weight:900}.tactical-note{font-size:.64rem;line-height:1.5;color:#aebfca;margin:.6rem 0 0}.tactical-brief{display:flex;flex-direction:column;gap:.35rem;margin-top:.7rem}.tactical-brief textarea{width:100%;resize:vertical;border:1px solid #42586a;border-radius:.5rem;background:#102231;color:#f4f8fb;padding:.55rem;font:inherit;font-size:.7rem}
+    @media(max-width:640px){.tactical-studio-head{flex-direction:column}.tactical-compare-row{grid-template-columns:1fr}.tactical-control-grid{grid-template-columns:1fr 1fr}.tactical-control{min-width:0}}
+    @media(max-width:390px){.tactical-control-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -1452,6 +1459,15 @@
       const [customFormations, setCustomFormations] = useState(() => readPitchPilotStorage('pitchpilot_custom_formations', []));
       const [selectedFormationName, setSelectedFormationName] = useState(() => readPitchPilotStorage('pitchpilot_active_formation', '4-3-3'));
       const [showFormationGuide, setShowFormationGuide] = useState(false);
+      const [showTacticalStudio, setShowTacticalStudio] = useState(false);
+      const [tacticalPhase, setTacticalPhase] = useState('balanced');
+      const [pressingStyle, setPressingStyle] = useState('mid-block');
+      const [transitionStyle, setTransitionStyle] = useState('quick-counter');
+      const [rotationStyle, setRotationStyle] = useState('wing-overlap');
+      const [comparisonFormation, setComparisonFormation] = useState('4-2-3-1');
+      const [tacticalBrief, setTacticalBrief] = useState(() => readPitchPilotStorage('pitchpilot_tactical_brief', ''));
+      useEffect(() => { writePitchPilotStorage('pitchpilot_tactical_brief', tacticalBrief); }, [tacticalBrief]);
+
       useEffect(() => { writePitchPilotStorage('pitchpilot_custom_formations', customFormations); }, [customFormations]);
       useEffect(() => { writePitchPilotStorage('pitchpilot_active_formation', selectedFormationName); }, [selectedFormationName]);
 
@@ -1649,6 +1665,87 @@
         if (snapshot.length !== 11) { alert('A custom formation must contain exactly 11 players, including the goalkeeper.'); return; }
         setCustomFormations(current => [...current,{name:cleanName,players:snapshot,createdAt:new Date().toISOString()}]);
         setSelectedFormationName(cleanName);
+      };
+
+      const getTacticalProfile = (shape) => {
+        const active = shape.filter(player => player.onPitch !== false);
+        const outfield = active.filter(player => player.role !== 'Goalkeeper');
+        const defenders = outfield.filter(player => /back|defen|cb|rb|lb|rwb|lwb/i.test(player.role + ' ' + player.name)).length;
+        const forwards = outfield.filter(player => /forward|striker|wing|att|st|lw|rw/i.test(player.role + ' ' + player.name)).length;
+        return { defenders, forwards, midfielders: Math.max(0, outfield.length - defenders - forwards), total: active.length };
+      };
+
+      const applyTacticalPhase = (phase) => {
+        const starters = players.filter(player => player.onPitch);
+        if (starters.length !== 11) { alert('Select a complete starting XI before applying a tactical phase.'); return; }
+        const next = players.map(player => {
+          if (!player.onPitch || player.role === 'Goalkeeper') return player;
+          const x = Number(player.x), y = Number(player.y);
+          let nx = x, ny = y;
+          if (phase === 'attacking') ny = Math.max(7, y - (y < 35 ? 5 : y < 60 ? 7 : 3));
+          if (phase === 'defensive') ny = Math.min(84, y + (y < 35 ? 7 : y < 60 ? 8 : 3));
+          if (phase === 'high-press') ny = Math.max(5, y - (y < 35 ? 8 : y < 65 ? 11 : 5));
+          if (phase === 'counter') {
+            if (y < 38) ny = Math.max(5, y - 7);
+            else if (y < 68) ny = Math.max(15, y - 3);
+            if (x < 50) nx = Math.max(7, x - 2); else if (x > 50) nx = Math.min(93, x + 2);
+          }
+          if (phase === 'compact') {
+            nx = 50 + (x - 50) * 0.78;
+            ny = 48 + (y - 48) * 0.76;
+          }
+          if (phase === 'wide') {
+            nx = Math.max(5, Math.min(95, 50 + (x - 50) * 1.16));
+            if (y < 42) ny = Math.max(8, y - 2);
+          }
+          return { ...player, x: nx, y: ny };
+        });
+        setPlayers(next);
+        setTacticalPhase(phase);
+      };
+
+      const applyPressingPattern = (style) => {
+        setPressingStyle(style);
+        if (style === 'high-press') applyTacticalPhase('high-press');
+        if (style === 'mid-block') applyTacticalPhase('compact');
+        if (style === 'low-block') applyTacticalPhase('defensive');
+      };
+
+      const applyTransitionPattern = (style) => {
+        setTransitionStyle(style);
+        if (style === 'quick-counter') applyTacticalPhase('counter');
+        if (style === 'possession') applyTacticalPhase('attacking');
+        if (style === 'direct') applyTacticalPhase('wide');
+      };
+
+      const applyRotationPattern = (style) => {
+        setRotationStyle(style);
+        const starters = players.filter(player => player.onPitch && player.role !== 'Goalkeeper');
+        const wide = starters.filter(player => player.x <= 25 || player.x >= 75);
+        const central = starters.filter(player => player.x > 25 && player.x < 75);
+        if (style === 'wing-overlap' && wide.length >= 2) {
+          const next = players.map(player => {
+            if (!player.onPitch || player.role === 'Goalkeeper') return player;
+            const side = player.x <= 25 ? 'left' : player.x >= 75 ? 'right' : '';
+            if (!side) return player;
+            const isDefender = /back|defen|rb|lb|rwb|lwb/i.test(player.role + ' ' + player.name);
+            return { ...player, y: Math.max(6, Math.min(85, player.y + (isDefender ? -9 : 4))) };
+          });
+          setPlayers(next);
+        } else if (style === 'inside-forwards') {
+          setPlayers(players.map(player => player.onPitch && (player.x <= 25 || player.x >= 75) && /forward|wing|att|st/i.test(player.role + ' ' + player.name)
+            ? { ...player, x: 50 + (player.x - 50) * 0.58, y: Math.max(8, player.y - 2) } : player));
+        } else if (style === 'midfield-overload') {
+          setPlayers(players.map(player => player.onPitch && /mid|cm|am|dm/i.test(player.role + ' ' + player.name)
+            ? { ...player, x: 50 + (player.x - 50) * 0.72, y: Math.max(12, player.y - 4) } : player));
+        }
+      };
+
+      const compareFormationProfiles = () => {
+        const current = getTacticalProfile(players);
+        const otherShape = FORMATIONS[comparisonFormation] || customFormations.find(item => item.name === comparisonFormation)?.players || [];
+        const other = getTacticalProfile(otherShape);
+        return { current, other, name: comparisonFormation };
       };
 
       const handlePlayerDetailChange = (field, value) => {
@@ -2440,6 +2537,17 @@
         <div className="app-container">
 
           {showFormationGuide && <section className="formation-guide-panel" aria-label="Formation tactical guide"><div className="formation-guide-head"><div><strong>Formation library</strong><span>17 official tactical structures · custom formations saved on this device</span></div><button type="button" className="btn-text" onClick={() => setShowFormationGuide(false)}>Close</button></div><div className="formation-guide-grid">{Object.keys(FORMATIONS).map(name => <button type="button" key={name} className={selectedFormationName === name ? 'formation-guide-card active' : 'formation-guide-card'} onClick={() => handlePresetChange(name)}><strong>{name}</strong><span>{FORMATION_NOTES[name] || 'Official tactical structure.'}</span></button>)}{customFormations.map(item => <button type="button" key={item.name} className={selectedFormationName === item.name ? 'formation-guide-card active' : 'formation-guide-card'} onClick={() => handlePresetChange(item.name)}><strong>{item.name} · Custom</strong><span>Saved club tactical shape.</span><span><button type="button" className="btn-text" onClick={event => {event.stopPropagation();if(window.confirm('Delete this saved formation?'))setCustomFormations(current=>current.filter(x=>x.name!==item.name));}}>Delete</button></span></button>)}</div></section>}
+          {showTacticalStudio && <section className="tactical-studio-panel" aria-label="Advanced tactical intelligence studio">
+            <div className="tactical-studio-head"><div><strong>Advanced Tactical Intelligence</strong><span>Apply tactical shapes to the board, define team behaviours and compare structures. Changes remain local to this device.</span></div><span className="tactical-phase-pill">{tacticalPhase.replaceAll('-',' ').toUpperCase()}</span></div>
+            <div className="tactical-control-grid">
+              <div className="tactical-control"><label>Match phase / team shape</label><select value={tacticalPhase} onChange={e => applyTacticalPhase(e.target.value)}><option value="balanced">Balanced / current shape</option><option value="attacking">Attacking transition</option><option value="defensive">Defensive block</option><option value="high-press">High press</option><option value="counter">Counter-attacking transition</option><option value="compact">Compact central block</option><option value="wide">Wide attacking shape</option></select><small>Applies a positional adjustment to the current starting XI. Drag players afterwards for fine tuning.</small></div>
+              <div className="tactical-control"><label>Pressing system</label><select value={pressingStyle} onChange={e => applyPressingPattern(e.target.value)}><option value="high-press">High press</option><option value="mid-block">Mid-block</option><option value="low-block">Low block</option></select><small>High press advances the team; mid-block compresses space; low block drops the lines.</small></div>
+              <div className="tactical-control"><label>Transition strategy</label><select value={transitionStyle} onChange={e => applyTransitionPattern(e.target.value)}><option value="quick-counter">Quick counter-attack</option><option value="possession">Possession recovery and build-up</option><option value="direct">Direct / wide transition</option></select><small>Applies a starting reference shape for the selected transition approach.</small></div>
+              <div className="tactical-control"><label>Positional rotation</label><select value={rotationStyle} onChange={e => applyRotationPattern(e.target.value)}><option value="wing-overlap">Full-back overlap</option><option value="inside-forwards">Inside forwards</option><option value="midfield-overload">Midfield overload</option></select><small>Applies a simple positional pattern to relevant players; review roles and spacing before use.</small></div>
+            </div>
+            <div className="tactical-comparison"><div className="tactical-comparison-title"><strong>Formation comparison</strong><span>Compare the active XI with another standard formation profile.</span></div><div className="tactical-compare-row"><div><label>Compare against</label><select value={comparisonFormation} onChange={e => setComparisonFormation(e.target.value)}>{Object.keys(FORMATIONS).map(name => <option key={name} value={name}>{name}</option>)}</select></div><div className="tactical-compare-stats"><span><b>{getTacticalProfile(players).defenders}</b> DEF</span><span><b>{getTacticalProfile(players).midfielders}</b> MID</span><span><b>{getTacticalProfile(players).forwards}</b> FWD</span><span className="versus">VS</span><span><b>{compareFormationProfiles().other.defenders}</b> DEF</span><span><b>{compareFormationProfiles().other.midfielders}</b> MID</span><span><b>{compareFormationProfiles().other.forwards}</b> FWD</span></div></div><p className="tactical-note">{FORMATION_NOTES[selectedFormationName] || 'Current custom tactical arrangement.'} Compared with {comparisonFormation}: {FORMATION_NOTES[comparisonFormation] || 'Saved tactical structure.'}</p></div>
+            <div className="tactical-brief"><label>Coach's tactical brief</label><textarea rows="3" maxLength="1200" value={tacticalBrief} onChange={e => setTacticalBrief(e.target.value)} placeholder="Record pressing triggers, defensive responsibilities, transition cues, set-piece assignments and opponent-specific instructions..." /><small>Saved automatically in this club's device workspace.</small></div>
+          </section>}
           <div className="pitch-area">
 
             <div className="workspace-topbar" aria-label="PitchPilot workspace">
@@ -2476,6 +2584,7 @@
 
               <button type="button" className="btn btn-blue" onClick={saveCustomFormation} title="Save current player positions as a custom formation">Save Formation</button>
               <button type="button" className="btn btn-slate" onClick={() => setShowFormationGuide(value => !value)}>{showFormationGuide ? 'Hide Guide' : 'Formation Guide'}</button>
+              <button type="button" className="btn btn-amber" onClick={() => setShowTacticalStudio(value => !value)}>{showTacticalStudio ? 'Close Tactics' : 'Tactical Studio'}</button>
               <div className="control-group">
                 <label>Pitch:</label>
                 <select value={pitchStyle} onChange={(e) => setPitchStyle(e.target.value)}>
@@ -3318,7 +3427,7 @@
 
             <footer className="footer-note" aria-label="Designer credit">
               <span className="brand-mark">PP</span>
-              <span className="credit-label">PitchPilot · Club Edition 4.4</span>
+              <span className="credit-label">PitchPilot · Club Edition 4.5</span>
               <span className="credit-name">Designed by <span className="credit-accent">"Alhaji Abu Koroma"</span></span>
             </footer>
           </div>
@@ -3329,7 +3438,7 @@
     const INITIAL_DEVICE_WORKSPACES = ensureDeviceWorkspaceSetup();
     (async function bootPitchPilot() {
       const root = document.getElementById('root');
-      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.4</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
+      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.5</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
       const result = await preparePitchPilotStorage();
       const activeId = getActiveDeviceWorkspaceId();
       const activeWorkspace = INITIAL_DEVICE_WORKSPACES.find(workspace => workspace.id === activeId) || INITIAL_DEVICE_WORKSPACES[0];
