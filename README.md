@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.4
+# PitchPilot Club Edition 4.5
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
@@ -20,6 +20,15 @@ Upload a player's original JPG, PNG or WebP file (up to 4 MB) in Player Customiz
 Changing a player's name, shirt number, position, availability or statistics preserves their photo. Formation changes and tactical drill playback also preserve the latest player profile data. Photos are included in the device's encrypted backups and are protected by workspace encryption when enabled.
 
 Use photographs only where the club has the appropriate permission. Images remain on the local device and may increase storage usage.
+
+## 4.5 — Advanced tactical intelligence
+
+- Tactical Studio provides attacking, defensive, high-press, compact-block, counter-attacking and wide-shape positional adjustments for the active starting XI.
+- Pressing systems include high press, mid-block and low block. Transition strategies include quick counter, possession build-up and direct/wide transition.
+- Positional patterns include full-back overlap, inside forwards and midfield overload. These are visual coaching templates; coaches should review role suitability and spacing before match use.
+- Formation comparison displays the active XI's defender, midfielder and forward counts against a selected standard formation, with tactical descriptions.
+- Coach's tactical brief is saved locally in the active device workspace. A reset action reapplies the selected base formation.
+- Tactical controls and notes are device-only and use the existing encrypted workspace storage path. No cloud database or synchronisation is introduced.
 
 ## 4.4 — Official formation library and custom tactics
 
