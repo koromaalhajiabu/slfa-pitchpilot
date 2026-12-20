@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slfa-pitchpilot-club-edition-v8';
+const CACHE_NAME = 'slfa-pitchpilot-club-edition-v9';
 const APP_SHELL = [
   './',
   './index.html',
