@@ -1026,6 +1026,15 @@
       }, 2600);
     }
 
+    async function flushPitchPilotWrites() {
+      // Wait until every queued key write has completed before navigation, export or encryption.
+      let pending = Array.from(PITCHPILOT_WRITE_QUEUES.values());
+      while (pending.length) {
+        await Promise.all(pending.map(promise => promise.catch(() => {})));
+        pending = Array.from(PITCHPILOT_WRITE_QUEUES.values());
+      }
+    }
+
     function readPitchPilotStorage(key, fallback) {
       try {
         const scopedKey = getDeviceScopedKey(key);
@@ -1627,9 +1636,10 @@
         saveDeviceWorkspaceRegistry(updated);
       };
 
-      const switchDeviceWorkspace = (workspaceId) => {
+      const switchDeviceWorkspace = async (workspaceId) => {
         if (!deviceWorkspaces.some(workspace => workspace.id === workspaceId)) return;
         try {
+          await flushPitchPilotWrites();
           localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, workspaceId);
           setActiveDeviceWorkspaceId(workspaceId);
           window.location.reload();
@@ -1638,7 +1648,7 @@
         }
       };
 
-      const createDeviceWorkspace = (event) => {
+      const createDeviceWorkspace = async (event) => {
         event.preventDefault();
         const clubName = newWorkspaceDraft.clubName.trim();
         const teamName = newWorkspaceDraft.teamName.trim();
@@ -1655,6 +1665,7 @@
         };
         const next = [...deviceWorkspaces, workspace];
         try {
+          await flushPitchPilotWrites();
           localStorage.setItem(DEVICE_WORKSPACES_KEY, JSON.stringify(next));
           localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, id);
           setDeviceWorkspaces(next);
@@ -1668,6 +1679,7 @@
       const exportDeviceBackup = async () => {
         try {
           if (!PITCHPILOT_IDB_READY) throw new Error('IndexedDB is unavailable. Resolve the device storage warning before exporting an encrypted backup.');
+          await flushPitchPilotWrites();
           const first = window.prompt('Create a passphrase for this encrypted backup (at least 12 characters). Keep it safe; PitchPilot cannot recover it.');
           if (first === null) return;
           if (first.length < 12) throw new Error('Use a backup passphrase with at least 12 characters.');
@@ -1772,6 +1784,7 @@
         if (!window.confirm('Enable encryption for this club workspace? Existing records will be encrypted in IndexedDB. You must remember the passphrase; PitchPilot cannot reset it. Create an encrypted backup and store it safely.')) return;
         setSecurityBusy(true);
         try {
+          await flushPitchPilotWrites();
           const metadata = await enablePitchPilotWorkspaceEncryption(activeDeviceWorkspaceId, securityPassword);
           setSecurityMeta(metadata);
           setSecurityPassword('');
@@ -1785,7 +1798,8 @@
         }
       };
 
-      const lockActiveWorkspace = () => {
+      const lockActiveWorkspace = async () => {
+        await flushPitchPilotWrites();
         PITCHPILOT_UNLOCKED_KEYS.delete(activeDeviceWorkspaceId);
         window.location.reload();
       };
@@ -1794,6 +1808,7 @@
         if (!snapshot || !Array.isArray(snapshot.records)) return;
         if (!window.confirm('Restore this automatic recovery point? Current records for this club workspace will be replaced with the snapshot.')) return;
         try {
+          await flushPitchPilotWrites();
           await idbReplaceWorkspaceRecords(activeDeviceWorkspaceId, snapshot.records);
           window.location.reload();
         } catch (error) {
