@@ -1203,6 +1203,137 @@
         ['Candidate','Club','Age','Position','Current rating','Potential rating','Recommendation','Strengths','Development areas','Notes'],
         scoutCandidates.map(candidate => [candidate.name, candidate.club, candidate.age, candidate.position, candidate.rating, candidate.potential, candidate.recommendation, candidate.strengths, candidate.development, candidate.notes]));
 
+
+      const saveDeviceWorkspaceRegistry = (nextWorkspaces) => {
+        setDeviceWorkspaces(nextWorkspaces);
+        try {
+          localStorage.setItem(DEVICE_WORKSPACES_KEY, JSON.stringify(nextWorkspaces));
+        } catch (error) {
+          alert('Could not save the club workspace settings on this device.');
+        }
+      };
+
+      const updateActiveDeviceWorkspace = (field, value) => {
+        if (!activeDeviceWorkspace) return;
+        const updated = deviceWorkspaces.map(workspace =>
+          workspace.id === activeDeviceWorkspace.id ? { ...workspace, [field]: value, updatedAt: new Date().toISOString() } : workspace
+        );
+        saveDeviceWorkspaceRegistry(updated);
+      };
+
+      const switchDeviceWorkspace = (workspaceId) => {
+        if (!deviceWorkspaces.some(workspace => workspace.id === workspaceId)) return;
+        try {
+          localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, workspaceId);
+          setActiveDeviceWorkspaceId(workspaceId);
+          window.location.reload();
+        } catch (error) {
+          alert('Could not switch the local club workspace on this device.');
+        }
+      };
+
+      const createDeviceWorkspace = (event) => {
+        event.preventDefault();
+        const clubName = newWorkspaceDraft.clubName.trim();
+        const teamName = newWorkspaceDraft.teamName.trim();
+        if (clubName.length < 2 || teamName.length < 2) {
+          alert('Enter a club name and team name.');
+          return;
+        }
+        const id = 'club-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+        const workspace = {
+          id, clubName, teamName, category: newWorkspaceDraft.category,
+          city: newWorkspaceDraft.city.trim(), country: 'Sierra Leone',
+          season: newWorkspaceDraft.season.trim() || '2026/27',
+          createdAt: new Date().toISOString()
+        };
+        const next = [...deviceWorkspaces, workspace];
+        try {
+          localStorage.setItem(DEVICE_WORKSPACES_KEY, JSON.stringify(next));
+          localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, id);
+          setDeviceWorkspaces(next);
+          setActiveDeviceWorkspaceId(id);
+          window.location.reload();
+        } catch (error) {
+          alert('The device could not create another workspace. Export a backup and check available browser storage.');
+        }
+      };
+
+      const exportDeviceBackup = () => {
+        try {
+          const storage = {};
+          for (let index = 0; index < localStorage.length; index += 1) {
+            const key = localStorage.key(index);
+            if (key && key.startsWith('pitchpilot_')) storage[key] = localStorage.getItem(key);
+          }
+          const backup = {
+            product: 'PitchPilot Device Backup',
+            formatVersion: 1,
+            exportedAt: new Date().toISOString(),
+            activeDeviceWorkspaceId: getActiveDeviceWorkspaceId(),
+            workspaces: deviceWorkspaces,
+            storage
+          };
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'pitchpilot-device-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+        } catch (error) {
+          console.error('Device backup failed:', error);
+          alert('Could not create the device backup. Check available device storage.');
+        }
+      };
+
+      const importDeviceBackup = (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (loadEvent) => {
+          try {
+            const backup = JSON.parse(loadEvent.target.result);
+            if (backup.product !== 'PitchPilot Device Backup' || backup.formatVersion !== 1 ||
+                !Array.isArray(backup.workspaces) || !backup.workspaces.length ||
+                !backup.storage || typeof backup.storage !== 'object' || Array.isArray(backup.storage)) {
+              throw new Error('This is not a valid PitchPilot device backup.');
+            }
+            const storageEntries = Object.entries(backup.storage);
+            if (storageEntries.some(([key, value]) => !key.startsWith('pitchpilot_') || typeof value !== 'string')) {
+              throw new Error('The backup contains invalid local data entries.');
+            }
+            if (!window.confirm('Restore this PitchPilot backup on this device? Current PitchPilot workspaces and records on this browser will be replaced. Export a backup first if you need to keep them.')) {
+              event.target.value = '';
+              return;
+            }
+            // Validate quota first with a small temporary write, then replace PitchPilot-owned keys.
+            localStorage.setItem('pitchpilot_backup_restore_check', '1');
+            localStorage.removeItem('pitchpilot_backup_restore_check');
+            const existingKeys = [];
+            for (let index = 0; index < localStorage.length; index += 1) {
+              const key = localStorage.key(index);
+              if (key && key.startsWith('pitchpilot_')) existingKeys.push(key);
+            }
+            existingKeys.forEach(key => localStorage.removeItem(key));
+            storageEntries.forEach(([key, value]) => localStorage.setItem(key, value));
+            localStorage.setItem(DEVICE_WORKSPACES_KEY, JSON.stringify(backup.workspaces));
+            const restoredId = backup.workspaces.some(workspace => workspace.id === backup.activeDeviceWorkspaceId)
+              ? backup.activeDeviceWorkspaceId : backup.workspaces[0].id;
+            localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, restoredId);
+            window.location.reload();
+          } catch (error) {
+            console.error('Device backup import failed:', error);
+            alert('Backup could not be restored: ' + error.message);
+          } finally {
+            event.target.value = '';
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      };
+
       const updateMatchInfo = (field, value) => setMatchInfo(current => ({ ...current, [field]: value }));
       const updateMatchStat = (field, value) => setMatchStats(current => ({ ...current, [field]: Math.max(0, Number(value) || 0) }));
 
@@ -1400,13 +1531,13 @@
               <div className="workspace-brand">
                 <div className="workspace-mark" aria-hidden="true">PP</div>
                 <div className="workspace-brand-copy">
-                  <strong>PitchPilot</strong>
-                  <span>ELITE 3.0 · MATCH INTELLIGENCE</span>
+                  <strong>{activeDeviceWorkspace?.clubName || 'My Club'}</strong>
+                  <span>{activeDeviceWorkspace?.teamName || 'First Team'} · DEVICE WORKSPACE</span>
                 </div>
               </div>
               <div className="workspace-meta">
-                <span className="workspace-pill"><span className="status-dot" /> BOARD READY</span>
-                <span className="workspace-pill">SLFA TURF</span>
+                <span className="workspace-pill"><span className="status-dot" /> SAVED ON DEVICE</span>
+                <span className="workspace-pill">NO CLOUD SYNC</span>
               </div>
             </div>
 
@@ -1688,6 +1819,7 @@
 
               <div className="elite-tabs" role="tablist" aria-label="PitchPilot Elite workspace">
                 {[
+                  ['club', 'Club & Device'],
                   ['squad', 'Squad'],
                   ['analysis', 'Analysis'],
                   ['performance', 'Performance'],
@@ -1700,6 +1832,57 @@
                     onClick={() => setActiveWorkspaceTab(tab)}>{label}</button>
                 ))}
               </div>
+
+
+              {activeWorkspaceTab === 'club' && (
+                <section className="elite-panel" aria-label="Club workspace and device storage">
+                  <div className="elite-panel-head">
+                    <div><h3>Club workspace</h3><p>Club and team information is stored only in this device's browser.</p></div>
+                    <span className="elite-count">DEVICE ONLY</span>
+                  </div>
+                  <div className="elite-report-preview">
+                    <strong>Private local workspace</strong><br />
+                    No Supabase, cloud database or automatic cross-device synchronisation is used. Each club keeps its own records on the device where PitchPilot is installed.
+                  </div>
+                  <div className="elite-form-grid" style={{marginTop:'.7rem'}}>
+                    <div className="input-group"><label>Club name</label><input maxLength="120" value={activeDeviceWorkspace?.clubName || ''} onChange={e => updateActiveDeviceWorkspace('clubName',e.target.value)} /></div>
+                    <div className="input-group"><label>Team name</label><input maxLength="100" value={activeDeviceWorkspace?.teamName || ''} onChange={e => updateActiveDeviceWorkspace('teamName',e.target.value)} /></div>
+                    <div className="input-group"><label>Team category</label><select value={activeDeviceWorkspace?.category || 'first_team'} onChange={e => updateActiveDeviceWorkspace('category',e.target.value)}>{[['first_team','First team'],['reserve','Reserve team'],['youth','Youth team'],['academy','Academy'],['women','Women'],['futsal','Futsal'],['other','Other']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+                    <div className="input-group"><label>Season</label><input maxLength="24" value={activeDeviceWorkspace?.season || ''} onChange={e => updateActiveDeviceWorkspace('season',e.target.value)} placeholder="2026/27" /></div>
+                    <div className="input-group"><label>City / town</label><input maxLength="80" value={activeDeviceWorkspace?.city || ''} onChange={e => updateActiveDeviceWorkspace('city',e.target.value)} placeholder="e.g. Freetown" /></div>
+                    <div className="input-group"><label>Country</label><input maxLength="80" value={activeDeviceWorkspace?.country || 'Sierra Leone'} onChange={e => updateActiveDeviceWorkspace('country',e.target.value)} /></div>
+                  </div>
+                  <div className="input-group" style={{marginTop:'.75rem'}}>
+                    <label>Local workspace on this device</label>
+                    <select value={activeDeviceWorkspaceId} onChange={e => switchDeviceWorkspace(e.target.value)}>
+                      {deviceWorkspaces.map(workspace => <option value={workspace.id} key={workspace.id}>{workspace.clubName} — {workspace.teamName}</option>)}
+                    </select>
+                  </div>
+                  <p className="elite-help">Switching workspaces opens that workspace's own local squad, tactics, match events, scouting and reports. It does not transfer records to another device.</p>
+                  <h4 className="section-title" style={{marginTop:'.9rem'}}>Create another local team workspace</h4>
+                  <form onSubmit={createDeviceWorkspace}>
+                    <div className="elite-form-grid">
+                      <div className="input-group"><label>Club name</label><input required minLength="2" maxLength="120" value={newWorkspaceDraft.clubName} onChange={e => setNewWorkspaceDraft(current => ({...current,clubName:e.target.value}))} placeholder="Club name" /></div>
+                      <div className="input-group"><label>Team name</label><input required minLength="2" maxLength="100" value={newWorkspaceDraft.teamName} onChange={e => setNewWorkspaceDraft(current => ({...current,teamName:e.target.value}))} placeholder="First team / U-17" /></div>
+                      <div className="input-group"><label>Category</label><select value={newWorkspaceDraft.category} onChange={e => setNewWorkspaceDraft(current => ({...current,category:e.target.value}))}>{[['first_team','First team'],['reserve','Reserve team'],['youth','Youth team'],['academy','Academy'],['women','Women'],['futsal','Futsal'],['other','Other']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+                      <div className="input-group"><label>City / town</label><input maxLength="80" value={newWorkspaceDraft.city} onChange={e => setNewWorkspaceDraft(current => ({...current,city:e.target.value}))} placeholder="City / town" /></div>
+                      <div className="input-group wide"><label>Season</label><input maxLength="24" value={newWorkspaceDraft.season} onChange={e => setNewWorkspaceDraft(current => ({...current,season:e.target.value}))} /></div>
+                    </div>
+                    <button type="submit" className="btn btn-slfa elite-action-full">Create and open local workspace</button>
+                  </form>
+                  <h4 className="section-title" style={{marginTop:'.9rem'}}>Device backup and restore</h4>
+                  <button type="button" className="btn btn-slfa elite-action-full" onClick={exportDeviceBackup}>Export all club data from this device</button>
+                  <label className="btn btn-slate elite-action-full" style={{display:'block',textAlign:'center',cursor:'pointer'}}>
+                    Restore PitchPilot device backup
+                    <input type="file" accept=".json,application/json" onChange={importDeviceBackup} style={{display:'none'}} />
+                  </label>
+                  <p className="elite-help">Export a backup regularly and copy it to a secure location. To move a club to another phone or computer, export the backup here and restore it on the other device.</p>
+                  <div className="elite-report-preview" style={{marginTop:'.7rem'}}>
+                    <strong>Storage and privacy notice</strong><br />
+                    Records stay in this browser's local storage. Clearing browser data, uninstalling the app or losing the device can remove records. Browser storage is not encrypted by PitchPilot; use a device screen lock and keep backup files secure. No cloud recovery is available.
+                  </div>
+                </section>
+              )}
 
               {activeWorkspaceTab === 'squad' && (
                 <section className="elite-panel" aria-label="Squad manager">
