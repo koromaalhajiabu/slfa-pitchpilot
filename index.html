@@ -835,29 +835,106 @@
     };
 
 
+    const DEVICE_WORKSPACES_KEY = 'pitchpilot_device_workspaces_v1';
+    const ACTIVE_DEVICE_WORKSPACE_KEY = 'pitchpilot_active_device_workspace_v1';
+
+    function getActiveDeviceWorkspaceId() {
+      try { return localStorage.getItem(ACTIVE_DEVICE_WORKSPACE_KEY) || ''; }
+      catch (error) { return ''; }
+    }
+
+    function getDeviceScopedKey(key) {
+      const workspaceId = getActiveDeviceWorkspaceId();
+      return workspaceId ? key + '__' + workspaceId : key;
+    }
+
     function readPitchPilotStorage(key, fallback) {
       try {
-        const value = localStorage.getItem(key);
-        return value ? JSON.parse(value) : fallback;
+        const value = localStorage.getItem(getDeviceScopedKey(key));
+        return value === null ? fallback : JSON.parse(value);
       } catch (error) {
-        console.warn('PitchPilot could not read saved data:', key, error);
+        console.warn('PitchPilot could not read device data:', key, error);
         return fallback;
       }
     }
+
+    function writePitchPilotStorage(key, value) {
+      try {
+        localStorage.setItem(getDeviceScopedKey(key), JSON.stringify(value));
+      } catch (error) {
+        console.error('PitchPilot could not save device data:', key, error);
+        alert('This device could not save the latest changes. Export a backup and check available browser storage.');
+      }
+    }
+
+    function ensureDeviceWorkspaceSetup() {
+      let workspaces = [];
+      try {
+        workspaces = JSON.parse(localStorage.getItem(DEVICE_WORKSPACES_KEY) || '[]');
+      } catch (error) {
+        workspaces = [];
+      }
+      const hasRegistry = Array.isArray(workspaces) && workspaces.length > 0;
+      if (!hasRegistry) {
+        const id = 'device-main';
+        const now = new Date().toISOString();
+        workspaces = [{
+          id,
+          clubName: 'My Club',
+          teamName: 'First Team',
+          category: 'first_team',
+          city: '',
+          country: 'Sierra Leone',
+          season: '2026/27',
+          createdAt: now
+        }];
+        // Preserve older PitchPilot work on this device by moving it into the first local workspace.
+        try {
+          const legacyKeys = [];
+          for (let index = 0; index < localStorage.length; index += 1) {
+            const key = localStorage.key(index);
+            if (key && key.startsWith('pitchpilot_') &&
+                key !== DEVICE_WORKSPACES_KEY &&
+                key !== ACTIVE_DEVICE_WORKSPACE_KEY &&
+                key !== 'pitchpilot_install_dismissed') legacyKeys.push(key);
+          }
+          legacyKeys.forEach(key => {
+            const value = localStorage.getItem(key);
+            if (value !== null) localStorage.setItem(key + '__' + id, value);
+            localStorage.removeItem(key);
+          });
+          localStorage.setItem(DEVICE_WORKSPACES_KEY, JSON.stringify(workspaces));
+          localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, id);
+        } catch (error) {
+          console.warn('PitchPilot could not initialise device workspace:', error);
+        }
+      } else {
+        try {
+          const activeId = localStorage.getItem(ACTIVE_DEVICE_WORKSPACE_KEY);
+          if (!workspaces.some(workspace => workspace.id === activeId)) {
+            localStorage.setItem(ACTIVE_DEVICE_WORKSPACE_KEY, workspaces[0].id);
+          }
+        } catch (error) {
+          console.warn('PitchPilot could not select device workspace:', error);
+        }
+      }
+      return workspaces;
+    }
+
+    const INITIAL_DEVICE_WORKSPACES = ensureDeviceWorkspaceSetup();
 
     const escapePitchPilotHTML = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[char]);
 
     function App() {
-      const [players, setPlayers] = useState(() => {
-        const saved = localStorage.getItem('pitchpilot_premium_players');
-        return saved ? JSON.parse(saved) : FORMATIONS['4-3-3'];
-      });
-      const [opponentPlayers, setOpponentPlayers] = useState(() => {
-        const saved = localStorage.getItem('pitchpilot_premium_opponent');
-        return saved ? JSON.parse(saved) : OPPONENT_FORMATION;
-      });
+      const [deviceWorkspaces, setDeviceWorkspaces] = useState(INITIAL_DEVICE_WORKSPACES);
+      const [activeDeviceWorkspaceId, setActiveDeviceWorkspaceId] = useState(() => getActiveDeviceWorkspaceId());
+      const activeDeviceWorkspace = deviceWorkspaces.find(workspace => workspace.id === activeDeviceWorkspaceId) || deviceWorkspaces[0];
+      const [newWorkspaceDraft, setNewWorkspaceDraft] = useState({ clubName: '', teamName: 'First Team', category: 'first_team', city: '', season: '2026/27' });
+
+      const [players, setPlayers] = useState(() => readPitchPilotStorage('pitchpilot_premium_players', FORMATIONS['4-3-3']));
+      const [opponentPlayers, setOpponentPlayers] = useState(() => readPitchPilotStorage('pitchpilot_premium_opponent', OPPONENT_FORMATION));
       const [showOpponent, setShowOpponent] = useState(true);
       const [showHeatmap, setShowHeatmap] = useState(false);
       const [boardLayout, setBoardLayout] = useState('vertical'); // 'vertical' or 'horizontal'
@@ -903,36 +980,36 @@
       const pitchRef = useRef(null);
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_elite_match_info', JSON.stringify(matchInfo));
+        writePitchPilotStorage('pitchpilot_elite_match_info', matchInfo);
       }, [matchInfo]);
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_elite_ball_position', JSON.stringify(ballPos));
+        writePitchPilotStorage('pitchpilot_elite_ball_position', ballPos);
       }, [ballPos]);
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_elite_animation_steps', JSON.stringify(animationSteps));
+        writePitchPilotStorage('pitchpilot_elite_animation_steps', animationSteps);
       }, [animationSteps]);
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_elite_tactical_lines', JSON.stringify(lines));
+        writePitchPilotStorage('pitchpilot_elite_tactical_lines', lines);
       }, [lines]);
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_elite_match_stats', JSON.stringify(matchStats));
+        writePitchPilotStorage('pitchpilot_elite_match_stats', matchStats);
       }, [matchStats]);
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_elite_analysis_notes', JSON.stringify(analysisNotes));
+        writePitchPilotStorage('pitchpilot_elite_analysis_notes', analysisNotes);
       }, [analysisNotes]);
 
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_elite_match_events', JSON.stringify(matchEvents));
+        writePitchPilotStorage('pitchpilot_elite_match_events', matchEvents);
       }, [matchEvents]);
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_elite_scout_candidates', JSON.stringify(scoutCandidates));
+        writePitchPilotStorage('pitchpilot_elite_scout_candidates', scoutCandidates);
       }, [scoutCandidates]);
 
 
@@ -960,11 +1037,11 @@
 
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_premium_players', JSON.stringify(players));
+        writePitchPilotStorage('pitchpilot_premium_players', players);
       }, [players]);
 
       useEffect(() => {
-        localStorage.setItem('pitchpilot_premium_opponent', JSON.stringify(opponentPlayers));
+        writePitchPilotStorage('pitchpilot_premium_opponent', opponentPlayers);
       }, [opponentPlayers]);
 
       useEffect(() => {
