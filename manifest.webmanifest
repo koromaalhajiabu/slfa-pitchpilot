@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Club Edition 4.1",
+  "name": "PitchPilot Club Edition 4.2",
   "short_name": "PitchPilot",
-  "description": "Secure device-first football club management with IndexedDB storage, encrypted club workspaces, local recovery snapshots, encrypted backups, squads, tactics, match analysis and scouting. Club records stay on the club's device.",
+  "description": "Device-first football club operations: fixtures, training schedules, attendance, player availability, matchday team sheets with player photos, season summaries, tactical planning and encrypted local storage.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
