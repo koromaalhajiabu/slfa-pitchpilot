@@ -1485,7 +1485,10 @@
         if (!isPlaying || animationSteps.length === 0) return;
         const step = animationSteps[playbackIndex];
         if (step) {
-          setPlayers(step.players);
+          setPlayers(current => step.players.map(stepPlayer => {
+            const savedProfile = current.find(player => String(player.id) === String(stepPlayer.id));
+            return savedProfile ? { ...stepPlayer, ...savedProfile, x: stepPlayer.x, y: stepPlayer.y, onPitch: stepPlayer.onPitch } : stepPlayer;
+          }));
           if (step.opponent) setOpponentPlayers(step.opponent);
           if (step.ball) setBallPos(step.ball);
           if (Array.isArray(step.lines)) setLines(step.lines);
@@ -1531,7 +1534,18 @@
 
       const handlePresetChange = (name) => {
         if (FORMATIONS[name]) {
-          setPlayers(FORMATIONS[name]);
+          const preset = FORMATIONS[name];
+          const existingByNumber = new Map(players.map(player => [Number(player.number), player]));
+          const startingSlots = preset.map(slot => {
+            const existing = existingByNumber.get(Number(slot.number));
+            return existing
+              ? { ...slot, ...existing, x: slot.x, y: slot.y, onPitch: true }
+              : { ...slot, onPitch: true };
+          });
+          const startingNumbers = new Set(preset.map(slot => Number(slot.number)));
+          const substitutes = players.filter(player => !startingNumbers.has(Number(player.number)))
+            .map(player => ({ ...player, onPitch: false }));
+          setPlayers([...startingSlots, ...substitutes]);
           setSelectedPlayer(null);
         }
       };
@@ -1551,6 +1565,14 @@
         const target = players.find(player => player.id === id);
         if (!target) return;
         const nextStatus = !target.onPitch;
+        if (nextStatus && (target.availabilityStatus || 'Available') !== 'Available') {
+          alert(target.name + ' is marked ' + target.availabilityStatus + '. Update availability before selecting this player.');
+          return;
+        }
+        if (nextStatus && players.filter(player => player.onPitch).length >= 11) {
+          alert('The starting XI already contains 11 players. Move a player to the bench before selecting another.');
+          return;
+        }
         setPlayers(players.map(player => player.id === id ? { ...player, onPitch: nextStatus, x: nextStatus ? 50 : player.x, y: nextStatus ? 50 : player.y } : player));
         if (selectedPlayer && selectedPlayer.id === id) {
           setSelectedPlayer(current => ({ ...current, onPitch: nextStatus, x: nextStatus ? 50 : current.x, y: nextStatus ? 50 : current.y }));
@@ -1943,8 +1965,9 @@
             alert('PitchPilot could not read this image file.');
             return;
           }
-          handlePlayerDetailChange('photoDataUrl', photoDataUrl);
-          handlePlayerDetailChange('photoFileName', file.name.slice(0, 140));
+          const photoPatch = { photoDataUrl, photoFileName: file.name.slice(0, 140) };
+          setPlayers(current => current.map(player => player.id === selectedPlayer.id ? { ...player, ...photoPatch } : player));
+          setSelectedPlayer(current => current && current.id === selectedPlayer.id ? { ...current, ...photoPatch } : current);
           event.target.value = '';
         };
         reader.onerror = () => {
@@ -2115,7 +2138,10 @@
       const applyAnimationFrame = (index) => {
         const step = animationSteps[index];
         if (!step) return;
-        setPlayers(step.players);
+        setPlayers(current => step.players.map(stepPlayer => {
+          const savedProfile = current.find(player => String(player.id) === String(stepPlayer.id));
+          return savedProfile ? { ...stepPlayer, ...savedProfile, x: stepPlayer.x, y: stepPlayer.y, onPitch: stepPlayer.onPitch } : stepPlayer;
+        }));
         if (step.opponent) setOpponentPlayers(step.opponent);
         if (step.ball) setBallPos(step.ball);
         if (Array.isArray(step.lines)) setLines(step.lines);
@@ -2583,6 +2609,7 @@
                   ['squad', 'Squad'],
                   ['fixtures', 'Fixtures'],
                   ['training', 'Training'],
+                  ['attendance', 'Attendance'],
                   ['availability', 'Availability'],
                   ['matchday', 'Matchday'],
                   ['season', 'Season'],
