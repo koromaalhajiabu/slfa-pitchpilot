@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.2 - Club Operations & Season Management</title>
+  <title>PitchPilot Club Edition 4.3 - Club Operations & Season Management</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -769,6 +769,14 @@
       .elite-tab { padding:.48rem .12rem; font-size:.55rem; }
     }
 
+  
+    .club-crest-editor,.club-identity-card,.player-record-card{display:flex;gap:.85rem;align-items:center;padding:.8rem;margin:.6rem 0;border:1px solid rgba(148,163,184,.18);border-radius:.85rem;background:linear-gradient(135deg,rgba(17,39,55,.92),rgba(7,20,32,.92));}
+    .club-crest-preview,.club-identity-crest{width:5rem;height:5rem;flex:0 0 5rem;display:grid;place-items:center;overflow:hidden;border-radius:1rem;border:1px solid rgba(39,209,127,.35);background:rgba(3,12,22,.8);color:#7ce5ad;font-size:.7rem;font-weight:900;}
+    .club-crest-preview img,.club-identity-crest img{width:100%;height:100%;object-fit:contain;padding:.2rem;}
+    .club-identity-card strong{display:block;font-size:1rem;color:#f1f8fc;}.club-identity-card span,.club-identity-card small{display:block;margin-top:.2rem;color:#9bb0c3;font-size:.65rem;}
+    .player-record-card{display:block;margin-top:.75rem;}.player-record-card .operations-player{margin-bottom:.9rem;}.player-record-card .operations-player strong{font-size:.85rem;}.player-record-card .operations-player p,.player-record-card .operations-player small{display:block;color:#9bb0c3;font-size:.62rem;margin-top:.18rem;}
+    .development-entry-form{display:grid;grid-template-columns:1fr auto;gap:.55rem;align-items:end;margin-top:.65rem;}.development-entry-form .btn{height:2.2rem;}
+    @media(max-width:639px){.development-entry-form{grid-template-columns:1fr;}.club-crest-editor{align-items:flex-start;}}
   </style>
 </head>
 <body>
@@ -1980,7 +1988,7 @@
             alert('PitchPilot could not validate this original image file.');
             return;
           }
-          const photoPatch = { photoDataUrl, photoFileName: file.name.slice(0, 140) };
+          const photoPatch = { photoDataUrl, photoFileName: file.name.slice(0, 140), photoOriginalType: file.type };
           updatePlayerProfileFields(selectedPlayer.id, photoPatch);
           event.target.value = '';
         };
@@ -1988,6 +1996,28 @@
           alert('Could not read the selected player photo from this device.');
           event.target.value = '';
         };
+        reader.readAsDataURL(file);
+      };
+
+      const handleClubCrestUpload = event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file || !activeDeviceWorkspace) return;
+        if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+          alert('Choose a JPG, PNG or WebP crest no larger than 2 MB.');
+          event.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = loadEvent => {
+          const data = loadEvent.target.result;
+          if (typeof data !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/i.test(data)) {
+            alert('PitchPilot could not validate this crest image.'); return;
+          }
+          updateActiveDeviceWorkspace('crestDataUrl',data);
+          updateActiveDeviceWorkspace('crestFileName',file.name.slice(0,120));
+          event.target.value = '';
+        };
+        reader.onerror = () => alert('Could not read the crest image from this device.');
         reader.readAsDataURL(file);
       };
 
@@ -2624,7 +2654,9 @@
               <div className="elite-tabs" role="tablist" aria-label="PitchPilot Elite workspace">
                 {[
                   ['club', 'Club & Device'],
+                  ['identity', 'Club Identity'],
                   ['squad', 'Squad'],
+                  ['contracts', 'Player Records'],
                   ['fixtures', 'Fixtures'],
                   ['training', 'Training'],
                   ['attendance', 'Attendance'],
@@ -2653,6 +2685,13 @@
                   <div className="elite-report-preview">
                     <strong>Private local workspace</strong><br />
                     No Supabase, cloud database or automatic cross-device synchronisation is used. Each club keeps its own records on the device where PitchPilot is installed.
+                  </div>
+                  <div className="club-crest-editor">
+                    <div className="club-crest-preview">{activeDeviceWorkspace?.crestDataUrl ? <img src={activeDeviceWorkspace.crestDataUrl} alt="Club crest" /> : <span>CREST</span>}</div>
+                    <div className="player-photo-controls"><strong>Official club crest</strong><span>PNG, JPG or WebP · up to 2 MB · retained in this device workspace and encrypted backups.</span>
+                      <label className="btn btn-blue" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',cursor:'pointer',marginTop:'.35rem'}}>Upload club crest<input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleClubCrestUpload} style={{display:'none'}} /></label>
+                      {activeDeviceWorkspace?.crestDataUrl && <button type="button" className="btn-text" onClick={() => updateActiveDeviceWorkspace('crestDataUrl','')}>Remove crest</button>}
+                    </div>
                   </div>
                   <div className="elite-form-grid" style={{marginTop:'.7rem'}}>
                     <div className="input-group"><label>Club name</label><input maxLength="120" value={activeDeviceWorkspace?.clubName || ''} onChange={e => updateActiveDeviceWorkspace('clubName',e.target.value)} /></div>
@@ -2729,6 +2768,27 @@
                 </section>
               )}
 
+              {activeWorkspaceTab === 'identity' && (
+                <section className="elite-panel" aria-label="Professional club identity">
+                  <div className="elite-panel-head"><div><h3>Professional club identity</h3><p>Maintain the official identity details used on club documents.</p></div><span className="elite-count">CLUB PROFILE</span></div>
+                  <div className="club-identity-card">
+                    <div className="club-identity-crest">{activeDeviceWorkspace?.crestDataUrl ? <img src={activeDeviceWorkspace.crestDataUrl} alt="Club crest" /> : <span>PP</span>}</div>
+                    <div><strong>{activeDeviceWorkspace?.clubName || 'Your Club'}</strong><span>{activeDeviceWorkspace?.teamName || 'First Team'} · {activeDeviceWorkspace?.season || 'Season not set'}</span><small>{[activeDeviceWorkspace?.city,activeDeviceWorkspace?.country].filter(Boolean).join(', ')}</small></div>
+                  </div>
+                  <div className="elite-form-grid">
+                    <div className="input-group"><label>Official club name</label><input maxLength="120" value={activeDeviceWorkspace?.clubName || ''} onChange={e => updateActiveDeviceWorkspace('clubName',e.target.value)} /></div>
+                    <div className="input-group"><label>Short name / initials</label><input maxLength="12" value={activeDeviceWorkspace?.shortName || ''} onChange={e => updateActiveDeviceWorkspace('shortName',e.target.value.toUpperCase())} placeholder="e.g. KLT" /></div>
+                    <div className="input-group"><label>Club founded (year)</label><input type="number" min="1850" max="2100" value={activeDeviceWorkspace?.foundedYear || ''} onChange={e => updateActiveDeviceWorkspace('foundedYear',e.target.value)} placeholder="Year founded" /></div>
+                    <div className="input-group"><label>Club registration / affiliation no.</label><input maxLength="60" value={activeDeviceWorkspace?.registrationNumber || ''} onChange={e => updateActiveDeviceWorkspace('registrationNumber',e.target.value)} placeholder="Optional reference" /></div>
+                    <div className="input-group"><label>Primary colour</label><input type="color" value={activeDeviceWorkspace?.primaryColour || '#087847'} onChange={e => updateActiveDeviceWorkspace('primaryColour',e.target.value)} /></div>
+                    <div className="input-group"><label>Secondary colour</label><input type="color" value={activeDeviceWorkspace?.secondaryColour || '#ffffff'} onChange={e => updateActiveDeviceWorkspace('secondaryColour',e.target.value)} /></div>
+                    <div className="input-group wide"><label>Club motto / statement</label><input maxLength="180" value={activeDeviceWorkspace?.motto || ''} onChange={e => updateActiveDeviceWorkspace('motto',e.target.value)} placeholder="Official club motto" /></div>
+                    <div className="input-group wide"><label>Official contact / website</label><input maxLength="180" value={activeDeviceWorkspace?.officialContact || ''} onChange={e => updateActiveDeviceWorkspace('officialContact',e.target.value)} placeholder="Club email, phone or website" /></div>
+                  </div>
+                  <p className="elite-help">These details are stored locally with this club workspace. Add only verified registration and affiliation information; PitchPilot does not certify a club's legal or football-association status.</p>
+                </section>
+              )}
+
               {activeWorkspaceTab === 'squad' && (
                 <section className="elite-panel" aria-label="Squad manager">
                   <div className="elite-panel-head">
@@ -2756,6 +2816,43 @@
                     ))}
                   </div>
                   <p className="elite-inline-note">Select a player to edit their profile in Player Customization above. Squad changes are saved on this device.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'contracts' && (
+                <section className="elite-panel" aria-label="Player registration and development records">
+                  <div className="elite-panel-head"><div><h3>Player registration & development records</h3><p>Administrative records and dated development notes for each squad member.</p></div><span className="elite-count">{players.length} PROFILES</span></div>
+                  <div className="input-group"><label>Select player</label><select value={selectedPlayer?.id || ''} onChange={e => setSelectedPlayer(players.find(player => String(player.id) === e.target.value) || null)}><option value="">Choose a registered player</option>{players.map(player => <option key={player.id} value={player.id}>#{player.number} · {player.name}</option>)}</select></div>
+                  {selectedPlayer && selectedPlayer.id <= 100 ? (
+                    <div className="player-record-card">
+                      <div className="operations-player">
+                        <div className="player-photo-preview">{isSafePitchPilotPhoto(selectedPlayer.photoDataUrl) ? <img src={selectedPlayer.photoDataUrl} alt={selectedPlayer.name + ' original photo'} /> : <span>{String(selectedPlayer.name || 'P').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()}</span>}</div>
+                        <div><strong>{selectedPlayer.name}</strong><p>#{selectedPlayer.number} · {selectedPlayer.role || 'Player'}</p><small>Original player photograph remains attached to this profile.</small></div>
+                      </div>
+                      <h4 className="section-title">Registration & contract administration</h4>
+                      <div className="elite-form-grid">
+                        <div className="input-group"><label>Club registration ID</label><input maxLength="80" value={selectedPlayer.registrationId || ''} onChange={e => handlePlayerDetailChange('registrationId',e.target.value)} placeholder="Club registration reference" /></div>
+                        <div className="input-group"><label>Registration status</label><select value={selectedPlayer.registrationStatus || 'Pending verification'} onChange={e => handlePlayerDetailChange('registrationStatus',e.target.value)}>{['Pending verification','Registered','On loan','Released','Awaiting clearance'].map(value => <option key={value}>{value}</option>)}</select></div>
+                        <div className="input-group"><label>Contract status</label><select value={selectedPlayer.contractStatus || 'Not recorded'} onChange={e => handlePlayerDetailChange('contractStatus',e.target.value)}>{['Not recorded','Amateur','Professional','Youth','On loan','Expired','Released'].map(value => <option key={value}>{value}</option>)}</select></div>
+                        <div className="input-group"><label>Contract start</label><input type="date" value={selectedPlayer.contractStart || ''} onChange={e => handlePlayerDetailChange('contractStart',e.target.value)} /></div>
+                        <div className="input-group"><label>Contract end</label><input type="date" value={selectedPlayer.contractEnd || ''} onChange={e => handlePlayerDetailChange('contractEnd',e.target.value)} /></div>
+                        <div className="input-group"><label>Eligibility / clearance</label><select value={selectedPlayer.clearanceStatus || 'Not checked'} onChange={e => handlePlayerDetailChange('clearanceStatus',e.target.value)}>{['Not checked','Cleared by club','Awaiting documents','Restricted','Expired'].map(value => <option key={value}>{value}</option>)}</select></div>
+                        <div className="input-group wide"><label>Document reference (do not upload sensitive identity documents here)</label><input maxLength="100" value={selectedPlayer.documentReference || ''} onChange={e => handlePlayerDetailChange('documentReference',e.target.value)} placeholder="Internal reference only" /></div>
+                      </div>
+                      <h4 className="section-title" style={{marginTop:'.9rem'}}>Player development history</h4>
+                      <div className="elite-form-grid">
+                        <div className="input-group"><label>Development focus</label><input maxLength="120" value={selectedPlayer.developmentFocus || ''} onChange={e => handlePlayerDetailChange('developmentFocus',e.target.value)} placeholder="e.g. first touch, strength" /></div>
+                        <div className="input-group"><label>Last review date</label><input type="date" value={selectedPlayer.lastDevelopmentReview || ''} onChange={e => handlePlayerDetailChange('lastDevelopmentReview',e.target.value)} /></div>
+                        <div className="input-group wide"><label>Coach's current assessment</label><textarea rows="3" maxLength="1200" value={selectedPlayer.developmentAssessment || ''} onChange={e => handlePlayerDetailChange('developmentAssessment',e.target.value)} placeholder="Record observable strengths, progress and next coaching objectives." /></div>
+                      </div>
+                      <form onSubmit={event => { event.preventDefault(); const input=event.currentTarget.elements.developmentEntry; const note=input.value.trim(); if(!note)return; const entry={id:'dev-'+Date.now(),date:new Date().toISOString(),note}; updatePlayerProfileFields(selectedPlayer.id,{developmentHistory:[...(selectedPlayer.developmentHistory || []),entry]}); input.value=''; }} className="development-entry-form">
+                        <div className="input-group"><label>Add dated development entry</label><textarea name="developmentEntry" rows="2" maxLength="800" required placeholder="Training observation, review outcome or agreed development target"></textarea></div>
+                        <button type="submit" className="btn btn-slfa">Add to player history</button>
+                      </form>
+                      <div className="elite-frame-list">{(selectedPlayer.developmentHistory || []).slice().reverse().map(entry => <div className="elite-frame" key={entry.id}><span className="elite-frame-index">↗</span><div className="elite-frame-main"><strong>{new Date(entry.date).toLocaleDateString()}</strong><span>{entry.note}</span></div><button type="button" className="elite-remove" onClick={() => updatePlayerProfileFields(selectedPlayer.id,{developmentHistory:(selectedPlayer.developmentHistory || []).filter(item => item.id !== entry.id)})}>Remove</button></div>)}{!(selectedPlayer.developmentHistory || []).length && <div className="elite-empty">No development entries yet. Add dated coaching observations as the player progresses.</div>}</div>
+                    </div>
+                  ) : <div className="elite-empty">Select a squad player to manage their registration, contract and development history.</div>}
+                  <p className="elite-help">These are club-maintained administrative records, not legal contract generation, official registration verification or medical clearance. Store sensitive identity documents separately in an appropriately secured system.</p>
                 </section>
               )}
 
@@ -3117,7 +3214,7 @@
 
             <footer className="footer-note" aria-label="Designer credit">
               <span className="brand-mark">PP</span>
-              <span className="credit-label">PitchPilot · Club Edition 4.2</span>
+              <span className="credit-label">PitchPilot · Club Edition 4.3</span>
               <span className="credit-name">Designed by <span className="credit-accent">"Alhaji Abu Koroma"</span></span>
             </footer>
           </div>
@@ -3128,7 +3225,7 @@
     const INITIAL_DEVICE_WORKSPACES = ensureDeviceWorkspaceSetup();
     (async function bootPitchPilot() {
       const root = document.getElementById('root');
-      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.2</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
+      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.3</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
       const result = await preparePitchPilotStorage();
       const activeId = getActiveDeviceWorkspaceId();
       const activeWorkspace = INITIAL_DEVICE_WORKSPACES.find(workspace => workspace.id === activeId) || INITIAL_DEVICE_WORKSPACES[0];
