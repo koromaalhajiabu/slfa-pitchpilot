@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.5
+# PitchPilot Club Edition 4.6
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
@@ -20,6 +20,17 @@ Upload a player's original JPG, PNG or WebP file (up to 4 MB) in Player Customiz
 Changing a player's name, shirt number, position, availability or statistics preserves their photo. Formation changes and tactical drill playback also preserve the latest player profile data. Photos are included in the device's encrypted backups and are protected by workspace encryption when enabled.
 
 Use photographs only where the club has the appropriate permission. Images remain on the local device and may increase storage usage.
+
+
+## 4.6 — Professional match preparation and opposition analysis
+
+- Opposition scouting profiles record the observed formation, build-up approach, defensive line, strengths, weaknesses and key threats.
+- Pre-match plans capture the primary objective, opening 15-minute approach, in-possession and out-of-possession instructions, transition cues and contingency plan.
+- Player-specific assignments provide a coach-entered space for marking tasks, roles and communication cues by player or shirt number.
+- Set-piece planning covers attacking and defensive corners, attacking and defensive free kicks, penalty takers and throw-ins.
+- A print-ready match dossier combines fixture details, opponent observations, the match plan, player assignments and set-piece instructions.
+- All match-preparation fields use the active device workspace storage path and are included in the existing local encrypted workspace/backup flow. No cloud database or synchronisation is introduced.
+- Scouting observations are manually entered by club staff. PitchPilot does not independently verify opponent data, analyse video or automatically assign players.
 
 ## 4.5 — Advanced tactical intelligence
 
