@@ -76,8 +76,11 @@ create table if not exists public.club_players (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint club_players_team_same_club foreign key (team_id, club_id)
-    references public.club_teams(id, club_id) on delete restrict deferrable initially deferred
+    references public.club_teams(id, club_id) on delete no action deferrable initially deferred
 );
+create unique index if not exists club_players_id_club_id_uidx on public.club_players(id, club_id);
+create unique index if not exists club_players_team_shirt_uidx on public.club_players(club_id, team_id, shirt_number) where team_id is not null and shirt_number is not null;
+create unique index if not exists club_players_club_shirt_uidx on public.club_players(club_id, shirt_number) where team_id is null and shirt_number is not null;
 
 create table if not exists public.club_staff (
   id uuid primary key default gen_random_uuid(),
@@ -110,8 +113,9 @@ create table if not exists public.club_fixtures (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint club_fixtures_team_same_club foreign key (team_id, club_id)
-    references public.club_teams(id, club_id) on delete restrict deferrable initially deferred
+    references public.club_teams(id, club_id) on delete no action deferrable initially deferred
 );
+create unique index if not exists club_fixtures_id_club_id_uidx on public.club_fixtures(id, club_id);
 
 create table if not exists public.club_match_events (
   id uuid primary key default gen_random_uuid(),
@@ -147,7 +151,7 @@ create table if not exists public.club_tactics (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint club_tactics_team_same_club foreign key (team_id, club_id)
-    references public.club_teams(id, club_id) on delete restrict deferrable initially deferred
+    references public.club_teams(id, club_id) on delete no action deferrable initially deferred
 );
 
 create table if not exists public.club_training_sessions (
@@ -164,7 +168,7 @@ create table if not exists public.club_training_sessions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint club_training_team_same_club foreign key (team_id, club_id)
-    references public.club_teams(id, club_id) on delete restrict deferrable initially deferred
+    references public.club_teams(id, club_id) on delete no action deferrable initially deferred
 );
 
 create table if not exists public.club_scouting_reports (
@@ -373,9 +377,7 @@ drop policy if exists clubs_update_admin on public.clubs;
 create policy clubs_update_admin on public.clubs
 for update to authenticated using (private.has_club_role(id, array['owner','admin']))
 with check (private.has_club_role(id, array['owner','admin']));
-drop policy if exists clubs_delete_owner on public.clubs;
-create policy clubs_delete_owner on public.clubs
-for delete to authenticated using (private.has_club_role(id, array['owner']));
+-- Club deletion is intentionally disabled; archive/deletion workflows need a separate audited process.
 
 drop policy if exists memberships_select_self_or_admin on public.club_memberships;
 create policy memberships_select_self_or_admin on public.club_memberships
@@ -392,7 +394,10 @@ with check (private.has_club_role(club_id, array['owner','admin','team_manager',
 
 drop policy if exists players_select_member on public.club_players;
 create policy players_select_member on public.club_players
-for select to authenticated using (private.is_club_member(club_id));
+for select to authenticated using (
+  private.has_club_role(club_id, array['owner','admin','coach','team_manager','analyst','scout','medical_staff','viewer'])
+  or linked_user_id = (select auth.uid())
+);
 drop policy if exists players_write_manager on public.club_players;
 create policy players_write_manager on public.club_players
 for all to authenticated using (private.has_club_role(club_id, array['owner','admin','team_manager','coach']))
@@ -400,7 +405,7 @@ with check (private.has_club_role(club_id, array['owner','admin','team_manager',
 
 drop policy if exists staff_select_member on public.club_staff;
 create policy staff_select_member on public.club_staff
-for select to authenticated using (private.is_club_member(club_id));
+for select to authenticated using (private.has_club_role(club_id, array['owner','admin','team_manager']));
 drop policy if exists staff_write_admin on public.club_staff;
 create policy staff_write_admin on public.club_staff
 for all to authenticated using (private.has_club_role(club_id, array['owner','admin']))
@@ -449,9 +454,7 @@ with check (private.has_club_role(club_id, array['owner','admin','coach','scout'
 drop policy if exists activity_select_admin on public.club_activity_log;
 create policy activity_select_admin on public.club_activity_log
 for select to authenticated using (private.has_club_role(club_id, array['owner','admin']));
-drop policy if exists activity_insert_member on public.club_activity_log;
-create policy activity_insert_member on public.club_activity_log
-for insert to authenticated with check (actor_user_id = (select auth.uid()) and private.is_club_member(club_id));
+-- Activity entries are written only by trusted database functions, not direct client inserts.
 
 -- Explicit API grants; no anonymous access is permitted.
 revoke all on public.clubs, public.club_memberships, public.club_teams, public.club_players,
@@ -459,12 +462,12 @@ revoke all on public.clubs, public.club_memberships, public.club_teams, public.c
   public.club_training_sessions, public.club_scouting_reports, public.club_activity_log
 from anon;
 
-grant select, update, delete on public.clubs to authenticated;
+grant select, update on public.clubs to authenticated;
 grant select on public.club_memberships to authenticated;
 grant select, insert, update, delete on public.club_teams, public.club_players, public.club_staff,
   public.club_fixtures, public.club_match_events, public.club_tactics, public.club_training_sessions,
   public.club_scouting_reports to authenticated;
-grant select, insert on public.club_activity_log to authenticated;
+grant select on public.club_activity_log to authenticated;
 
 -- Membership administration must use the trusted RPC functions above.
 revoke insert, update, delete on public.club_memberships from anon, authenticated;
