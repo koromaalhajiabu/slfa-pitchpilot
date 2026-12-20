@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.6 - Match Preparation & Opposition Analysis</title>
+  <title>PitchPilot Club Edition 4.7 - Matchday Command Centre</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -830,6 +830,27 @@
       .match-prep-print footer { margin-top:16px; padding-top:8px; border-top:1px solid #d5dde5; color:#64748b; font-size:8pt; }
       .print-pre-wrap { white-space:pre-wrap; }
     }
+
+    .matchday-command { margin-top:1rem; padding:1rem; border:1px solid rgba(39,209,127,.2); border-radius:.85rem; background:linear-gradient(145deg,rgba(11,29,40,.92),rgba(8,19,31,.92)); }
+    .matchday-command-head,.matchday-checklist-title { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+    .matchday-command-head h3 { color:#eaf6f0; font-size:.88rem; }
+    .matchday-command-head p { margin-top:.2rem; color:#91a4b8; font-size:.64rem; }
+    .matchday-readiness-score { padding:.35rem .6rem; border-radius:99px; background:rgba(39,209,127,.12); color:#67e6a5; font-size:.65rem; font-weight:800; white-space:nowrap; }
+    .matchday-progress { height:6px; margin:.8rem 0; border-radius:99px; background:#1e293b; overflow:hidden; }
+    .matchday-progress span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#087847,#27d17f); transition:width .2s ease; }
+    .matchday-command-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+    .matchday-command-card { min-width:0; padding:.75rem; border:1px solid rgba(148,163,184,.15); border-radius:.7rem; background:rgba(2,10,20,.42); }
+    .matchday-command-card h4 { margin-bottom:.6rem; color:#9ce9bd; font-size:.7rem; }
+    .matchday-checklist-card { margin-top:.7rem; }
+    .matchday-checklist-title h4 { margin:0; }
+    .matchday-checklist-title span { color:#91a4b8; font-size:.64rem; }
+    .matchday-checklist-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem .8rem; margin-top:.7rem; }
+    .matchday-check-item { display:flex; align-items:center; gap:.5rem; color:#c4d2df; font-size:.65rem; cursor:pointer; }
+    .matchday-check-item input { width:1rem; min-height:1rem; accent-color:#27d17f; }
+    .matchday-readiness-summary { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.7rem; }
+    .matchday-readiness-summary strong { width:100%; color:#eaf6f0; font-size:.68rem; }
+    .matchday-readiness-summary span { padding:.3rem .5rem; border:1px solid rgba(148,163,184,.15); border-radius:.4rem; color:#b8c8d6; background:rgba(15,23,42,.55); font-size:.61rem; }
+    @media(max-width:700px) { .matchday-command-grid,.matchday-checklist-grid { grid-template-columns:1fr; } .matchday-command { padding:.7rem; } }
   </style>
 </head>
 <body>
@@ -1474,8 +1495,29 @@
       const [trainingSessions, setTrainingSessions] = useState(() => readPitchPilotStorage('pitchpilot_ops_training_sessions', []));
       const [attendanceRecords, setAttendanceRecords] = useState(() => readPitchPilotStorage('pitchpilot_ops_attendance', []));
       const [matchdayConfig, setMatchdayConfig] = useState(() => readPitchPilotStorage('pitchpilot_ops_matchday', {
-        fixtureId: '', captainId: '', referee: '', commissioner: '', headCoach: '', notes: ''
+        fixtureId: '', captainId: '', referee: '', commissioner: '', headCoach: '', notes: '',
+        assistantReferee1: '', assistantReferee2: '', fourthOfficial: '', venueDelegate: ''
       }));
+      const [matchdayStaff, setMatchdayStaff] = useState(() => readPitchPilotStorage('pitchpilot_matchday_staff', {
+        teamManager: '', assistantCoach: '', kitManager: '', welfareLead: '', mediaOfficer: ''
+      }));
+      const [matchdayChecklist, setMatchdayChecklist] = useState(() => readPitchPilotStorage('pitchpilot_matchday_checklist', {
+        squadConfirmed: false, playerAvailabilityChecked: false, captainConfirmed: false,
+        kitsPrepared: false, equipmentChecked: false, transportConfirmed: false,
+        venueConfirmed: false, staffBriefed: false, officialsConfirmed: false, documentsReady: false
+      }));
+      const MATCHDAY_CHECKLIST_ITEMS = [
+        ['squadConfirmed','Squad list and starting XI confirmed'],
+        ['playerAvailabilityChecked','Player availability reviewed'],
+        ['captainConfirmed','Captain and leadership group confirmed'],
+        ['kitsPrepared','Home / away kit and goalkeeper kit prepared'],
+        ['equipmentChecked','Match balls, cones and first-aid kit checked'],
+        ['transportConfirmed','Team transport and arrival time confirmed'],
+        ['venueConfirmed','Venue, dressing room and warm-up area confirmed'],
+        ['staffBriefed','Coaching and team staff briefed'],
+        ['officialsConfirmed','Match officials and commissioner details confirmed'],
+        ['documentsReady','Team sheet and required club documents ready']
+      ];
       const [fixtureDraft, setFixtureDraft] = useState({
         opponent: '', competition: 'League', date: new Date().toISOString().slice(0, 10),
         kickoff: '15:00', venue: '', homeAway: 'Home', goalsFor: '', goalsAgainst: '', notes: ''
@@ -1635,6 +1677,8 @@
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_ops_matchday', matchdayConfig);
       }, [matchdayConfig]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_matchday_staff', matchdayStaff); }, [matchdayStaff]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_matchday_checklist', matchdayChecklist); }, [matchdayChecklist]);
 
 
 
@@ -2405,7 +2449,7 @@
           alert('Allow pop-ups for PitchPilot to print the team sheet.');
           return;
         }
-        reportWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Matchday Team Sheet</title><style>body{font-family:Arial,sans-serif;color:#152332;margin:32px}header{border-bottom:3px solid #0b7d4b;padding-bottom:16px;margin-bottom:20px}h1{margin:0;font-size:24px}p{color:#526273;margin:6px 0}.lineup{display:grid;grid-template-columns:1fr 1fr;gap:24px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #dce4ea;font-size:12px}.player-photo{width:38px;height:38px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid #ccd5dd}.player-photo.fallback{display:inline-grid;place-items:center;background:#0b7d4b;color:#fff;font-weight:bold;padding:10px}.meta{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}</style></head><body><header><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' · ' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</h1><p>Club matchday team sheet</p><div class="meta"><span><b>Opponent:</b> ' + safe(fixture.opponent) + '</span><span><b>Competition:</b> ' + safe(fixture.competition) + '</span><span><b>Date:</b> ' + safe(fixture.date) + '</span><span><b>Kick-off:</b> ' + safe(fixture.kickoff) + '</span><span><b>Venue:</b> ' + safe(fixture.venue) + '</span></div><p><b>Referee:</b> ' + safe(matchdayConfig.referee || '—') + ' &nbsp; <b>Match Commissioner:</b> ' + safe(matchdayConfig.commissioner || '—') + '</p></header><div class="lineup"><section><h2>Starting XI (' + starters.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(starters) + '</tbody></table></section><section><h2>Substitutes (' + substitutes.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(substitutes) + '</tbody></table></section></div><p><b>Head coach:</b> ' + safe(matchdayConfig.headCoach || '—') + '</p><p><b>Notes:</b> ' + safe(matchdayConfig.notes || '—') + '</p><script>window.onload=function(){window.print();};<\/script></body></html>');
+        reportWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Matchday Team Sheet</title><style>body{font-family:Arial,sans-serif;color:#152332;margin:32px}header{border-bottom:3px solid #0b7d4b;padding-bottom:16px;margin-bottom:20px}h1{margin:0;font-size:24px}p{color:#526273;margin:6px 0}.lineup{display:grid;grid-template-columns:1fr 1fr;gap:24px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #dce4ea;font-size:12px}.player-photo{width:38px;height:38px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid #ccd5dd}.player-photo.fallback{display:inline-grid;place-items:center;background:#0b7d4b;color:#fff;font-weight:bold;padding:10px}.meta{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}</style></head><body><header><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' · ' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</h1><p>Club matchday team sheet</p><div class="meta"><span><b>Opponent:</b> ' + safe(fixture.opponent) + '</span><span><b>Competition:</b> ' + safe(fixture.competition) + '</span><span><b>Date:</b> ' + safe(fixture.date) + '</span><span><b>Kick-off:</b> ' + safe(fixture.kickoff) + '</span><span><b>Venue:</b> ' + safe(fixture.venue) + '</span></div><p><b>Referee:</b> ' + safe(matchdayConfig.referee || '—') + ' &nbsp; <b>Assistant Referee 1:</b> ' + safe(matchdayConfig.assistantReferee1 || '—') + ' &nbsp; <b>Assistant Referee 2:</b> ' + safe(matchdayConfig.assistantReferee2 || '—') + '</p><p><b>Fourth Official:</b> ' + safe(matchdayConfig.fourthOfficial || '—') + ' &nbsp; <b>Match Commissioner:</b> ' + safe(matchdayConfig.commissioner || '—') + ' &nbsp; <b>Venue Delegate:</b> ' + safe(matchdayConfig.venueDelegate || '—') + '</p><p><b>Team Manager:</b> ' + safe(matchdayStaff.teamManager || '—') + ' &nbsp; <b>Assistant Coach:</b> ' + safe(matchdayStaff.assistantCoach || '—') + ' &nbsp; <b>Kit Manager:</b> ' + safe(matchdayStaff.kitManager || '—') + ' &nbsp; <b>Welfare Lead:</b> ' + safe(matchdayStaff.welfareLead || '—') + ' &nbsp; <b>Media Officer:</b> ' + safe(matchdayStaff.mediaOfficer || '—') + '</p></header><div class="lineup"><section><h2>Starting XI (' + starters.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(starters) + '</tbody></table></section><section><h2>Substitutes (' + substitutes.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(substitutes) + '</tbody></table></section></div><p><b>Head coach:</b> ' + safe(matchdayConfig.headCoach || '—') + '</p><p><b>Notes:</b> ' + safe(matchdayConfig.notes || '—') + '</p><script>window.onload=function(){window.print();};<\/script></body></html>');
         reportWindow.document.close();
       };
 
@@ -3328,6 +3372,36 @@
                       </div>
                     ))}
                   </div>
+
+                  <section className="matchday-command" aria-label="Matchday command centre">
+                    <div className="matchday-command-head"><div><h3>Matchday Command Centre</h3><p>Operational readiness, officials and staff responsibilities for the selected fixture.</p></div><span className="matchday-readiness-score">{MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length}/{MATCHDAY_CHECKLIST_ITEMS.length} READY</span></div>
+                    <div className="matchday-progress"><span style={{width:((MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length/MATCHDAY_CHECKLIST_ITEMS.length)*100)+'%'}} /></div>
+                    <div className="matchday-command-grid">
+                      <div className="matchday-command-card"><h4>Match officials</h4><div className="elite-form-grid">
+                        <div className="input-group"><label>Assistant referee 1</label><input maxLength="100" value={matchdayConfig.assistantReferee1 || ''} onChange={e=>setMatchdayConfig(v=>({...v,assistantReferee1:e.target.value}))} placeholder="Name / appointment"/></div>
+                        <div className="input-group"><label>Assistant referee 2</label><input maxLength="100" value={matchdayConfig.assistantReferee2 || ''} onChange={e=>setMatchdayConfig(v=>({...v,assistantReferee2:e.target.value}))} placeholder="Name / appointment"/></div>
+                        <div className="input-group"><label>Fourth official</label><input maxLength="100" value={matchdayConfig.fourthOfficial || ''} onChange={e=>setMatchdayConfig(v=>({...v,fourthOfficial:e.target.value}))} placeholder="Name / appointment"/></div>
+                        <div className="input-group"><label>Venue delegate</label><input maxLength="100" value={matchdayConfig.venueDelegate || ''} onChange={e=>setMatchdayConfig(v=>({...v,venueDelegate:e.target.value}))} placeholder="Name / appointment"/></div>
+                      </div></div>
+                      <div className="matchday-command-card"><h4>Team staff assignments</h4><div className="elite-form-grid">
+                        <div className="input-group"><label>Team manager</label><input maxLength="100" value={matchdayStaff.teamManager} onChange={e=>setMatchdayStaff(v=>({...v,teamManager:e.target.value}))} placeholder="Responsible person"/></div>
+                        <div className="input-group"><label>Assistant coach</label><input maxLength="100" value={matchdayStaff.assistantCoach} onChange={e=>setMatchdayStaff(v=>({...v,assistantCoach:e.target.value}))} placeholder="Responsible person"/></div>
+                        <div className="input-group"><label>Kit / equipment manager</label><input maxLength="100" value={matchdayStaff.kitManager} onChange={e=>setMatchdayStaff(v=>({...v,kitManager:e.target.value}))} placeholder="Responsible person"/></div>
+                        <div className="input-group"><label>Player welfare lead</label><input maxLength="100" value={matchdayStaff.welfareLead} onChange={e=>setMatchdayStaff(v=>({...v,welfareLead:e.target.value}))} placeholder="Responsible person"/></div>
+                        <div className="input-group"><label>Media / communications officer</label><input maxLength="100" value={matchdayStaff.mediaOfficer} onChange={e=>setMatchdayStaff(v=>({...v,mediaOfficer:e.target.value}))} placeholder="Responsible person"/></div>
+                      </div></div>
+                    </div>
+                    <div className="matchday-command-card matchday-checklist-card"><div className="matchday-checklist-title"><h4>Pre-match readiness checklist</h4><span>{Math.round(MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length/MATCHDAY_CHECKLIST_ITEMS.length*100)}% complete</span></div>
+                      <div className="matchday-checklist-grid">{MATCHDAY_CHECKLIST_ITEMS.map(([key,label])=><label className="matchday-check-item" key={key}><input type="checkbox" checked={!!matchdayChecklist[key]} onChange={e=>setMatchdayChecklist(v=>({...v,[key]:e.target.checked}))}/><span>{label}</span></label>)}</div>
+                    </div>
+                    <div className="matchday-readiness-summary">
+                      <strong>Selection validation</strong>
+                      <span>{players.filter(p=>p.onPitch).length === 11 ? '11 starters selected' : players.filter(p=>p.onPitch).length+' of 11 starters selected'}</span>
+                      <span>{players.filter(p=>p.onPitch && (p.availabilityStatus || 'Available') !== 'Available').length} unavailable / doubtful starters</span>
+                      <span>{matchdayConfig.captainId && players.some(p=>String(p.id)===String(matchdayConfig.captainId) && p.onPitch) ? 'Captain selected in starting XI' : 'Captain must be selected in starting XI'}</span>
+                      <span>{MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length === MATCHDAY_CHECKLIST_ITEMS.length ? 'All checklist items marked complete' : (MATCHDAY_CHECKLIST_ITEMS.length-MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length)+' checklist items outstanding'}</span>
+                    </div>
+                  </section>
                   <button type="button" className="btn btn-blue elite-action-full" onClick={printMatchdaySheet}>Print club matchday team sheet</button>
                   <p className="elite-help">Use the pitch board to arrange selected players tactically. A printed sheet is a club-generated document, not an official league registration or referee appointment.</p>
                 </section>
