@@ -1279,8 +1279,6 @@
       return workspaces;
     }
 
-    const INITIAL_DEVICE_WORKSPACES = ensureDeviceWorkspaceSetup();
-
     const escapePitchPilotHTML = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[char]);
