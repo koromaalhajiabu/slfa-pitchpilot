@@ -1303,6 +1303,7 @@
       const [newWorkspaceDraft, setNewWorkspaceDraft] = useState({ clubName: '', teamName: 'First Team', category: 'first_team', city: '', season: '2026/27' });
       const [securityMeta, setSecurityMeta] = useState(() => PITCHPILOT_SECURITY_META.get(getActiveDeviceWorkspaceId()) || null);
       const [securityPassword, setSecurityPassword] = useState('');
+      const [securityPasswordConfirm, setSecurityPasswordConfirm] = useState('');
       const [securityBusy, setSecurityBusy] = useState(false);
       const [snapshots, setSnapshots] = useState([]);
       const [storageHealth, setStorageHealth] = useState({ usage: null, quota: null, persistent: null });
@@ -1757,12 +1758,17 @@
           alert('Use a workspace passphrase with at least 12 characters.');
           return;
         }
+        if (securityPassword !== securityPasswordConfirm) {
+          alert('The workspace passphrases do not match. Re-enter them carefully.');
+          return;
+        }
         if (!window.confirm('Enable encryption for this club workspace? Existing records will be encrypted in IndexedDB. You must remember the passphrase; PitchPilot cannot reset it. Create an encrypted backup and store it safely.')) return;
         setSecurityBusy(true);
         try {
           const metadata = await enablePitchPilotWorkspaceEncryption(activeDeviceWorkspaceId, securityPassword);
           setSecurityMeta(metadata);
           setSecurityPassword('');
+          setSecurityPasswordConfirm('');
           alert('Workspace encryption is enabled. The records are encrypted on this device and will require the passphrase after the next reload.');
           window.location.reload();
         } catch (error) {
@@ -2350,6 +2356,7 @@
                   {!securityMeta?.enabled ? (
                     <form onSubmit={handleEnableWorkspaceEncryption} style={{marginTop:'.65rem'}}>
                       <div className="input-group"><label htmlFor="pitchpilot-workspace-passphrase">New workspace passphrase (minimum 12 characters)</label><input id="pitchpilot-workspace-passphrase" type="password" minLength="12" autoComplete="new-password" value={securityPassword} onChange={event => setSecurityPassword(event.target.value)} required /></div>
+                      <div className="input-group"><label htmlFor="pitchpilot-workspace-passphrase-confirm">Confirm workspace passphrase</label><input id="pitchpilot-workspace-passphrase-confirm" type="password" minLength="12" autoComplete="new-password" value={securityPasswordConfirm} onChange={event => setSecurityPasswordConfirm(event.target.value)} required /></div>
                       <button type="submit" className="btn btn-purple elite-action-full" disabled={securityBusy || !PITCHPILOT_IDB_READY}>{securityBusy ? 'Encrypting workspace…' : 'Encrypt this workspace'}</button>
                     </form>
                   ) : (
