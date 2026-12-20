@@ -852,6 +852,7 @@
     const PITCHPILOT_DB_VERSION = 1;
     const PITCHPILOT_SECURITY_PREFIX = '__pitchpilot_security__:';
     const PITCHPILOT_STORAGE_CACHE = new Map();
+    const PITCHPILOT_WRITE_QUEUES = new Map();
     const PITCHPILOT_UNLOCKED_KEYS = new Map();
     const PITCHPILOT_SECURITY_META = new Map();
     let PITCHPILOT_DB = null;
@@ -1002,6 +1003,7 @@
       if (PITCHPILOT_SNAPSHOT_TIMER) window.clearTimeout(PITCHPILOT_SNAPSHOT_TIMER);
       PITCHPILOT_SNAPSHOT_TIMER = window.setTimeout(async () => {
         try {
+          await Promise.all(Array.from(PITCHPILOT_WRITE_QUEUES.values()).map(promise => promise.catch(() => {})));
           const allRecords = await idbGetAllRecords();
           const records = allRecords.filter(record => isWorkspaceRecordKey(record.key, workspaceId));
           if (!records.length) return;
@@ -1049,13 +1051,18 @@
       }
       const workspaceId = getActiveDeviceWorkspaceId();
       const encryptionKey = PITCHPILOT_UNLOCKED_KEYS.get(workspaceId);
-      (async () => {
+      const previousWrite = PITCHPILOT_WRITE_QUEUES.get(scopedKey) || Promise.resolve();
+      const nextWrite = previousWrite.catch(() => {}).then(async () => {
         const valueToStore = encryptionKey ? await encryptPitchPilotValue(encryptionKey, raw) : raw;
         await idbBulkPutRecords([{ key: scopedKey, value: valueToStore, updatedAt: new Date().toISOString() }]);
         schedulePitchPilotSnapshot(workspaceId);
-      })().catch(error => {
+      });
+      PITCHPILOT_WRITE_QUEUES.set(scopedKey, nextWrite);
+      nextWrite.catch(error => {
         console.error('PitchPilot IndexedDB save failed:', key, error);
         alert('PitchPilot could not save the latest change to this device. Keep this tab open, export a backup if possible, and check device storage.');
+      }).finally(() => {
+        if (PITCHPILOT_WRITE_QUEUES.get(scopedKey) === nextWrite) PITCHPILOT_WRITE_QUEUES.delete(scopedKey);
       });
     }
 
