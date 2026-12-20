@@ -918,13 +918,13 @@
       };
 
       const togglePlayerPitchStatus = (id) => {
-        setPlayers(players.map(p => {
-          if (p.id === id) {
-            const nextStatus = !p.onPitch;
-            return { ...p, onPitch: nextStatus, x: nextStatus ? 50 : p.x, y: nextStatus ? 50 : p.y };
-          }
-          return p;
-        }));
+        const target = players.find(player => player.id === id);
+        if (!target) return;
+        const nextStatus = !target.onPitch;
+        setPlayers(players.map(player => player.id === id ? { ...player, onPitch: nextStatus, x: nextStatus ? 50 : player.x, y: nextStatus ? 50 : player.y } : player));
+        if (selectedPlayer && selectedPlayer.id === id) {
+          setSelectedPlayer(current => ({ ...current, onPitch: nextStatus, x: nextStatus ? 50 : current.x, y: nextStatus ? 50 : current.y }));
+        }
       };
 
 
@@ -993,7 +993,7 @@
           '<li><strong>Frame ' + (index + 1) + ':</strong> ' + safe(frame.note || 'Tactical position saved') + '</li>'
         ).join('');
         const reportTitle = safe(matchInfo.homeTeam || 'Home Team') + ' vs ' + safe(matchInfo.awayTeam || 'Opposition');
-        const reportWindow = window.open('', '_blank', 'noopener,noreferrer');
+        const reportWindow = window.open('', '_blank');
         if (!reportWindow) {
           alert('Allow pop-ups for PitchPilot to create the printable match report.');
           return;
@@ -1371,6 +1371,15 @@
                         value={selectedPlayer.role}
                         onChange={(e) => handlePlayerDetailChange('role', e.target.value)}
                       />
+                    </div>
+
+                    <div className="elite-form-grid" style={{marginTop:'.2rem'}}>
+                      <div className="input-group"><label>Nationality</label><input value={selectedPlayer.nationality || ''} placeholder="e.g. Sierra Leone" onChange={e => handlePlayerDetailChange('nationality', e.target.value)} /></div>
+                      <div className="input-group"><label>Age</label><input type="number" min="14" max="60" value={selectedPlayer.age || ''} placeholder="Age" onChange={e => handlePlayerDetailChange('age', e.target.value)} /></div>
+                      <div className="input-group"><label>Preferred foot</label><select value={selectedPlayer.preferredFoot || 'Right'} onChange={e => handlePlayerDetailChange('preferredFoot', e.target.value)}><option>Right</option><option>Left</option><option>Both</option></select></div>
+                      <div className="input-group"><label>Appearances</label><input type="number" min="0" value={selectedPlayer.appearances || 0} onChange={e => handlePlayerDetailChange('appearances', Number(e.target.value))} /></div>
+                      <div className="input-group"><label>Goals</label><input type="number" min="0" value={selectedPlayer.goals || 0} onChange={e => handlePlayerDetailChange('goals', Number(e.target.value))} /></div>
+                      <div className="input-group"><label>Assists</label><input type="number" min="0" value={selectedPlayer.assists || 0} onChange={e => handlePlayerDetailChange('assists', Number(e.target.value))} /></div>
                     </div>
                   </motion.div>
                 ) : (
