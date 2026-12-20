@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.2
+# PitchPilot Club Edition 4.3
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
@@ -20,6 +20,15 @@ Upload a player's original JPG, PNG or WebP file (up to 4 MB) in Player Customiz
 Changing a player's name, shirt number, position, availability or statistics preserves their photo. Formation changes and tactical drill playback also preserve the latest player profile data. Photos are included in the device's encrypted backups and are protected by workspace encryption when enabled.
 
 Use photographs only where the club has the appropriate permission. Images remain on the local device and may increase storage usage.
+
+## 4.3 — Professional club identity and player intelligence
+
+- Club identity profiles support an official crest, short name, founding year, club registration/affiliation reference, brand colours, motto and official contact details.
+- Player records include club registration references, registration status, contract category and dates, eligibility/clearance administration, development focus, coach assessment and a dated development history.
+- Original player photographs remain attached to the same player profile when administrative or development records are edited, and are included in encrypted backups.
+- Club crest images are stored in the device workspace registry and included in device backups. Keep crest images modest in size because workspace metadata is held in browser local storage.
+
+These fields are club-maintained records. PitchPilot does not verify legal registration, football association affiliation, contracts or player eligibility, and it is not a medical-record system. Do not store sensitive identity documents or medical details in free-text fields.
 
 ## 4.1 data protection
 
