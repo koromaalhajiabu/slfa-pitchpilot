@@ -1139,7 +1139,12 @@
     async function unlockPitchPilotWorkspace(workspaceId, password) {
       const metadata = PITCHPILOT_SECURITY_META.get(workspaceId);
       if (!metadata || !metadata.enabled) return true;
-      const key = await derivePitchPilotKey(password, metadata.salt, metadata.iterations || 250000);
+      const iterations = Number(metadata.iterations || 250000);
+      if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000 ||
+          metadata.algorithm !== 'AES-GCM-256' || metadata.kdf !== 'PBKDF2-SHA-256') {
+        throw new Error('The workspace encryption settings are invalid or unsupported.');
+      }
+      const key = await derivePitchPilotKey(password, metadata.salt, iterations);
       const check = await decryptPitchPilotValue(key, metadata.verifier);
       if (check !== 'PitchPilot workspace unlock check v1') throw new Error('The passphrase is incorrect.');
       const records = await idbGetAllRecords();
@@ -1715,6 +1720,9 @@
           if (records.some(record => record.key.startsWith('pitchpilot_') && typeof record.value !== 'string' &&
               !(record.value && record.value.__encrypted === true))) {
             throw new Error('A backup record has an unsupported data format.');
+          }
+          if (!PITCHPILOT_IDB_READY && records.some(record => typeof record.value !== 'string')) {
+            throw new Error('This backup contains encrypted records. IndexedDB is required to restore it; enable IndexedDB in a supported browser first.');
           }
           if (!window.confirm('Restore this backup? All current PitchPilot workspaces, records and recovery snapshots in this browser will be replaced. Export a separate backup first if anything must be retained.')) return;
           if (PITCHPILOT_IDB_READY) {
