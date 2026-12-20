@@ -1537,13 +1537,13 @@
           const preset = FORMATIONS[name];
           const existingByNumber = new Map(players.map(player => [Number(player.number), player]));
           const startingSlots = preset.map(slot => {
-            const existing = existingByNumber.get(Number(slot.number));
+            const existing = players.find(player => String(player.id) === String(slot.id)) || existingByNumber.get(Number(slot.number));
             return existing
               ? { ...slot, ...existing, x: slot.x, y: slot.y, onPitch: true }
               : { ...slot, onPitch: true };
           });
-          const startingNumbers = new Set(preset.map(slot => Number(slot.number)));
-          const substitutes = players.filter(player => !startingNumbers.has(Number(player.number)))
+          const startingPlayerIds = new Set(startingSlots.map(player => String(player.id)));
+          const substitutes = players.filter(player => !startingPlayerIds.has(String(player.id)))
             .map(player => ({ ...player, onPitch: false }));
           setPlayers([...startingSlots, ...substitutes]);
           setSelectedPlayer(null);
@@ -2100,6 +2100,10 @@
         }
         const starters = players.filter(player => player.onPitch);
         const substitutes = players.filter(player => !player.onPitch);
+        if (starters.some(player => (player.availabilityStatus || 'Available') !== 'Available')) {
+          alert('One or more selected starters are marked unavailable, doubtful, suspended or injured. Resolve their availability or move them to the bench before printing.');
+          return;
+        }
         if (starters.length > 11) {
           alert('A team sheet can contain a maximum of 11 starting players. Correct the pitch selection first.');
           return;
@@ -2117,7 +2121,7 @@
           alert('Allow pop-ups for PitchPilot to print the team sheet.');
           return;
         }
-        reportWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Matchday Team Sheet</title><style>body{font-family:Arial,sans-serif;color:#152332;margin:32px}header{border-bottom:3px solid #0b7d4b;padding-bottom:16px;margin-bottom:20px}h1{margin:0;font-size:24px}p{color:#526273;margin:6px 0}.lineup{display:grid;grid-template-columns:1fr 1fr;gap:24px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #dce4ea;font-size:12px}.player-photo{width:38px;height:38px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid #ccd5dd}.player-photo.fallback{display:inline-grid;place-items:center;background:#0b7d4b;color:#fff;font-weight:bold;padding:10px}.meta{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}</style></head><body><header><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' · ' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</h1><p>Official matchday team sheet</p><div class="meta"><span><b>Opponent:</b> ' + safe(fixture.opponent) + '</span><span><b>Competition:</b> ' + safe(fixture.competition) + '</span><span><b>Date:</b> ' + safe(fixture.date) + '</span><span><b>Kick-off:</b> ' + safe(fixture.kickoff) + '</span><span><b>Venue:</b> ' + safe(fixture.venue) + '</span></div><p><b>Referee:</b> ' + safe(matchdayConfig.referee || '—') + ' &nbsp; <b>Match Commissioner:</b> ' + safe(matchdayConfig.commissioner || '—') + '</p></header><div class="lineup"><section><h2>Starting XI (' + starters.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(starters) + '</tbody></table></section><section><h2>Substitutes (' + substitutes.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(substitutes) + '</tbody></table></section></div><p><b>Head coach:</b> ' + safe(matchdayConfig.headCoach || '—') + '</p><p><b>Notes:</b> ' + safe(matchdayConfig.notes || '—') + '</p><script>window.onload=function(){window.print();};<\/script></body></html>');
+        reportWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Matchday Team Sheet</title><style>body{font-family:Arial,sans-serif;color:#152332;margin:32px}header{border-bottom:3px solid #0b7d4b;padding-bottom:16px;margin-bottom:20px}h1{margin:0;font-size:24px}p{color:#526273;margin:6px 0}.lineup{display:grid;grid-template-columns:1fr 1fr;gap:24px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #dce4ea;font-size:12px}.player-photo{width:38px;height:38px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid #ccd5dd}.player-photo.fallback{display:inline-grid;place-items:center;background:#0b7d4b;color:#fff;font-weight:bold;padding:10px}.meta{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}</style></head><body><header><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' · ' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</h1><p>Club matchday team sheet</p><div class="meta"><span><b>Opponent:</b> ' + safe(fixture.opponent) + '</span><span><b>Competition:</b> ' + safe(fixture.competition) + '</span><span><b>Date:</b> ' + safe(fixture.date) + '</span><span><b>Kick-off:</b> ' + safe(fixture.kickoff) + '</span><span><b>Venue:</b> ' + safe(fixture.venue) + '</span></div><p><b>Referee:</b> ' + safe(matchdayConfig.referee || '—') + ' &nbsp; <b>Match Commissioner:</b> ' + safe(matchdayConfig.commissioner || '—') + '</p></header><div class="lineup"><section><h2>Starting XI (' + starters.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(starters) + '</tbody></table></section><section><h2>Substitutes (' + substitutes.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(substitutes) + '</tbody></table></section></div><p><b>Head coach:</b> ' + safe(matchdayConfig.headCoach || '—') + '</p><p><b>Notes:</b> ' + safe(matchdayConfig.notes || '—') + '</p><script>window.onload=function(){window.print();};<\/script></body></html>');
         reportWindow.document.close();
       };
 
@@ -2888,7 +2892,7 @@
                       </div>
                     ))}
                   </div>
-                  <button type="button" className="btn btn-blue elite-action-full" onClick={printMatchdaySheet}>Print official club team sheet</button>
+                  <button type="button" className="btn btn-blue elite-action-full" onClick={printMatchdaySheet}>Print club matchday team sheet</button>
                   <p className="elite-help">Use the pitch board to arrange selected players tactically. A printed sheet is a club-generated document, not an official league registration or referee appointment.</p>
                 </section>
               )}
