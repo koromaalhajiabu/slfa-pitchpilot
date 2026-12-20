@@ -1939,7 +1939,8 @@
         const player = {
           id: nextId, name, number, role: playerDraft.role.trim() || 'Player',
           x: 50, y: 50, onPitch: false, nationality: '', age: '',
-          preferredFoot: 'Right', appearances: 0, goals: 0, assists: 0
+          preferredFoot: 'Right', appearances: 0, goals: 0, assists: 0,
+          availabilityStatus: 'Available', availabilityNote: '', photoDataUrl: '', photoFileName: ''
         };
         setPlayers(current => [...current, player]);
         setSelectedPlayer(player);
@@ -1957,6 +1958,11 @@
       const handlePlayerPhotoUpload = event => {
         const file = event.target.files && event.target.files[0];
         if (!file || !selectedPlayer || selectedPlayer.id > 100) return;
+        if (!PITCHPILOT_IDB_READY) {
+          alert('Original player photos require IndexedDB. This browser is currently using the limited storage fallback; use an updated browser and reopen PitchPilot.');
+          event.target.value = '';
+          return;
+        }
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
           alert('Upload an original JPG, PNG or WebP player photo.');
           event.target.value = '';
