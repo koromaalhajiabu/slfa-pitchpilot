@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.1 - Secure Device-First Club Management</title>
+  <title>PitchPilot Club Edition 4.2 - Club Operations & Season Management</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -596,14 +596,34 @@
     .elite-metric strong { display: block; color: #f2f8fc; font-size: 1.12rem; line-height: 1.15; letter-spacing: -.04em; }
     .elite-metric span { display: block; margin-top: .18rem; color: #8fa5b9; font-size: .52rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
     .elite-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0,1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: .28rem;
       padding: .28rem;
       margin: .3rem 0 .8rem;
       border: 1px solid rgba(148,163,184,.17);
       border-radius: .75rem;
       background: rgba(3,12,22,.72);
+    }
+    .elite-tab { flex: 1 0 auto; min-width: 4.6rem; }
+    .player-photo-editor { display:flex; align-items:center; gap:.75rem; padding:.65rem; border:1px solid rgba(148,163,184,.17); border-radius:.8rem; background:rgba(8,22,34,.8); }
+    .player-photo-preview { width:5.3rem; height:5.3rem; flex:0 0 5.3rem; overflow:hidden; display:grid; place-items:center; border-radius:50%; border:2px solid rgba(60,215,145,.55); background:linear-gradient(145deg,#173e36,#102337); color:#9be8c0; font-size:1.3rem; font-weight:900; }
+    .player-photo-preview img { width:100%; height:100%; object-fit:cover; }
+    .player-photo-controls { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:.18rem; }
+    .player-photo-controls strong { color:#eaf5f0; font-size:.68rem; }
+    .player-photo-controls span,.player-photo-controls small { color:#8ea4b8; font-size:.53rem; line-height:1.45; }
+    .player-photo-controls .btn-text { margin-top:.1rem; }
+    .player-badge { position:relative; overflow:hidden; }
+    .player-badge img { width:100%; height:100%; display:block; object-fit:cover; border-radius:50%; }
+    .player-number-overlay { position:absolute; right:-.08rem; bottom:-.08rem; min-width:.78rem; height:.78rem; display:grid; place-items:center; padding:0 .1rem; border:1px solid #fff; border-radius:999px; background:#07111d; color:#fff; font-size:.43rem; line-height:1; }
+    .elite-jersey img,.elite-frame-index img { width:100%; height:100%; display:block; border-radius:inherit; object-fit:cover; }
+    .operations-player { display:flex; align-items:center; gap:.55rem; min-width:0; }
+    .elite-frame-index img { width:100%; height:100%; }
+    @media (max-width:639px) {
+      .elite-tabs { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; }
+      .elite-tab { flex:0 0 auto; min-width:5.2rem; padding:.58rem .55rem; }
+      .player-photo-editor { align-items:flex-start; }
+      .player-photo-preview { width:4.4rem; height:4.4rem; flex-basis:4.4rem; }
     }
     .elite-tab {
       min-width: 0;
@@ -1323,6 +1343,22 @@
       const [securityBusy, setSecurityBusy] = useState(false);
       const [snapshots, setSnapshots] = useState([]);
       const [storageHealth, setStorageHealth] = useState({ usage: null, quota: null, persistent: null });
+      const [fixtures, setFixtures] = useState(() => readPitchPilotStorage('pitchpilot_ops_fixtures', []));
+      const [trainingSessions, setTrainingSessions] = useState(() => readPitchPilotStorage('pitchpilot_ops_training_sessions', []));
+      const [attendanceRecords, setAttendanceRecords] = useState(() => readPitchPilotStorage('pitchpilot_ops_attendance', []));
+      const [matchdayConfig, setMatchdayConfig] = useState(() => readPitchPilotStorage('pitchpilot_ops_matchday', {
+        fixtureId: '', captainId: '', referee: '', commissioner: '', headCoach: '', notes: ''
+      }));
+      const [fixtureDraft, setFixtureDraft] = useState({
+        opponent: '', competition: 'League', date: new Date().toISOString().slice(0, 10),
+        kickoff: '15:00', venue: '', homeAway: 'Home', goalsFor: '', goalsAgainst: '', notes: ''
+      });
+      const [trainingDraft, setTrainingDraft] = useState({
+        date: new Date().toISOString().slice(0, 10), time: '16:00', theme: '',
+        duration: 90, venue: '', coach: '', objective: ''
+      });
+      const [attendanceSessionId, setAttendanceSessionId] = useState('');
+
 
       const [players, setPlayers] = useState(() => readPitchPilotStorage('pitchpilot_premium_players', FORMATIONS['4-3-3']));
       const [opponentPlayers, setOpponentPlayers] = useState(() => readPitchPilotStorage('pitchpilot_premium_opponent', OPPONENT_FORMATION));
@@ -1426,6 +1462,22 @@
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_scout_candidates', scoutCandidates);
       }, [scoutCandidates]);
+      useEffect(() => {
+        writePitchPilotStorage('pitchpilot_ops_fixtures', fixtures);
+      }, [fixtures]);
+
+      useEffect(() => {
+        writePitchPilotStorage('pitchpilot_ops_training_sessions', trainingSessions);
+      }, [trainingSessions]);
+
+      useEffect(() => {
+        writePitchPilotStorage('pitchpilot_ops_attendance', attendanceRecords);
+      }, [attendanceRecords]);
+
+      useEffect(() => {
+        writePitchPilotStorage('pitchpilot_ops_matchday', matchdayConfig);
+      }, [matchdayConfig]);
+
 
 
 
@@ -1871,6 +1923,195 @@
         if (selectedPlayer && selectedPlayer.id === id) setSelectedPlayer(null);
       };
 
+      const handlePlayerPhotoUpload = event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file || !selectedPlayer || selectedPlayer.id > 100) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          alert('Upload an original JPG, PNG or WebP player photo.');
+          event.target.value = '';
+          return;
+        }
+        if (file.size > 4 * 1024 * 1024) {
+          alert('This photo is larger than 4 MB. Choose a smaller original image. PitchPilot will not resize or alter the image.');
+          event.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = loadEvent => {
+          const photoDataUrl = loadEvent.target.result;
+          if (typeof photoDataUrl !== 'string' || !photoDataUrl.startsWith('data:image/')) {
+            alert('PitchPilot could not read this image file.');
+            return;
+          }
+          handlePlayerDetailChange('photoDataUrl', photoDataUrl);
+          handlePlayerDetailChange('photoFileName', file.name.slice(0, 140));
+          event.target.value = '';
+        };
+        reader.onerror = () => {
+          alert('Could not read the selected player photo from this device.');
+          event.target.value = '';
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const addFixture = event => {
+        event.preventDefault();
+        if (fixtureDraft.opponent.trim().length < 2 || !fixtureDraft.date) {
+          alert('Enter the opposition and fixture date.');
+          return;
+        }
+        const fixture = {
+          ...fixtureDraft,
+          id: 'fixture-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+          opponent: fixtureDraft.opponent.trim(),
+          competition: fixtureDraft.competition.trim() || 'Friendly',
+          venue: fixtureDraft.venue.trim(),
+          goalsFor: fixtureDraft.goalsFor === '' ? '' : Math.max(0, Number(fixtureDraft.goalsFor) || 0),
+          goalsAgainst: fixtureDraft.goalsAgainst === '' ? '' : Math.max(0, Number(fixtureDraft.goalsAgainst) || 0),
+          status: 'Scheduled',
+          createdAt: new Date().toISOString()
+        };
+        setFixtures(current => [...current, fixture].sort((a,b) => (a.date || '').localeCompare(b.date || '') || (a.kickoff || '').localeCompare(b.kickoff || '')));
+        setFixtureDraft(current => ({ ...current, opponent: '', venue: '', goalsFor: '', goalsAgainst: '', notes: '' }));
+      };
+
+      const updateFixture = (id, field, value) => {
+        setFixtures(current => current.map(fixture => fixture.id === id
+          ? { ...fixture, [field]: value, updatedAt: new Date().toISOString() } : fixture));
+      };
+
+      const deleteFixture = id => {
+        const fixture = fixtures.find(item => item.id === id);
+        if (!fixture || !window.confirm('Delete the fixture against ' + fixture.opponent + '?')) return;
+        setFixtures(current => current.filter(item => item.id !== id));
+        if (matchdayConfig.fixtureId === id) setMatchdayConfig(current => ({ ...current, fixtureId: '' }));
+      };
+
+      const addTrainingSession = event => {
+        event.preventDefault();
+        if (!trainingDraft.theme.trim() || !trainingDraft.date) {
+          alert('Enter a training date and session theme.');
+          return;
+        }
+        const session = {
+          ...trainingDraft,
+          id: 'training-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+          theme: trainingDraft.theme.trim(),
+          venue: trainingDraft.venue.trim(),
+          coach: trainingDraft.coach.trim(),
+          objective: trainingDraft.objective.trim(),
+          duration: Math.max(15, Math.min(300, Number(trainingDraft.duration) || 90)),
+          status: 'Planned',
+          createdAt: new Date().toISOString()
+        };
+        setTrainingSessions(current => [...current, session].sort((a,b) => (a.date || '').localeCompare(b.date || '') || (a.time || '').localeCompare(b.time || '')));
+        setAttendanceSessionId(session.id);
+        setTrainingDraft(current => ({ ...current, theme: '', venue: '', objective: '' }));
+      };
+
+      const updateTrainingSession = (id, field, value) => {
+        setTrainingSessions(current => current.map(session => session.id === id
+          ? { ...session, [field]: value, updatedAt: new Date().toISOString() } : session));
+      };
+
+      const deleteTrainingSession = id => {
+        const session = trainingSessions.find(item => item.id === id);
+        if (!session || !window.confirm('Delete this training session and its attendance records?')) return;
+        setTrainingSessions(current => current.filter(item => item.id !== id));
+        setAttendanceRecords(current => current.filter(item => item.sessionId !== id));
+        if (attendanceSessionId === id) setAttendanceSessionId('');
+      };
+
+      const getAttendanceStatus = (sessionId, playerId) =>
+        attendanceRecords.find(item => item.sessionId === sessionId && String(item.playerId) === String(playerId))?.status || 'Unmarked';
+
+      const setPlayerAttendance = (sessionId, playerId, status) => {
+        setAttendanceRecords(current => {
+          const existing = current.find(item => item.sessionId === sessionId && String(item.playerId) === String(playerId));
+          if (existing) return current.map(item =>
+            item.sessionId === sessionId && String(item.playerId) === String(playerId)
+              ? { ...item, status, updatedAt: new Date().toISOString() } : item);
+          return [...current, { sessionId, playerId, status, updatedAt: new Date().toISOString() }];
+        });
+      };
+
+      const openFixtureInAnalysis = fixture => {
+        const isHome = fixture.homeAway !== 'Away';
+        setMatchInfo(current => ({
+          ...current,
+          homeTeam: isHome ? (activeDeviceWorkspace?.teamName || 'Home Team') : fixture.opponent,
+          awayTeam: isHome ? fixture.opponent : (activeDeviceWorkspace?.teamName || 'Away Team'),
+          competition: fixture.competition || 'Friendly',
+          date: fixture.date || new Date().toISOString().slice(0, 10),
+          venue: fixture.venue || '',
+          homeScore: fixture.goalsFor === '' ? 0 : Number(isHome ? fixture.goalsFor : fixture.goalsAgainst) || 0,
+          awayScore: fixture.goalsAgainst === '' ? 0 : Number(isHome ? fixture.goalsAgainst : fixture.goalsFor) || 0
+        }));
+        setMatchdayConfig(current => ({ ...current, fixtureId: fixture.id }));
+        setActiveWorkspaceTab('analysis');
+      };
+
+      const markFixturePlayed = fixture => {
+        if (fixture.goalsFor === '' || fixture.goalsAgainst === '') {
+          alert('Enter both your club score and the opponent score before completing this fixture.');
+          return;
+        }
+        updateFixture(fixture.id, 'status', 'Played');
+        openFixtureInAnalysis(fixture);
+      };
+
+      const updatePlayerAvailability = (playerId, status, note) => {
+        setPlayers(current => current.map(player => player.id === playerId
+          ? { ...player, availabilityStatus: status, availabilityNote: note === undefined ? (player.availabilityNote || '') : note }
+          : player));
+        if (selectedPlayer?.id === playerId) {
+          setSelectedPlayer(current => ({ ...current, availabilityStatus: status, availabilityNote: note === undefined ? (current.availabilityNote || '') : note }));
+        }
+      };
+
+      const printMatchdaySheet = () => {
+        const fixture = fixtures.find(item => item.id === matchdayConfig.fixtureId);
+        if (!fixture) {
+          alert('Select a fixture for this matchday team sheet.');
+          return;
+        }
+        const starters = players.filter(player => player.onPitch);
+        const substitutes = players.filter(player => !player.onPitch);
+        if (starters.length > 11) {
+          alert('A team sheet can contain a maximum of 11 starting players. Correct the pitch selection first.');
+          return;
+        }
+        const safe = escapePitchPilotHTML;
+        const playerRows = list => list.map(player => {
+          const photo = typeof player.photoDataUrl === 'string' && /^data:image\/(jpeg|png|webp);base64,/i.test(player.photoDataUrl)
+            ? '<img class="player-photo" src="' + safe(player.photoDataUrl) + '" alt="" />'
+            : '<span class="player-photo fallback">' + safe(player.number) + '</span>';
+          const captain = String(matchdayConfig.captainId) === String(player.id) ? ' · CAPTAIN' : '';
+          return '<tr><td>' + photo + '</td><td>#' + safe(player.number) + '</td><td>' + safe(player.name) + captain + '</td><td>' + safe(player.role || 'Player') + '</td></tr>';
+        }).join('');
+        const reportWindow = window.open('', '_blank');
+        if (!reportWindow) {
+          alert('Allow pop-ups for PitchPilot to print the team sheet.');
+          return;
+        }
+        reportWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Matchday Team Sheet</title><style>body{font-family:Arial,sans-serif;color:#152332;margin:32px}header{border-bottom:3px solid #0b7d4b;padding-bottom:16px;margin-bottom:20px}h1{margin:0;font-size:24px}p{color:#526273;margin:6px 0}.lineup{display:grid;grid-template-columns:1fr 1fr;gap:24px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #dce4ea;font-size:12px}.player-photo{width:38px;height:38px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid #ccd5dd}.player-photo.fallback{display:inline-grid;place-items:center;background:#0b7d4b;color:#fff;font-weight:bold;padding:10px}.meta{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}</style></head><body><header><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' · ' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</h1><p>Official matchday team sheet</p><div class="meta"><span><b>Opponent:</b> ' + safe(fixture.opponent) + '</span><span><b>Competition:</b> ' + safe(fixture.competition) + '</span><span><b>Date:</b> ' + safe(fixture.date) + '</span><span><b>Kick-off:</b> ' + safe(fixture.kickoff) + '</span><span><b>Venue:</b> ' + safe(fixture.venue) + '</span></div><p><b>Referee:</b> ' + safe(matchdayConfig.referee || '—') + ' &nbsp; <b>Match Commissioner:</b> ' + safe(matchdayConfig.commissioner || '—') + '</p></header><div class="lineup"><section><h2>Starting XI (' + starters.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(starters) + '</tbody></table></section><section><h2>Substitutes (' + substitutes.length + ')</h2><table><thead><tr><th>Photo</th><th>No.</th><th>Player</th><th>Position</th></tr></thead><tbody>' + playerRows(substitutes) + '</tbody></table></section></div><p><b>Head coach:</b> ' + safe(matchdayConfig.headCoach || '—') + '</p><p><b>Notes:</b> ' + safe(matchdayConfig.notes || '—') + '</p><script>window.onload=function(){window.print();};<\/script></body></html>');
+        reportWindow.document.close();
+      };
+
+      const seasonSummary = (() => {
+        const played = fixtures.filter(fixture => fixture.status === 'Played' && fixture.goalsFor !== '' && fixture.goalsAgainst !== '');
+        const wins = played.filter(fixture => Number(fixture.goalsFor) > Number(fixture.goalsAgainst)).length;
+        const draws = played.filter(fixture => Number(fixture.goalsFor) === Number(fixture.goalsAgainst)).length;
+        const losses = played.length - wins - draws;
+        const goalsFor = played.reduce((sum, fixture) => sum + (Number(fixture.goalsFor) || 0), 0);
+        const goalsAgainst = played.reduce((sum, fixture) => sum + (Number(fixture.goalsAgainst) || 0), 0);
+        const marked = attendanceRecords.filter(item => item.status && item.status !== 'Unmarked');
+        const attended = marked.filter(item => item.status === 'Present' || item.status === 'Late').length;
+        const attendanceRate = marked.length ? Math.round((attended / marked.length) * 100) : 0;
+        return { played: played.length, wins, draws, losses, goalsFor, goalsAgainst, points: wins * 3 + draws, sessions: trainingSessions.length, completedSessions: trainingSessions.filter(item => item.status === 'Completed').length, attendanceRate, available: players.filter(player => (player.availabilityStatus || 'Available') === 'Available').length };
+      })();
+
+
       const applyAnimationFrame = (index) => {
         const step = animationSteps[index];
         if (!step) return;
@@ -2197,7 +2438,9 @@
                   className="player-node"
                 >
                   <div className={`player-badge ${selectedPlayer?.id === player.id ? 'selected' : ''}`}>
-                    {player.number}
+                    {player.photoDataUrl
+                      ? <><img src={player.photoDataUrl} alt="" /><span className="player-number-overlay">{player.number}</span></>
+                      : player.number}
                   </div>
                   <span className="player-label">{player.name}</span>
                 </motion.div>
@@ -2208,7 +2451,7 @@
           <div className="sidebar">
             <div>
               <div className="sidebar-header">
-                <h2>PitchPilot <span className="pro-badge">Elite 3.0</span></h2>
+                <h2>PitchPilot <span className="pro-badge">Club Ops 4.2</span></h2>
               </div>
 
               <div className="tactical-brief">
@@ -2266,6 +2509,25 @@
                       </div>
                     </div>
 
+                    {selectedPlayer.id <= 100 && (
+                      <div className="player-photo-editor">
+                        <div className="player-photo-preview">
+                          {selectedPlayer.photoDataUrl
+                            ? <img src={selectedPlayer.photoDataUrl} alt={selectedPlayer.name + ' original player photo'} />
+                            : <span>{String(selectedPlayer.name || 'P').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()}</span>}
+                        </div>
+                        <div className="player-photo-controls">
+                          <strong>Original player photograph</strong>
+                          <span>JPG, PNG or WebP · up to 4 MB · stored without cropping or image alteration</span>
+                          <label className="btn btn-blue" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',cursor:'pointer',marginTop:'.35rem'}}>
+                            {selectedPlayer.photoDataUrl ? 'Replace photo' : 'Upload original photo'}
+                            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePlayerPhotoUpload} style={{display:'none'}} />
+                          </label>
+                          {selectedPlayer.photoDataUrl && <button type="button" className="btn-text" onClick={() => { handlePlayerDetailChange('photoDataUrl', ''); handlePlayerDetailChange('photoFileName', ''); }}>Remove photo</button>}
+                          {selectedPlayer.photoFileName && <small>{selectedPlayer.photoFileName}</small>}
+                        </div>
+                      </div>
+                    )}
                     <div className="input-group">
                       <label>Player Name</label>
                       <input 
@@ -2319,6 +2581,11 @@
                 {[
                   ['club', 'Club & Device'],
                   ['squad', 'Squad'],
+                  ['fixtures', 'Fixtures'],
+                  ['training', 'Training'],
+                  ['availability', 'Availability'],
+                  ['matchday', 'Matchday'],
+                  ['season', 'Season'],
                   ['analysis', 'Analysis'],
                   ['performance', 'Performance'],
                   ['scouting', 'Scouting'],
@@ -2435,7 +2702,7 @@
                     {players.slice().sort((a,b) => Number(a.number) - Number(b.number)).map(player => (
                       <div className="elite-player-item" key={player.id}>
                         <button type="button" className="elite-player-select" onClick={() => setSelectedPlayer(player)}>
-                          <span className="elite-jersey">{player.number}</span>
+                          <span className="elite-jersey">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
                           <span className="elite-player-copy"><strong>{player.name}</strong><span>{player.role || 'Player'}{player.nationality ? ' · ' + player.nationality : ''}</span></span>
                         </button>
                         <span className={`elite-status ${player.onPitch ? '' : 'bench'}`}>{player.onPitch ? 'XI' : 'BENCH'}</span>
@@ -2444,6 +2711,188 @@
                     ))}
                   </div>
                   <p className="elite-inline-note">Select a player to edit their profile in Player Customization above. Squad changes are saved on this device.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'fixtures' && (
+                <section className="elite-panel" aria-label="Fixture calendar">
+                  <div className="elite-panel-head"><div><h3>Fixtures & competition calendar</h3><p>Plan your club's league, cup and friendly fixtures. Scores are recorded from your club's perspective.</p></div><span className="elite-count">{fixtures.length} fixtures</span></div>
+                  <form onSubmit={addFixture}>
+                    <div className="elite-form-grid">
+                      <div className="input-group"><label>Opponent</label><input required maxLength="100" value={fixtureDraft.opponent} onChange={e => setFixtureDraft(current => ({...current,opponent:e.target.value}))} placeholder="Opposing club" /></div>
+                      <div className="input-group"><label>Competition</label><input maxLength="80" value={fixtureDraft.competition} onChange={e => setFixtureDraft(current => ({...current,competition:e.target.value}))} placeholder="League / Cup / Friendly" /></div>
+                      <div className="input-group"><label>Date</label><input required type="date" value={fixtureDraft.date} onChange={e => setFixtureDraft(current => ({...current,date:e.target.value}))} /></div>
+                      <div className="input-group"><label>Kick-off</label><input type="time" value={fixtureDraft.kickoff} onChange={e => setFixtureDraft(current => ({...current,kickoff:e.target.value}))} /></div>
+                      <div className="input-group"><label>Home / Away</label><select value={fixtureDraft.homeAway} onChange={e => setFixtureDraft(current => ({...current,homeAway:e.target.value}))}><option>Home</option><option>Away</option></select></div>
+                      <div className="input-group"><label>Venue</label><input maxLength="100" value={fixtureDraft.venue} onChange={e => setFixtureDraft(current => ({...current,venue:e.target.value}))} placeholder="Stadium / ground" /></div>
+                      <div className="input-group wide"><label>Fixture notes</label><input maxLength="240" value={fixtureDraft.notes} onChange={e => setFixtureDraft(current => ({...current,notes:e.target.value}))} placeholder="Travel, kit, meeting time…" /></div>
+                    </div>
+                    <button type="submit" className="btn btn-slfa elite-action-full">Add fixture to calendar</button>
+                  </form>
+                  <div className="elite-frame-list" style={{marginTop:'.8rem'}}>
+                    {fixtures.length ? fixtures.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(fixture => (
+                      <article className="intel-scout-card" key={fixture.id}>
+                        <div className="intel-card-top"><div><strong>{fixture.opponent}</strong><div className="intel-helper">{fixture.competition} · {fixture.homeAway} · {fixture.date} {fixture.kickoff || ''}</div><div className="intel-helper">{fixture.venue || 'Venue to be confirmed'}{fixture.notes ? ' · '+fixture.notes : ''}</div></div><span className={'intel-badge '+(fixture.status === 'Played' ? '' : fixture.status === 'Postponed' ? 'watch' : 'pass')}>{fixture.status}</span></div>
+                        <div className="elite-form-grid">
+                          <div className="input-group"><label>Club goals</label><input type="number" min="0" value={fixture.goalsFor} placeholder="—" onChange={e => updateFixture(fixture.id,'goalsFor',e.target.value === '' ? '' : Math.max(0,Number(e.target.value)||0))} /></div>
+                          <div className="input-group"><label>Opponent goals</label><input type="number" min="0" value={fixture.goalsAgainst} placeholder="—" onChange={e => updateFixture(fixture.id,'goalsAgainst',e.target.value === '' ? '' : Math.max(0,Number(e.target.value)||0))} /></div>
+                          <div className="input-group"><label>Fixture status</label><select value={fixture.status} onChange={e => updateFixture(fixture.id,'status',e.target.value)}>{['Scheduled','Played','Postponed','Cancelled'].map(status => <option key={status}>{status}</option>)}</select></div>
+                        </div>
+                        <div className="intel-controls">
+                          <button type="button" className="btn btn-blue" onClick={() => openFixtureInAnalysis(fixture)}>Open match analysis</button>
+                          <button type="button" className="btn btn-slfa" onClick={() => markFixturePlayed(fixture)}>Complete & record</button>
+                          <button type="button" className="btn btn-text" onClick={() => deleteFixture(fixture.id)}>Delete fixture</button>
+                        </div>
+                      </article>
+                    )) : <div className="elite-empty">No fixtures yet. Add your first league, cup or friendly fixture above.</div>}
+                  </div>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'training' && (
+                <section className="elite-panel" aria-label="Training planner and attendance">
+                  <div className="elite-panel-head"><div><h3>Training planner</h3><p>Build your weekly coaching programme and take attendance against each session.</p></div><span className="elite-count">{trainingSessions.length} sessions</span></div>
+                  <form onSubmit={addTrainingSession}>
+                    <div className="elite-form-grid">
+                      <div className="input-group"><label>Date</label><input required type="date" value={trainingDraft.date} onChange={e => setTrainingDraft(current => ({...current,date:e.target.value}))} /></div>
+                      <div className="input-group"><label>Start time</label><input type="time" value={trainingDraft.time} onChange={e => setTrainingDraft(current => ({...current,time:e.target.value}))} /></div>
+                      <div className="input-group wide"><label>Session theme</label><input required maxLength="120" value={trainingDraft.theme} onChange={e => setTrainingDraft(current => ({...current,theme:e.target.value}))} placeholder="e.g. Transition to attack" /></div>
+                      <div className="input-group"><label>Duration (minutes)</label><input type="number" min="15" max="300" value={trainingDraft.duration} onChange={e => setTrainingDraft(current => ({...current,duration:e.target.value}))} /></div>
+                      <div className="input-group"><label>Coach</label><input maxLength="80" value={trainingDraft.coach} onChange={e => setTrainingDraft(current => ({...current,coach:e.target.value}))} placeholder="Coach name" /></div>
+                      <div className="input-group"><label>Training venue</label><input maxLength="100" value={trainingDraft.venue} onChange={e => setTrainingDraft(current => ({...current,venue:e.target.value}))} placeholder="Training ground" /></div>
+                      <div className="input-group wide"><label>Coaching objective</label><textarea rows="2" maxLength="500" value={trainingDraft.objective} onChange={e => setTrainingDraft(current => ({...current,objective:e.target.value}))} placeholder="Learning outcomes, exercises and coaching points…" /></div>
+                    </div>
+                    <button type="submit" className="btn btn-slfa elite-action-full">Schedule training session</button>
+                  </form>
+                  <div className="elite-frame-list" style={{marginTop:'.8rem'}}>
+                    {trainingSessions.length ? trainingSessions.map(session => (
+                      <article className="intel-scout-card" key={session.id}>
+                        <div className="intel-card-top"><div><strong>{session.theme}</strong><div className="intel-helper">{session.date} · {session.time} · {session.duration} minutes</div><div className="intel-helper">{session.venue || 'Venue not set'} · Coach: {session.coach || 'Not assigned'}</div></div><span className="intel-badge">{session.status}</span></div>
+                        <p className="intel-helper">{session.objective || 'No coaching objective recorded.'}</p>
+                        <div className="elite-form-grid">
+                          <div className="input-group"><label>Session status</label><select value={session.status} onChange={e => updateTrainingSession(session.id,'status',e.target.value)}><option>Planned</option><option>Completed</option><option>Cancelled</option></select></div>
+                        </div>
+                        <div className="intel-controls">
+                          <button type="button" className="btn btn-blue" onClick={() => {setAttendanceSessionId(session.id);setActiveWorkspaceTab('attendance');}}>Take attendance</button>
+                          <button type="button" className="btn btn-text" onClick={() => deleteTrainingSession(session.id)}>Delete session</button>
+                        </div>
+                      </article>
+                    )) : <div className="elite-empty">No training sessions scheduled. Add a coaching session above to begin your training calendar.</div>}
+                  </div>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'availability' && (
+                <section className="elite-panel" aria-label="Player availability">
+                  <div className="elite-panel-head"><div><h3>Player availability</h3><p>Maintain a current selection-status view for coaches and matchday staff.</p></div><span className="elite-count">{players.filter(player => (player.availabilityStatus || 'Available') === 'Available').length} available</span></div>
+                  <div className="elite-frame-list">
+                    {players.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map(player => (
+                      <article className="intel-scout-card" key={player.id}>
+                        <div className="intel-card-top">
+                          <div className="operations-player">
+                            <span className="elite-jersey">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
+                            <div><strong>{player.name}</strong><div className="intel-helper">#{player.number} · {player.role || 'Player'}</div></div>
+                          </div>
+                          <span className={'intel-badge '+((player.availabilityStatus || 'Available') === 'Available' ? '' : 'watch')}>{player.availabilityStatus || 'Available'}</span>
+                        </div>
+                        <div className="elite-form-grid">
+                          <div className="input-group"><label>Availability</label><select value={player.availabilityStatus || 'Available'} onChange={e => updatePlayerAvailability(player.id,e.target.value)}>{['Available','Doubtful','Unavailable','Suspended','Injured'].map(status => <option key={status}>{status}</option>)}</select></div>
+                          <div className="input-group"><label>Selection note</label><input maxLength="180" value={player.availabilityNote || ''} onChange={e => updatePlayerAvailability(player.id,player.availabilityStatus || 'Available',e.target.value)} placeholder="Reason / expected return / restriction" /></div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                  <p className="elite-help">Availability is a club-recorded selection status, not a medical diagnosis. Only authorised club staff with access to this device should edit sensitive player notes.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'attendance' && (
+                <section className="elite-panel" aria-label="Training attendance register">
+                  <div className="elite-panel-head"><div><h3>Training attendance register</h3><p>Mark each player present, late, absent or excused for a scheduled session.</p></div><span className="elite-count">{attendanceRecords.length} marked entries</span></div>
+                  <div className="input-group"><label>Training session</label><select value={attendanceSessionId || trainingSessions[0]?.id || ''} onChange={e => setAttendanceSessionId(e.target.value)}>{trainingSessions.map(session => <option key={session.id} value={session.id}>{session.date} · {session.theme}</option>)}</select></div>
+                  {(() => {
+                    const session = trainingSessions.find(item => item.id === (attendanceSessionId || trainingSessions[0]?.id));
+                    const marked = session ? players.filter(player => getAttendanceStatus(session.id,player.id) !== 'Unmarked').length : 0;
+                    const present = session ? players.filter(player => ['Present','Late'].includes(getAttendanceStatus(session.id,player.id))).length : 0;
+                    return session ? (
+                      <>
+                        <div className="elite-kpi-grid" style={{marginTop:'.65rem'}}>
+                          <div className="elite-kpi"><strong>{marked}/{players.length}</strong><span>Marked</span></div>
+                          <div className="elite-kpi"><strong>{present}</strong><span>Present / Late</span></div>
+                          <div className="elite-kpi"><strong>{players.length ? Math.round((present/players.length)*100) : 0}%</strong><span>Attendance</span></div>
+                        </div>
+                        <div className="elite-frame-list" style={{marginTop:'.7rem'}}>
+                          {players.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map(player => (
+                            <div className="elite-frame" key={player.id}>
+                              <span className="elite-frame-index">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
+                              <div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.role || 'Player'}</span></div>
+                              <select aria-label={'Attendance for '+player.name} value={getAttendanceStatus(session.id,player.id)} onChange={e => setPlayerAttendance(session.id,player.id,e.target.value)}>{['Unmarked','Present','Late','Absent','Excused'].map(status => <option key={status}>{status}</option>)}</select>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    ) : <div className="elite-empty" style={{marginTop:'.7rem'}}>Schedule a training session first, then select it here to record attendance.</div>;
+                  })()}
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'matchday' && (
+                <section className="elite-panel" aria-label="Matchday team management">
+                  <div className="elite-panel-head"><div><h3>Matchday management</h3><p>Prepare the starting XI, substitutes, captain and match officials. The team sheet includes original player photos.</p></div><span className="elite-count">TEAM SHEET</span></div>
+                  <div className="elite-form-grid">
+                    <div className="input-group wide"><label>Fixture</label><select value={matchdayConfig.fixtureId} onChange={e => setMatchdayConfig(current => ({...current,fixtureId:e.target.value}))}><option value="">Select a fixture</option>{fixtures.map(fixture => <option key={fixture.id} value={fixture.id}>{fixture.date} · {fixture.opponent} · {fixture.competition}</option>)}</select></div>
+                    <div className="input-group"><label>Team captain</label><select value={matchdayConfig.captainId} onChange={e => setMatchdayConfig(current => ({...current,captainId:e.target.value}))}><option value="">Select captain</option>{players.map(player => <option key={player.id} value={String(player.id)}>#{player.number} · {player.name}</option>)}</select></div>
+                    <div className="input-group"><label>Head coach</label><input maxLength="100" value={matchdayConfig.headCoach} onChange={e => setMatchdayConfig(current => ({...current,headCoach:e.target.value}))} placeholder="Coach name" /></div>
+                    <div className="input-group"><label>Referee</label><input maxLength="100" value={matchdayConfig.referee} onChange={e => setMatchdayConfig(current => ({...current,referee:e.target.value}))} placeholder="Referee name" /></div>
+                    <div className="input-group"><label>Match commissioner</label><input maxLength="100" value={matchdayConfig.commissioner} onChange={e => setMatchdayConfig(current => ({...current,commissioner:e.target.value}))} placeholder="Commissioner name" /></div>
+                    <div className="input-group wide"><label>Matchday instructions</label><textarea rows="2" maxLength="500" value={matchdayConfig.notes} onChange={e => setMatchdayConfig(current => ({...current,notes:e.target.value}))} placeholder="Arrival time, kit, warm-up and staff instructions…" /></div>
+                  </div>
+                  <div className="elite-kpi-grid" style={{marginTop:'.7rem'}}>
+                    <div className="elite-kpi"><strong>{players.filter(player => player.onPitch).length}/11</strong><span>Starting XI</span></div>
+                    <div className="elite-kpi"><strong>{players.filter(player => !player.onPitch).length}</strong><span>Substitutes</span></div>
+                    <div className="elite-kpi"><strong>{players.filter(player => (player.availabilityStatus || 'Available') === 'Available').length}</strong><span>Available</span></div>
+                  </div>
+                  <div className="elite-frame-list" style={{marginTop:'.65rem'}}>
+                    {players.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map(player => (
+                      <div className="elite-frame" key={player.id}>
+                        <span className="elite-frame-index">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
+                        <div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.role || 'Player'} · {player.availabilityStatus || 'Available'}</span></div>
+                        <button type="button" className={'btn '+(player.onPitch ? 'btn-slfa' : 'btn-slate')} disabled={!player.onPitch && (players.filter(item => item.onPitch).length >= 11 || (player.availabilityStatus && player.availabilityStatus !== 'Available'))} onClick={() => togglePlayerPitchStatus(player.id)}>{player.onPitch ? 'Starting XI' : 'Select'}</button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" className="btn btn-blue elite-action-full" onClick={printMatchdaySheet}>Print official club team sheet</button>
+                  <p className="elite-help">Use the pitch board to arrange selected players tactically. A printed sheet is a club-generated document, not an official league registration or referee appointment.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'season' && (
+                <section className="elite-panel" aria-label="Season dashboard">
+                  <div className="elite-panel-head"><div><h3>Season performance dashboard</h3><p>Review league form, goals, training activity and squad readiness for this local team workspace.</p></div><span className="elite-count">{activeDeviceWorkspace?.season || 'Current season'}</span></div>
+                  <div className="elite-kpi-grid">
+                    <div className="elite-kpi"><strong>{seasonSummary.played}</strong><span>Played</span></div>
+                    <div className="elite-kpi"><strong>{seasonSummary.wins}-{seasonSummary.draws}-{seasonSummary.losses}</strong><span>W-D-L</span></div>
+                    <div className="elite-kpi"><strong>{seasonSummary.points}</strong><span>Points</span></div>
+                    <div className="elite-kpi"><strong>{seasonSummary.goalsFor}:{seasonSummary.goalsAgainst}</strong><span>Goals F:A</span></div>
+                    <div className="elite-kpi"><strong>{seasonSummary.completedSessions}/{seasonSummary.sessions}</strong><span>Training complete</span></div>
+                    <div className="elite-kpi"><strong>{seasonSummary.attendanceRate}%</strong><span>Attendance</span></div>
+                  </div>
+                  <div className="elite-report-preview" style={{marginTop:'.7rem'}}><strong>Squad availability</strong><br />{seasonSummary.available} of {players.length} players currently marked available.</div>
+                  <h4 className="section-title" style={{marginTop:'.8rem'}}>Upcoming fixtures</h4>
+                  <div className="elite-frame-list">
+                    {fixtures.filter(fixture => fixture.status === 'Scheduled' || fixture.status === 'Postponed').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,6).map(fixture => (
+                      <div className="elite-frame" key={fixture.id}><span className="elite-frame-index">F</span><div className="elite-frame-main"><strong>{fixture.opponent}</strong><span>{fixture.date} · {fixture.kickoff || 'Time TBC'} · {fixture.competition}</span></div><span className="elite-status bench">{fixture.status}</span></div>
+                    ))}
+                    {!fixtures.some(fixture => fixture.status === 'Scheduled' || fixture.status === 'Postponed') && <div className="elite-empty">No upcoming fixtures are scheduled.</div>}
+                  </div>
+                  <h4 className="section-title" style={{marginTop:'.8rem'}}>Top goal contributors</h4>
+                  <div className="elite-frame-list">
+                    {playerIntelligence.slice().sort((a,b)=>(b.goals+b.assists)-(a.goals+a.assists)).slice(0,5).map(player => (
+                      <div className="elite-frame" key={player.id}><span className="elite-frame-index">{player.photoDataUrl ? <img src={player.photoDataUrl} alt="" /> : player.number}</span><div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.goals} goals · {player.assists} assists</span></div><strong>{player.goals+player.assists}</strong></div>
+                    ))}
+                    {!players.length && <div className="elite-empty">Add players to your squad to see season contributors.</div>}
+                  </div>
+                  <p className="elite-help">League standings and season statistics are calculated from fixtures and events entered by this club. They are not fetched from an official competition database.</p>
                 </section>
               )}
 
@@ -2623,7 +3072,7 @@
 
             <footer className="footer-note" aria-label="Designer credit">
               <span className="brand-mark">PP</span>
-              <span className="credit-label">PitchPilot · Club Edition 4.1</span>
+              <span className="credit-label">PitchPilot · Club Edition 4.2</span>
               <span className="credit-name">Designed by <span className="credit-accent">"Alhaji Abu Koroma"</span></span>
             </footer>
           </div>
@@ -2634,7 +3083,7 @@
     const INITIAL_DEVICE_WORKSPACES = ensureDeviceWorkspaceSetup();
     (async function bootPitchPilot() {
       const root = document.getElementById('root');
-      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.1</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
+      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.2</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
       const result = await preparePitchPilotStorage();
       const activeId = getActiveDeviceWorkspaceId();
       const activeWorkspace = INITIAL_DEVICE_WORKSPACES.find(workspace => workspace.id === activeId) || INITIAL_DEVICE_WORKSPACES[0];
