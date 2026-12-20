@@ -2198,6 +2198,19 @@
         setIsPlaying(false);
       };
 
+      const exportClubDossier = () => {
+        const safe = escapePitchPilotHTML;
+        const crest = activeDeviceWorkspace?.crestDataUrl ? '<img class="crest" src="' + activeDeviceWorkspace.crestDataUrl + '" alt="Club crest">' : '';
+        const rows = players.slice().sort((a,b) => Number(a.number)-Number(b.number)).map(player => {
+          const photo = isSafePitchPilotPhoto(player.photoDataUrl) ? '<img class="photo" src="' + player.photoDataUrl + '" alt="">' : '';
+          return '<tr><td>' + photo + '</td><td>#' + safe(player.number) + ' ' + safe(player.name) + '<small>' + safe(player.role || 'Player') + ' · ' + safe(player.nationality || '') + '</small></td><td>' + safe(player.registrationStatus || 'Pending verification') + '<small>' + safe(player.registrationId || 'No club reference') + '</small></td><td>' + safe(player.contractStatus || 'Not recorded') + '<small>' + safe(player.contractStart || '—') + ' to ' + safe(player.contractEnd || '—') + '</small></td><td>' + safe(player.clearanceStatus || 'Not checked') + '</td><td>' + safe((player.developmentFocus || '—')) + '</td></tr>';
+        }).join('');
+        const report = window.open('', '_blank');
+        if (!report) { alert('Allow pop-ups for PitchPilot to create the club dossier.'); return; }
+        report.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' — Club Dossier</title><style>body{font:12px Arial,sans-serif;color:#17212b;margin:28px}header{display:flex;align-items:center;gap:18px;border-bottom:3px solid #087847;padding-bottom:16px;margin-bottom:18px}.crest{width:76px;height:76px;object-fit:contain}.meta{color:#526170;font-size:11px}h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d8e0e7;padding:7px;text-align:left;vertical-align:middle}th{background:#eef4f1;font-size:10px;text-transform:uppercase}.photo{width:38px;height:38px;object-fit:cover;border-radius:50%}small{display:block;color:#667788;margin-top:3px}.notice{margin-top:18px;color:#667788;font-size:10px}@media print{body{margin:12mm}tr{break-inside:avoid}}</style></head><body><header>' + crest + '<div><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + '</h1><strong>' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</strong><div class="meta">' + safe(activeDeviceWorkspace?.season || '') + ' · ' + safe([activeDeviceWorkspace?.city,activeDeviceWorkspace?.country].filter(Boolean).join(', ')) + '</div><div class="meta">' + safe(activeDeviceWorkspace?.motto || '') + '</div></div></header><h2>Squad registration, contract & development register</h2><table><thead><tr><th>Photo</th><th>Player</th><th>Registration</th><th>Contract</th><th>Clearance</th><th>Development focus</th></tr></thead><tbody>' + rows + '</tbody></table><p class="notice">Internal club administration document. Registration, contract and clearance entries are club-maintained and are not independently verified by PitchPilot.</p><script>window.onload=function(){window.print();};<\/script></body></html>');
+        report.document.close();
+      };
+
       const exportEliteReport = () => {
         const safe = escapePitchPilotHTML;
         const rosterRows = players.slice().sort((a, b) => Number(a.number) - Number(b.number)).map(player =>
@@ -2785,6 +2798,7 @@
                     <div className="input-group wide"><label>Club motto / statement</label><input maxLength="180" value={activeDeviceWorkspace?.motto || ''} onChange={e => updateActiveDeviceWorkspace('motto',e.target.value)} placeholder="Official club motto" /></div>
                     <div className="input-group wide"><label>Official contact / website</label><input maxLength="180" value={activeDeviceWorkspace?.officialContact || ''} onChange={e => updateActiveDeviceWorkspace('officialContact',e.target.value)} placeholder="Club email, phone or website" /></div>
                   </div>
+                  <button type="button" className="btn btn-slfa elite-action-full" onClick={exportClubDossier}>Generate professional club dossier / Save as PDF</button>
                   <p className="elite-help">These details are stored locally with this club workspace. Add only verified registration and affiliation information; PitchPilot does not certify a club's legal or football-association status.</p>
                 </section>
               )}
