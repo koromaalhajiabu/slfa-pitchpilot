@@ -14,7 +14,6 @@ const CDN_SCRIPTS = [
   'https://unpkg.com/@babel/standalone/babel.min.js'
 ];
 
-const NEVER_CACHE_HOSTS = ['supabase.co', 'supabase.in'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -40,7 +39,6 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (NEVER_CACHE_HOSTS.some(h => url.hostname.endsWith(h))) return;
 
   const isPage = url.origin === self.location.origin && (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'));
 
