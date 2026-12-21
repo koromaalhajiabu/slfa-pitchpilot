@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.8 - Live Match Centre</title>
+  <title>PitchPilot Club Edition 4.9 - Dynamic Tactical Movement</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -886,6 +886,24 @@
     .live-match-rating strong { color:#dfeaf2; font-size:.57rem; }
     .live-match-rating small { color:#849aab; font-size:.48rem; }
     .live-match-rating select { min-height:1.8rem; padding:.2rem; }
+
+    /* Tactical movement: interpolate saved positions without interfering with direct dragging. */
+    .player-node { will-change: left, top; }
+    .player-node.is-playing .player-badge {
+      border-color: rgba(187, 247, 208, .96);
+      box-shadow: 0 0 0 3px rgba(39, 209, 127, .13), 0 10px 22px rgba(0, 0, 0, .38);
+      filter: saturate(1.08);
+    }
+    .player-node.is-playing .player-label {
+      border-color: rgba(39, 209, 127, .42);
+      background: rgba(2, 18, 14, .94);
+    }
+    .ball { will-change: left, top; }
+    @media (prefers-reduced-motion: reduce) {
+      .player-node, .ball { transition: none !important; }
+      .player-node .player-badge { transition: none !important; }
+    }
+
     @media(max-width:640px) {
       .live-match-scoreboard { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); padding:.58rem .38rem; }
       .live-match-team strong { font-size:1.3rem; }
@@ -907,6 +925,12 @@
   <script type="text/babel">
     const { useState, useRef, useEffect } = React;
     const { motion, AnimatePresence } = window.Motion;
+
+    const TACTICAL_MOTION_PROFILES = {
+      broadcast: { label: 'Broadcast smooth', duration: 860, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      tactical: { label: 'Tactical deliberate', duration: 1220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      quick: { label: 'Quick transitions', duration: 520, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+    };
 
     const FORMATIONS = {
       '4-3-3': [
@@ -1622,6 +1646,11 @@
       const [isRecording, setIsRecording] = useState(false);
       const [animationSteps, setAnimationSteps] = useState(() => readPitchPilotStorage('pitchpilot_elite_animation_steps', []));
       const [isPlaying, setIsPlaying] = useState(false);
+      const [isBoardDragging, setIsBoardDragging] = useState(false);
+      const [movementProfile, setMovementProfile] = useState(() => {
+        const saved = readPitchPilotStorage('pitchpilot_motion_profile', 'broadcast');
+        return Object.prototype.hasOwnProperty.call(TACTICAL_MOTION_PROFILES, saved) ? saved : 'broadcast';
+      });
       const [frameNote, setFrameNote] = useState('');
 
       const [activeWorkspaceTab, setActiveWorkspaceTab] = useState('squad');
@@ -1652,6 +1681,7 @@
 
       const [playbackIndex, setPlaybackIndex] = useState(0);
       const [playbackSpeed, setPlaybackSpeed] = useState(1);
+      const activeMovementProfile = TACTICAL_MOTION_PROFILES[movementProfile] || TACTICAL_MOTION_PROFILES.broadcast;
 
 
       const [lines, setLines] = useState(() => readPitchPilotStorage('pitchpilot_elite_tactical_lines', []));
@@ -1695,6 +1725,9 @@
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_animation_steps', animationSteps);
       }, [animationSteps]);
+      useEffect(() => {
+        writePitchPilotStorage('pitchpilot_motion_profile', movementProfile);
+      }, [movementProfile]);
 
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_tactical_lines', lines);
@@ -1760,7 +1793,7 @@
           if (Array.isArray(step.lines)) setLines(step.lines);
           if (step.note) setFrameNote(step.note);
         }
-        const delay = Math.max(250, 1000 / playbackSpeed);
+        const delay = Math.max(400, Math.round((activeMovementProfile.duration + 260) / playbackSpeed));
         const timer = window.setTimeout(() => {
           if (playbackIndex >= animationSteps.length - 1) {
             setIsPlaying(false);
@@ -1769,7 +1802,7 @@
           }
         }, delay);
         return () => window.clearTimeout(timer);
-      }, [isPlaying, playbackIndex, animationSteps, playbackSpeed]);
+      }, [isPlaying, playbackIndex, animationSteps, playbackSpeed, activeMovementProfile.duration]);
 
 
       useEffect(() => {
@@ -3107,6 +3140,8 @@
                 drag={!isDrawing}
                 dragConstraints={pitchRef}
                 dragMomentum={false}
+                onDragStart={() => { setIsPlaying(false); setIsBoardDragging(true); }}
+                onDragEnd={() => setIsBoardDragging(false)}
                 onDrag={(e, info) => {
                   const rect = pitchRef.current.getBoundingClientRect();
                   setBallPos({
@@ -3114,7 +3149,12 @@
                     y: Math.max(5, Math.min(95, ((info.point.y - rect.top) / rect.height) * 100))
                   });
                 }}
-                style={{ left: `${ballPos.x}%`, top: `${ballPos.y}%` }}
+                style={{
+                  left: `${ballPos.x}%`,
+                  top: `${ballPos.y}%`,
+                  transition: isBoardDragging ? 'none' : `left ${Math.round(activeMovementProfile.duration * 0.72)}ms ${activeMovementProfile.easing}, top ${Math.round(activeMovementProfile.duration * 0.72)}ms ${activeMovementProfile.easing}`,
+                  willChange: 'left, top'
+                }}
                 className="ball"
               >
                 <div className="ball-inner" />
@@ -3126,6 +3166,8 @@
                   drag={!isDrawing}
                   dragConstraints={pitchRef}
                   dragMomentum={false}
+                  onDragStart={() => { setIsPlaying(false); setIsBoardDragging(true); }}
+                  onDragEnd={() => setIsBoardDragging(false)}
                   onDrag={(e, info) => {
                     const rect = pitchRef.current.getBoundingClientRect();
                     const newX = Math.max(5, Math.min(95, ((info.point.x - rect.left) / rect.width) * 100));
@@ -3133,8 +3175,14 @@
                     setOpponentPlayers(opponentPlayers.map(p => p.id === player.id ? { ...p, x: newX, y: newY } : p));
                   }}
                   onClick={() => setSelectedPlayer(player)}
-                  style={{ left: `${player.x}%`, top: `${player.y}%` }}
-                  className="player-node"
+                  style={{
+                    left: `${player.x}%`,
+                    top: `${player.y}%`,
+                    transition: isBoardDragging ? 'none' : `left ${activeMovementProfile.duration}ms ${activeMovementProfile.easing}, top ${activeMovementProfile.duration}ms ${activeMovementProfile.easing}`,
+                    transitionDelay: isBoardDragging ? '0ms' : `${(Math.abs(Number(player.id) || 0) % 4) * 35}ms`,
+                    willChange: 'left, top'
+                  }}
+                  className={`player-node ${isPlaying ? 'is-playing' : ''}`}
                 >
                   <div className={`player-badge opponent ${selectedPlayer?.id === player.id ? 'selected' : ''}`}>
                     {player.number}
@@ -3149,6 +3197,8 @@
                   drag={!isDrawing}
                   dragConstraints={pitchRef}
                   dragMomentum={false}
+                  onDragStart={() => { setIsPlaying(false); setIsBoardDragging(true); }}
+                  onDragEnd={() => setIsBoardDragging(false)}
                   onDrag={(e, info) => {
                     const rect = pitchRef.current.getBoundingClientRect();
                     const newX = Math.max(5, Math.min(95, ((info.point.x - rect.left) / rect.width) * 100));
@@ -3156,8 +3206,14 @@
                     setPlayers(players.map(p => p.id === player.id ? { ...p, x: newX, y: newY } : p));
                   }}
                   onClick={() => setSelectedPlayer(player)}
-                  style={{ left: `${player.x}%`, top: `${player.y}%` }}
-                  className="player-node"
+                  style={{
+                    left: `${player.x}%`,
+                    top: `${player.y}%`,
+                    transition: isBoardDragging ? 'none' : `left ${activeMovementProfile.duration}ms ${activeMovementProfile.easing}, top ${activeMovementProfile.duration}ms ${activeMovementProfile.easing}`,
+                    transitionDelay: isBoardDragging ? '0ms' : `${(Math.abs(Number(player.id) || 0) % 4) * 35}ms`,
+                    willChange: 'left, top'
+                  }}
+                  className={`player-node ${isPlaying ? 'is-playing' : ''}`}
                 >
                   <div className={`player-badge ${selectedPlayer?.id === player.id ? 'selected' : ''}`}>
                     {isSafePitchPilotPhoto(player.photoDataUrl)
@@ -3173,7 +3229,7 @@
           <div className="sidebar">
             <div>
               <div className="sidebar-header">
-                <h2>PitchPilot <span className="pro-badge">Club Ops 4.2</span></h2>
+                <h2>PitchPilot <span className="pro-badge">Club Edition 4.9</span></h2>
               </div>
 
               <div className="tactical-brief">
@@ -3958,6 +4014,7 @@
                   </div>
                   <div className="elite-form-grid">
                     <div className="input-group"><label>Playback speed</label><select value={playbackSpeed} onChange={event => setPlaybackSpeed(Number(event.target.value))}><option value="0.5">0.5× slow</option><option value="1">1× normal</option><option value="1.5">1.5× fast</option><option value="2">2× fast</option></select></div>
+                    <div className="input-group"><label>Movement style</label><select value={movementProfile} onChange={event => setMovementProfile(event.target.value)}><option value="broadcast">Broadcast smooth</option><option value="tactical">Tactical deliberate</option><option value="quick">Quick transitions</option></select></div>
                     <div className="input-group"><label>Current frame</label><input readOnly value={animationSteps.length ? (playbackIndex + 1) + ' / ' + animationSteps.length : 'No frames saved'} /></div>
                   </div>
                   <div className="elite-frame-list">
