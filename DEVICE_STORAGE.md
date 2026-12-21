@@ -1,6 +1,14 @@
-# PitchPilot Club Edition 4.11 — device storage and club operations
+# PitchPilot Club Edition 4.12 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
+
+## Tactical Video Studio export
+
+The video exporter renders saved animation frames to a 1280×720 canvas at 30 frames per second. It interpolates player, opponent and ball positions between frames, draws pitch markings and tactical arrows, and uses locally available player photographs and club crest imagery. Existing recorded coach voice clips are decoded into audio buffers and scheduled into a Web Audio media-stream destination, then recorded together with the canvas stream using the browser MediaRecorder API.
+
+Video export is a local browser operation. The only inputs are the club's already saved local animation frames, image data and voice clips. PitchPilot does not upload audio/video, call a server-side encoder, or store a video in Supabase or another cloud database. After preview, the coach downloads the generated WebM or supported MP4 file to the device. The temporary preview URL is released when replaced or when the page closes; coaches should download files they want to keep.
+
+The video renderer supports 1280×720 output, 30 fps, Compact/Balanced/High bitrate presets, and an export duration limit of 15 minutes. Browser codec support, available memory, battery state and free storage can limit successful rendering on mobile devices. WebM is the preferred format for Android Chrome; MP4 is available only when the browser reports that it can record it. Coach voice recordings are mixed into the file's audio track and remain at their original recorded pace; the video movement speed setting affects the visual transition timing.
 
 ## Coach voice narration and microphone data
 

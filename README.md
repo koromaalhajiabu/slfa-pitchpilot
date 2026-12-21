@@ -1,6 +1,18 @@
-# PitchPilot Club Edition 4.11
+# PitchPilot Club Edition 4.12
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
+
+## 4.12 — Tactical Video Studio
+
+The Drill Animation Studio can now export the saved tactical sequence as a narrated video file directly on the club's device.
+
+- **Video renderer:** an HD 1280×720 tactical pitch composition includes player markers, available original player photographs, opposition, ball position, possession, directional arrows, captions, club/team title and frame timing.
+- **Coach voice soundtrack:** saved microphone clips are decoded locally and mixed into the video's audio track. Frame timing holds long enough for its voice instruction to finish.
+- **Video formats:** Automatic chooses a format reported by the browser; WebM is recommended for Chrome. MP4 is offered only where the browser reports support.
+- **Quality presets:** Compact, Balanced and High definition change the video recording bitrate.
+- **Preview and download:** review the rendered file in the browser and download a local copy.
+- **Processing boundary:** video is rendered on the current device using canvas capture, Web Audio and MediaRecorder. No video or audio is sent to a remote service.
+- **Practical limits:** exports are capped at 15 minutes per sequence. Device memory, available storage and browser codec support affect the maximum reliable output size. Exported files are downloaded by the browser and are not retained as cloud files.
 
 ## 4.11 — Coach voice narration
 
