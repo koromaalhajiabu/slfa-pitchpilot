@@ -1,6 +1,17 @@
-# PitchPilot Club Edition 4.10
+# PitchPilot Club Edition 4.11
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
+
+## 4.11 — Coach voice narration
+
+Drill frames can now carry the coach's own spoken instruction.
+
+- Record narration from the device microphone before saving each new tactical frame. The microphone is used only after the coach selects the voice-record button and grants browser permission.
+- A saved frame stores its audio clip beside the player positions, ball, possession and tactical routes. New frames cannot be saved without a recorded voice clip.
+- During drill playback, PitchPilot plays the frame's recorded voice and waits for the narration to finish before advancing to the next frame.
+- Older imported frames without a recorded clip use the device's speech voice to read the saved frame note when available.
+- Voice playback can be muted with the local playback setting. Audio clips are limited to 45 seconds and 4 MB each.
+- Audio data is part of the existing locally encrypted animation-step record and is included in tactical JSON export/import. It is not uploaded or synchronised.
 
 ## 4.10 — Ball-aware coach movement & tactical arrows
 

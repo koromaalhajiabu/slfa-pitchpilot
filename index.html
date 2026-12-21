@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.10 - Tactical Movement Studio</title>
+  <title>PitchPilot Club Edition 4.11 - Coach Voice Narration</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -114,6 +114,21 @@
     .pitch-drawing-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; overflow: visible; }
     .pitch.coach-drawing-mode { touch-action: none; cursor: crosshair; }
     .coach-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.32rem; margin:.45rem 0 .65rem; padding:.5rem; border:1px solid rgba(148,163,184,.2); border-radius:.7rem; background:rgba(5,16,28,.92); }
+    .coach-voice-panel { margin:.55rem 0 .75rem; padding:.7rem; border:1px solid rgba(167,139,250,.3); border-radius:.72rem; background:linear-gradient(145deg,rgba(39,28,65,.48),rgba(5,16,28,.92)); }
+    .coach-voice-head { display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
+    .coach-voice-head strong,.coach-voice-head span { display:block; }
+    .coach-voice-head strong { color:#f0eaff; font-size:.68rem; }
+    .coach-voice-head div>span { color:#a9a0c1; font-size:.55rem; margin-top:.14rem; }
+    .coach-voice-indicator { padding:.2rem .42rem; border:1px solid rgba(251,191,36,.42); border-radius:99px; color:#fcd34d; font-size:.48rem; font-weight:900; white-space:nowrap; }
+    .coach-voice-indicator.recording { border-color:rgba(248,113,113,.7); color:#fecaca; background:rgba(127,29,29,.35); animation:coachVoicePulse 1.15s infinite; }
+    .coach-voice-indicator.ready { border-color:rgba(74,222,128,.5); color:#86efac; background:rgba(20,83,45,.25); }
+    @keyframes coachVoicePulse { 50% { opacity:.55; } }
+    .coach-voice-status { color:#c4b5fd; font-size:.55rem; line-height:1.45; margin:.3rem 0; }
+    .coach-voice-preview { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; margin:.4rem 0; }
+    .coach-voice-preview audio { width:min(100%,20rem); height:2.2rem; }
+    .coach-voice-preview span,.coach-voice-hint { color:#879bb0; font-size:.5rem; }
+    .coach-voice-toggle { display:flex; align-items:center; gap:.4rem; margin:.35rem 0; color:#c9d8e5; font-size:.56rem; }
+    .coach-voice-toggle input { accent-color:#a78bfa; }
     .coach-tools-title { color:#dceaf5; font-size:.63rem; letter-spacing:.04em; text-transform:uppercase; margin-right:.2rem; }
     .coach-tool { min-height:2rem; padding:.34rem .55rem; border:1px solid rgba(148,163,184,.28); border-radius:.45rem; color:#d9e8f5; background:#142638; font:inherit; font-size:.61rem; font-weight:750; cursor:pointer; }
     .coach-tool:disabled { opacity:.4; cursor:not-allowed; }
@@ -1658,6 +1673,10 @@
       const [isClockRunning, setIsClockRunning] = useState(false);
 
       const [isRecording, setIsRecording] = useState(false);
+      const [isCoachVoiceRecording, setIsCoachVoiceRecording] = useState(false);
+      const [pendingCoachVoice, setPendingCoachVoice] = useState(null);
+      const [coachVoiceStatus, setCoachVoiceStatus] = useState('Record a voice instruction before saving each new drill frame.');
+      const [coachVoicePlaybackEnabled, setCoachVoicePlaybackEnabled] = useState(() => readPitchPilotStorage('pitchpilot_coach_voice_playback_enabled', true));
       const [animationSteps, setAnimationSteps] = useState(() => readPitchPilotStorage('pitchpilot_elite_animation_steps', []));
       const [isPlaying, setIsPlaying] = useState(false);
       const [isBoardDragging, setIsBoardDragging] = useState(false);
@@ -1703,6 +1722,12 @@
       const [currentLine, setCurrentLine] = useState(null);
 
       const pitchRef = useRef(null);
+      const coachVoiceRecorderRef = useRef(null);
+      const coachVoiceStreamRef = useRef(null);
+      const coachVoiceChunksRef = useRef([]);
+      const coachVoicePlaybackRef = useRef(null);
+      const coachVoiceMaxTimerRef = useRef(null);
+      const coachVoiceStartedAtRef = useRef(0);
 
       useEffect(() => {
         let cancelled = false;
@@ -1745,6 +1770,9 @@
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_animation_steps', animationSteps);
       }, [animationSteps]);
+      useEffect(() => {
+        writePitchPilotStorage('pitchpilot_coach_voice_playback_enabled', coachVoicePlaybackEnabled);
+      }, [coachVoicePlaybackEnabled]);
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_motion_profile', movementProfile);
       }, [movementProfile]);
@@ -1814,16 +1842,66 @@
           if (Array.isArray(step.lines)) setLines(step.lines);
           if (step.note) setFrameNote(step.note);
         }
+
         const delay = Math.max(400, Math.round((activeMovementProfile.duration + 260) / playbackSpeed));
-        const timer = window.setTimeout(() => {
-          if (playbackIndex >= animationSteps.length - 1) {
-            setIsPlaying(false);
-          } else {
-            setPlaybackIndex(index => index + 1);
+        let advanceTimer = null;
+        let cancelled = false;
+        let advanceQueued = false;
+        let frameAudio = null;
+        let frameSpeech = null;
+        const advance = () => {
+          if (cancelled || advanceQueued) return;
+          advanceQueued = true;
+          if (playbackIndex >= animationSteps.length - 1) setIsPlaying(false);
+          else setPlaybackIndex(index => index + 1);
+        };
+        const scheduleAfterNarration = startedAt => {
+          if (cancelled || advanceQueued) return;
+          const remaining = Math.max(0, delay - (Date.now() - startedAt));
+          advanceTimer = window.setTimeout(advance, remaining);
+        };
+
+        if (coachVoicePlaybackEnabled && step?.coachVoiceDataUrl) {
+          const narrationStartedAt = Date.now();
+          frameAudio = new Audio(step.coachVoiceDataUrl);
+          coachVoicePlaybackRef.current = frameAudio;
+          frameAudio.addEventListener('ended', () => scheduleAfterNarration(narrationStartedAt), { once: true });
+          frameAudio.addEventListener('error', () => {
+            advanceTimer = window.setTimeout(advance, delay);
+          }, { once: true });
+          frameAudio.play().catch(() => {
+            advanceTimer = window.setTimeout(advance, delay);
+          });
+        } else if (coachVoicePlaybackEnabled && step?.note && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+          const narrationStartedAt = Date.now();
+          frameSpeech = new SpeechSynthesisUtterance(step.note);
+          frameSpeech.rate = 0.96;
+          frameSpeech.pitch = 0.96;
+          frameSpeech.volume = 0.9;
+          frameSpeech.onend = () => scheduleAfterNarration(narrationStartedAt);
+          frameSpeech.onerror = () => {
+            advanceTimer = window.setTimeout(advance, delay);
+          };
+          window.speechSynthesis.speak(frameSpeech);
+        } else {
+          advanceTimer = window.setTimeout(advance, delay);
+        }
+
+        return () => {
+          cancelled = true;
+          if (advanceTimer) window.clearTimeout(advanceTimer);
+          if (frameAudio) {
+            frameAudio.pause();
+            frameAudio.removeAttribute('src');
+            if (coachVoicePlaybackRef.current === frameAudio) coachVoicePlaybackRef.current = null;
           }
-        }, delay);
-        return () => window.clearTimeout(timer);
-      }, [isPlaying, playbackIndex, animationSteps, playbackSpeed, activeMovementProfile.duration]);
+          if (frameSpeech && 'speechSynthesis' in window) {
+            frameSpeech.onend = null;
+            frameSpeech.onerror = null;
+            window.speechSynthesis.cancel();
+          }
+        };
+      }, [isPlaying, playbackIndex, animationSteps, playbackSpeed, activeMovementProfile.duration, coachVoicePlaybackEnabled]);
 
 
       useEffect(() => {
@@ -2875,16 +2953,123 @@
         reportWindow.document.close();
       };
 
+      const stopCoachVoiceRecording = () => {
+        const recorder = coachVoiceRecorderRef.current;
+        if (coachVoiceMaxTimerRef.current) {
+          window.clearTimeout(coachVoiceMaxTimerRef.current);
+          coachVoiceMaxTimerRef.current = null;
+        }
+        if (recorder && recorder.state === 'recording') recorder.stop();
+      };
+
+      const startCoachVoiceRecording = async () => {
+        if (isCoachVoiceRecording || coachVoiceRecorderRef.current?.state === 'recording') return;
+        if (pendingCoachVoice?.dataUrl) {
+          alert('A voice clip is already waiting for the next frame. Save or discard it before recording another.');
+          return;
+        }
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+          alert('Coach voice recording needs microphone access in a secure browser. Open PitchPilot over HTTPS in Chrome and allow microphone permission.');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            video: false
+          });
+          coachVoiceStreamRef.current = stream;
+          coachVoiceChunksRef.current = [];
+          coachVoiceStartedAtRef.current = Date.now();
+          const preferredType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']
+            .find(type => window.MediaRecorder.isTypeSupported?.(type));
+          const recorder = preferredType
+            ? new MediaRecorder(stream, { mimeType: preferredType, audioBitsPerSecond: 64000 })
+            : new MediaRecorder(stream, { audioBitsPerSecond: 64000 });
+          coachVoiceRecorderRef.current = recorder;
+          recorder.ondataavailable = event => {
+            if (event.data && event.data.size > 0) coachVoiceChunksRef.current.push(event.data);
+          };
+          recorder.onerror = event => {
+            setCoachVoiceStatus('Microphone recording failed. Check permission and try again.');
+            console.error('PitchPilot coach voice recording failed:', event.error || event);
+          };
+          recorder.onstop = () => {
+            const elapsed = Math.max(0, Date.now() - coachVoiceStartedAtRef.current);
+            const blob = new Blob(coachVoiceChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+            stream.getTracks().forEach(track => track.stop());
+            coachVoiceStreamRef.current = null;
+            coachVoiceRecorderRef.current = null;
+            setIsCoachVoiceRecording(false);
+            if (!blob.size) {
+              setCoachVoiceStatus('No audio was captured. Check the microphone and record again.');
+              return;
+            }
+            if (blob.size > 4 * 1024 * 1024) {
+              setCoachVoiceStatus('Voice clip is too large. Keep each instruction under 45 seconds and record again.');
+              alert('This voice clip is larger than 4 MB and was not attached. Record a shorter instruction.');
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const dataUrl = String(reader.result || '');
+              if (!dataUrl.startsWith('data:audio/')) {
+                setCoachVoiceStatus('The voice clip could not be prepared. Please record again.');
+                return;
+              }
+              setPendingCoachVoice({
+                dataUrl,
+                mimeType: blob.type || 'audio/webm',
+                durationMs: elapsed,
+                sizeBytes: blob.size
+              });
+              setCoachVoiceStatus('Coach voice ready. Save this frame to attach the narration.');
+            };
+            reader.onerror = () => setCoachVoiceStatus('Could not read the recorded voice clip. Please try again.');
+            reader.readAsDataURL(blob);
+          };
+          recorder.start(250);
+          setIsCoachVoiceRecording(true);
+          setCoachVoiceStatus('Recording coach voice. Speak the instruction for this frame.');
+          coachVoiceMaxTimerRef.current = window.setTimeout(stopCoachVoiceRecording, 45000);
+        } catch (error) {
+          console.error('PitchPilot microphone permission failed:', error);
+          setCoachVoiceStatus('Microphone permission was not granted.');
+          alert('PitchPilot could not access the microphone. Allow microphone access for this website in Chrome settings, then try again.');
+        }
+      };
+
+      const discardPendingCoachVoice = () => {
+        if (isCoachVoiceRecording) {
+          alert('Stop the microphone recording before discarding the voice clip.');
+          return;
+        }
+        setPendingCoachVoice(null);
+        setCoachVoiceStatus('Record a voice instruction before saving the next drill frame.');
+      };
+
       const recordStep = () => {
+        if (isCoachVoiceRecording) {
+          alert('Stop the coach voice recording before saving this frame.');
+          return;
+        }
+        if (!pendingCoachVoice?.dataUrl) {
+          alert('Record a short coach voice instruction before saving this frame. New drill frames are saved with narration.');
+          return;
+        }
         const stepData = {
           players: JSON.parse(JSON.stringify(players)),
           opponent: JSON.parse(JSON.stringify(opponentPlayers)),
           ball: { ...ballPos },
           ballCarrierId,
           note: frameNote,
+          coachVoiceDataUrl: pendingCoachVoice.dataUrl,
+          coachVoiceMimeType: pendingCoachVoice.mimeType,
+          coachVoiceDurationMs: pendingCoachVoice.durationMs,
           lines: JSON.parse(JSON.stringify(lines))
         };
-        setAnimationSteps([...animationSteps, stepData]);
+        setAnimationSteps(current => [...current, stepData]);
+        setPendingCoachVoice(null);
+        setCoachVoiceStatus('Voice narration saved with the drill frame.');
         setFrameNote('');
       };
 
@@ -2893,6 +3078,15 @@
         setPlaybackIndex(0);
         setIsPlaying(true);
       };
+
+      useEffect(() => {
+        return () => {
+          if (coachVoiceMaxTimerRef.current) window.clearTimeout(coachVoiceMaxTimerRef.current);
+          if (coachVoiceRecorderRef.current?.state === 'recording') coachVoiceRecorderRef.current.stop();
+          coachVoiceStreamRef.current?.getTracks().forEach(track => track.stop());
+          if (coachVoicePlaybackRef.current) coachVoicePlaybackRef.current.pause();
+        };
+      }, []);
 
       const exportSnapshot = async () => {
         if (!pitchRef.current) return;
@@ -3064,16 +3258,21 @@
           const updatedSelectedPlayer = nextPlayers.find(player => String(player.id) === String(routePlayer.id));
           if (updatedSelectedPlayer) setSelectedPlayer(updatedSelectedPlayer);
         }
-        if (isRecording) {
+        if (isRecording && pendingCoachVoice?.dataUrl && !isCoachVoiceRecording) {
           const nextStep = {
             players: JSON.parse(JSON.stringify(nextPlayers)),
             opponent: JSON.parse(JSON.stringify(opponentPlayers)),
             ball: { ...nextBall },
             ballCarrierId: nextCarrierId,
             note: frameNote || line.label,
+            coachVoiceDataUrl: pendingCoachVoice.dataUrl,
+            coachVoiceMimeType: pendingCoachVoice.mimeType,
+            coachVoiceDurationMs: pendingCoachVoice.durationMs,
             lines: JSON.parse(JSON.stringify(nextLines))
           };
           setAnimationSteps(current => [...current, nextStep]);
+          setPendingCoachVoice(null);
+          setCoachVoiceStatus('Voice narration saved with the drill frame.');
         }
         setCurrentLine(null);
       };
@@ -3226,7 +3425,7 @@
                 <button onClick={() => setIsRecording(!isRecording)} className={`btn ${isRecording ? 'btn-red-pulse' : 'btn-slate'}`}>
                   {isRecording ? 'Rec...' : 'Record'}
                 </button>
-                <button onClick={recordStep} disabled={!isRecording} className="btn btn-slfa">
+                <button onClick={recordStep} disabled={!isRecording || !pendingCoachVoice?.dataUrl || isCoachVoiceRecording} className="btn btn-slfa" title="Record a coach voice instruction before saving a frame">
                   Frm ({animationSteps.length})
                 </button>
                 <button onClick={playSequence} disabled={animationSteps.length === 0 || isPlaying} className="btn btn-blue">
@@ -3401,7 +3600,7 @@
           <div className="sidebar">
             <div>
               <div className="sidebar-header">
-                <h2>PitchPilot <span className="pro-badge">Club Edition 4.10</span></h2>
+                <h2>PitchPilot <span className="pro-badge">Club Edition 4.11</span></h2>
               </div>
 
               <div className="tactical-brief">
@@ -4178,9 +4377,37 @@
                 <section className="elite-panel" aria-label="Drill animation studio">
                   <div className="elite-panel-head"><div><h3>Drill animation studio</h3><p>Capture tactical frames, add coaching notes and replay the sequence.</p></div><span className="elite-count">{animationSteps.length} frames</span></div>
                   <div className="input-group"><label>Frame instruction</label><input value={frameNote} placeholder="e.g. Full-back overlaps as winger moves inside" onChange={event => setFrameNote(event.target.value)} /></div>
+                  <div className="coach-voice-panel">
+                    <div className="coach-voice-head">
+                      <div><strong>Coach voice-over</strong><span>Record a spoken instruction for the next tactical frame.</span></div>
+                      <span className={`coach-voice-indicator ${isCoachVoiceRecording ? 'recording' : pendingCoachVoice?.dataUrl ? 'ready' : ''}`}>
+                        {isCoachVoiceRecording ? 'MIC LIVE' : pendingCoachVoice?.dataUrl ? 'VOICE READY' : 'VOICE REQUIRED'}
+                      </span>
+                    </div>
+                    <div className="elite-drill-actions">
+                      <button type="button" className={`btn ${isCoachVoiceRecording ? 'btn-red-pulse' : 'btn-purple'}`}
+                        onClick={isCoachVoiceRecording ? stopCoachVoiceRecording : startCoachVoiceRecording}>
+                        {isCoachVoiceRecording ? 'Stop coach voice' : 'Record coach voice'}
+                      </button>
+                      <button type="button" className="btn btn-slate" onClick={discardPendingCoachVoice} disabled={!pendingCoachVoice?.dataUrl || isCoachVoiceRecording}>Discard voice</button>
+                      <button type="button" className="btn btn-slfa" onClick={recordStep} disabled={!pendingCoachVoice?.dataUrl || isCoachVoiceRecording}>Save narrated frame</button>
+                    </div>
+                    <p className="coach-voice-status" aria-live="polite">{coachVoiceStatus}</p>
+                    {pendingCoachVoice?.dataUrl && (
+                      <div className="coach-voice-preview">
+                        <audio controls preload="metadata" src={pendingCoachVoice.dataUrl}>Your browser does not support audio playback.</audio>
+                        <span>{Math.max(1, Math.round((pendingCoachVoice.durationMs || 0) / 1000))} sec · recorded on this device</span>
+                      </div>
+                    )}
+                    <label className="coach-voice-toggle">
+                      <input type="checkbox" checked={coachVoicePlaybackEnabled} onChange={event => setCoachVoicePlaybackEnabled(event.target.checked)} />
+                      Play coach voice during drill playback
+                    </label>
+                    <p className="coach-voice-hint">Microphone audio is attached to the saved frame and stored with this club's encrypted local drill data. Each clip is limited to 45 seconds and 4 MB.</p>
+                  </div>
                   <div className="elite-drill-actions">
                     <button type="button" className={`btn ${isRecording ? 'btn-red-pulse' : 'btn-slate'}`} onClick={() => setIsRecording(!isRecording)}>{isRecording ? 'Stop recording' : 'Record drill'}</button>
-                    <button type="button" className="btn btn-slfa" onClick={recordStep}>Save frame</button>
+                    <button type="button" className="btn btn-slfa" onClick={recordStep} disabled={!pendingCoachVoice?.dataUrl || isCoachVoiceRecording}>Save frame</button>
                     <button type="button" className="btn btn-blue" disabled={!animationSteps.length} onClick={playSequence}>{isPlaying ? 'Restart playback' : 'Play sequence'}</button>
                     <button type="button" className="btn btn-slate" disabled={!isPlaying} onClick={() => setIsPlaying(false)}>Pause</button>
                   </div>
