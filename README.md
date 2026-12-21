@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.7
+# PitchPilot Club Edition 4.8
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
@@ -21,6 +21,19 @@ Changing a player's name, shirt number, position, availability or statistics pre
 
 Use photographs only where the club has the appropriate permission. Images remain on the local device and may increase storage usage.
 
+
+## 4.8 — Live Match Operations & Performance Centre
+
+- Each fixture can have its own live match session, with a resumable clock, first-half / second-half state and start, pause, half-time and full-time controls.
+- The live event timeline records goals, own goals, penalties, shots, corners, fouls, offsides, saves, cards, substitutions, tactical changes and other coach-entered events. Event minutes can be entered manually or taken from the match clock.
+- Substitutions are recorded against the fixture. PitchPilot derives the live match XI from the saved starting XI and the substitution timeline, so correcting or removing a substitution does not overwrite the club's underlying player profiles or original photographs.
+- Live score and event totals are calculated from the fixture's event timeline. At full-time, the event-derived result is saved once to the existing fixture record using the club's perspective (club goals / opponent goals).
+- The season dashboard continues to count the fixture record once. Goal events do not create an additional played fixture or independently increment the season result.
+- Player ratings (1–10), man-of-the-match selection and post-match coaching notes are saved separately for each fixture.
+- A print-ready post-match report combines the score, fixture details, event timeline, player ratings and coach notes. Events can be corrected or removed after full-time; the saved fixture score is recalculated from the remaining goal events.
+- All live match sessions, events, ratings and notes use the active encrypted device workspace. No Supabase, hosted database or automatic cross-device sync is introduced.
+
+Live statistics are derived from events that club staff actually record. The clock and report are local operational tools, not an official match clock, referee record, automated tracking system or competition data feed. Clubs should verify scores and events before submitting official reports.
 
 ## 4.7 — Matchday Command Centre
 
