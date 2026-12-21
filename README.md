@@ -1,7 +1,27 @@
-# PitchPilot Club Edition 4.13
+# PitchPilot Club Edition 4.14
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
+## 4.14 — Elite Player Performance & Development Intelligence Studio
+
+- Record coach assessments for each squad player across technical execution, tactical understanding, physical contribution, focus/decision-making, and teamwork/communication. The overall score is the average of these five coach-entered dimensions.
+- Link assessments to existing player-specific match footage evidence. Footage Review can assign a player to a tagged event, tactical annotation or written observation; the development studio shows those timestamp references.
+- Build an individual development plan with an objective, focus area, practical exercise, priority, responsible coach and target review date.
+- Send a development objective to the existing Training Planner as an individual session. The attendance register limits that session to the target player.
+- Review assessment history, score movement and development-goal status; generate an individual player report.
+- Assessments and plans are saved separately in the club workspace. Existing player IDs, photographs, profile fields, match records and earlier development notes remain intact.
+
+## 4.14 — Attendance register improvements
+
+- Quick actions to mark remaining unmarked players present, mark everyone present/absent or clear a session. Bulk overwrites require confirmation.
+- Optional notes for lateness, absence reasons and coach observations.
+- Search by player name/shirt number and filter by attendance status.
+- Session summaries for Present, Late, Absent, Excused and Unmarked. Attendance rate = (Present + Late) / (Present + Late + Absent); Excused and Unmarked are excluded.
+- Player-by-player participation history across recorded sessions.
+- Export registers as CSV or print/save as PDF. Individual development sessions show only the linked player.
+- Existing attendance records remain compatible; notes are optional additions.
+
+New development and attendance data stays in the active club's encrypted device workspace. No cloud database, sync or remote player tracking is introduced.
 ## 4.13 — Elite Match Footage Analysis & Tactical Review Studio
 
 Coaches can import match footage from the current device and create a timestamp-linked review project.

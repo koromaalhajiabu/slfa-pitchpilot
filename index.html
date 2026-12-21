@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.13 - Elite Match Footage Review</title>
+  <title>PitchPilot Club Edition 4.14 - Player Performance & Development</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -996,6 +996,64 @@
     .footage-review-label{color:#8ea8bd;font-size:.53rem}
     @media(max-width:600px){.footage-review-grid,.footage-review-mini-grid{grid-template-columns:1fr}.footage-review-tag-row,.footage-review-project-row{grid-template-columns:1fr}.footage-review-player video{max-height:25rem}}
 
+  
+    .development-studio,.attendance-studio{display:grid;gap:.85rem}
+    .development-privacy-note,.attendance-rate-note{padding:.62rem .72rem;border:1px solid rgba(39,209,127,.2);border-radius:.62rem;background:rgba(7,40,29,.28);color:#a5c7b6;font-size:.58rem;line-height:1.5}
+    .development-player-header{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.7rem;border:1px solid rgba(148,163,184,.17);border-radius:.7rem;background:rgba(3,12,22,.45)}
+    .development-player-photo{width:3.4rem;height:3.4rem;overflow:hidden;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(39,209,127,.4);background:#153448;color:#e4f4fc;font-weight:900}
+    .development-player-photo img{width:100%;height:100%;object-fit:cover}
+    .development-player-photo+div{flex:1 1 auto;min-width:9rem}
+    .development-player-header strong,.development-player-header span{display:block}
+    .development-player-header strong{color:#f0f7fb;font-size:.78rem}
+    .development-player-header span{color:#92a9bb;font-size:.55rem;margin-top:.12rem}
+    .development-section{padding:.8rem;border:1px solid rgba(148,163,184,.17);border-radius:.78rem;background:rgba(3,12,22,.38)}
+    .development-rating-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+    .development-rating-grid .input-group{min-width:0}
+    .development-form-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+    .development-form-footer span{color:#8fa6b9;font-size:.55rem}
+    .development-record{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;padding:.6rem;border:1px solid rgba(148,163,184,.16);border-radius:.58rem;background:rgba(12,28,41,.65)}
+    .development-record>div:first-child{min-width:0}
+    .development-record strong,.development-record span{display:block}
+    .development-record strong{color:#e2f2fa;font-size:.62rem}
+    .development-record span{color:#91a7b8;font-size:.51rem;line-height:1.5;margin-top:.18rem}
+    .development-record p{color:#bdceda;font-size:.57rem;white-space:pre-wrap;margin-top:.28rem;line-height:1.45}
+    .development-trend{flex:0 0 auto;padding:.25rem .4rem;border-radius:.4rem;background:rgba(148,163,184,.1);color:#a9bac8;font-size:.48rem;font-weight:900}
+    .development-trend.up{color:#86efac;background:rgba(22,101,52,.22)}
+    .development-trend.down{color:#fca5a5;background:rgba(127,29,29,.2)}
+    .development-goal-list{display:grid;gap:.45rem;margin-top:.7rem}
+    .development-goal-card{padding:.65rem;border:1px solid rgba(148,163,184,.18);border-radius:.62rem;background:rgba(12,28,41,.66)}
+    .development-goal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.55rem}
+    .development-goal-head strong,.development-goal-head span{display:block}
+    .development-goal-head strong{color:#e5f4fb;font-size:.64rem}
+    .development-goal-head span{color:#91a7b8;font-size:.51rem;margin-top:.18rem}
+    .development-goal-head select{max-width:9rem;min-height:1.9rem}
+    .development-goal-card p{color:#c4d3de;font-size:.58rem;line-height:1.5;margin:.45rem 0}
+    .attendance-session-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;padding:.65rem .75rem;border:1px solid rgba(148,163,184,.18);border-radius:.65rem;background:rgba(4,18,29,.58)}
+    .attendance-session-summary strong,.attendance-session-summary span{display:block}
+    .attendance-session-summary strong{color:#e7f4fa;font-size:.68rem}
+    .attendance-session-summary span{color:#91a7b8;font-size:.53rem;margin-top:.18rem}
+    .attendance-actions{display:flex;flex-wrap:wrap;gap:.38rem}
+    .attendance-filter-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+    .attendance-filter-row .input-group{min-width:0}
+    .attendance-filter-row input,.attendance-filter-row select{width:100%}
+    .attendance-list{display:grid;gap:.38rem}
+    .attendance-player-row{display:grid;grid-template-columns:2.2rem minmax(8rem,.8fr) minmax(12rem,1.4fr);align-items:center;gap:.5rem;padding:.48rem;border:1px solid rgba(148,163,184,.16);border-radius:.6rem;background:rgba(3,12,22,.42)}
+    .attendance-player-photo{width:2rem;height:2rem;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:1px solid rgba(148,163,184,.25);background:#17344b;color:#e4f3fa;font-size:.62rem;font-weight:850}
+    .attendance-player-photo img{width:100%;height:100%;object-fit:cover}
+    .attendance-player-info{min-width:0}
+    .attendance-player-info strong,.attendance-player-info span{display:block;overflow-wrap:anywhere}
+    .attendance-player-info strong{color:#e2edf5;font-size:.6rem}
+    .attendance-player-info span{color:#8fa5b8;font-size:.5rem;margin-top:.12rem}
+    .attendance-player-controls{display:grid;grid-template-columns:minmax(6rem,.7fr) minmax(8rem,1.3fr);gap:.35rem;min-width:0}
+    .attendance-player-controls select,.attendance-player-controls input{width:100%;min-width:0;min-height:2rem}
+    .attendance-player-history{padding:.7rem;border:1px solid rgba(148,163,184,.16);border-radius:.7rem;background:rgba(3,12,22,.32)}
+    .attendance-history-table-wrap{width:100%;overflow-x:auto}
+    .attendance-history-table{width:100%;border-collapse:collapse;min-width:38rem}
+    .attendance-history-table th,.attendance-history-table td{padding:.48rem .42rem;text-align:left;border-bottom:1px solid rgba(148,163,184,.14);color:#adc0ce;font-size:.54rem;white-space:nowrap}
+    .attendance-history-table th{color:#83d6ad;font-size:.5rem;text-transform:uppercase;letter-spacing:.04em}
+    .attendance-history-table td strong{color:#e1edf5;font-size:.55rem}
+    @media(max-width:650px){.development-rating-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.attendance-player-row{grid-template-columns:2rem minmax(0,1fr)}.attendance-player-controls{grid-column:1/-1;grid-template-columns:minmax(6rem,.65fr) minmax(0,1.35fr)}.attendance-filter-row{grid-template-columns:1fr}.development-player-header{align-items:flex-start}}
+
   </style>
 </head>
 <body>
@@ -1757,6 +1815,16 @@
       }));
       const [analysisNotes, setAnalysisNotes] = useState(() => readPitchPilotStorage('pitchpilot_elite_analysis_notes', ''));
 
+      const [developmentSelectedPlayerId,setDevelopmentSelectedPlayerId]=useState(()=>String(players[0]?.id||''));
+      const [playerPerformanceAssessments,setPlayerPerformanceAssessments]=useState(()=>readPitchPilotStorage('pitchpilot_player_performance_assessments',[]));
+      const [playerDevelopmentGoals,setPlayerDevelopmentGoals]=useState(()=>readPitchPilotStorage('pitchpilot_player_development_goals',[]));
+      const [developmentAssessmentDraft,setDevelopmentAssessmentDraft]=useState({date:new Date().toISOString().slice(0,10),technical:6,tactical:6,physical:6,mental:6,teamwork:6,note:''});
+      const [developmentGoalDraft,setDevelopmentGoalDraft]=useState({title:'',focusArea:'Technical',exercise:'',targetDate:new Date().toISOString().slice(0,10),coach:'',priority:'Medium'});
+      const [developmentEvidenceChoice,setDevelopmentEvidenceChoice]=useState('');
+      const [attendanceSearch,setAttendanceSearch]=useState('');
+      const [attendanceStatusFilter,setAttendanceStatusFilter]=useState('All');
+
+
       const [videoReviewProjects, setVideoReviewProjects] = useState(() => readPitchPilotStorage('pitchpilot_match_footage_reviews', []));
       const [reviewSelectedProjectId, setReviewSelectedProjectId] = useState('');
       const [reviewWorkspaceId, setReviewWorkspaceId] = useState(() => getActiveDeviceWorkspaceId());
@@ -1776,6 +1844,10 @@
       const [reviewCommentaryNote, setReviewCommentaryNote] = useState('');
       const [reviewCommentaryRecording, setReviewCommentaryRecording] = useState(false);
       const [reviewCommentaryStatus, setReviewCommentaryStatus] = useState('Voice notes are recorded locally and attached to the current timestamp.');
+      const [reviewEventPlayerId,setReviewEventPlayerId]=useState('');
+      const [reviewAnnotationPlayerId,setReviewAnnotationPlayerId]=useState('');
+      const [reviewNotePlayerId,setReviewNotePlayerId]=useState('');
+      const [reviewPendingSeek,setReviewPendingSeek]=useState(null);
       const reviewVideoRef = useRef(null);
       const reviewOverlayRef = useRef(null);
       const reviewAnnotationStartRef = useRef(null);
@@ -1825,12 +1897,14 @@
       };
       const addReviewEvent = () => {
         if (!videoReviewProject || !reviewVideoUrl) return;
-        const item = { id:'event-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), time:Number(reviewVideoRef.current?.currentTime || reviewCurrentTime), type:reviewEventType, note:reviewEventNote.trim() };
+        const linkedPlayer=players.find(player=>String(player.id)===String(reviewEventPlayerId));
+        const item = { id:'event-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), time:Number(reviewVideoRef.current?.currentTime || reviewCurrentTime), type:reviewEventType, note:reviewEventNote.trim(), playerId:linkedPlayer?.id||'', playerName:linkedPlayer?.name||'' };
         patchActiveReviewProject({ events:[...(videoReviewProject.events || []), item] }); setReviewEventNote('');
       };
       const addReviewNote = () => {
         if (!videoReviewProject || !reviewNoteDraft.trim()) return;
-        const item = { id:'note-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), time:Number(reviewVideoRef.current?.currentTime || reviewCurrentTime), text:reviewNoteDraft.trim() };
+        const linkedPlayer=players.find(player=>String(player.id)===String(reviewNotePlayerId));
+        const item = { id:'note-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), time:Number(reviewVideoRef.current?.currentTime || reviewCurrentTime), text:reviewNoteDraft.trim(), playerId:linkedPlayer?.id||'', playerName:linkedPlayer?.name||'' };
         patchActiveReviewProject({ notes:[...(videoReviewProject.notes || []), item] }); setReviewNoteDraft('');
       };
       const reviewPointFromPointer = event => {
@@ -1854,7 +1928,8 @@
       const finishReviewAnnotation = event => {
         if(!reviewAnnotationStartRef.current || !videoReviewProject)return;
         const point=reviewPointFromPointer(event)||reviewAnnotationStartRef.current, start=reviewAnnotationStartRef.current;
-        const item={id:'annotation-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),time:Number(reviewVideoRef.current?.currentTime||reviewCurrentTime),kind:reviewAnnotationTool,x1:start.x,y1:start.y,x2:point.x,y2:point.y,label:reviewAnnotationLabel.trim()};
+        const linkedPlayer=players.find(player=>String(player.id)===String(reviewAnnotationPlayerId));
+        const item={id:'annotation-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),time:Number(reviewVideoRef.current?.currentTime||reviewCurrentTime),kind:reviewAnnotationTool,x1:start.x,y1:start.y,x2:point.x,y2:point.y,label:reviewAnnotationLabel.trim(),playerId:linkedPlayer?.id||'',playerName:linkedPlayer?.name||''};
         patchActiveReviewProject({annotations:[...(videoReviewProject.annotations||[]),item]});
         reviewAnnotationStartRef.current=null;setReviewDraftAnnotation(null);
       };
@@ -2030,6 +2105,8 @@
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_analysis_notes', analysisNotes);
       }, [analysisNotes]);
+      useEffect(()=>{writePitchPilotStorage('pitchpilot_player_performance_assessments',playerPerformanceAssessments);},[playerPerformanceAssessments]);
+      useEffect(()=>{writePitchPilotStorage('pitchpilot_player_development_goals',playerDevelopmentGoals);},[playerDevelopmentGoals]);
 
 
       useEffect(() => {
@@ -3024,22 +3101,68 @@
         if (!session || !window.confirm('Delete this training session and its attendance records?')) return;
         setTrainingSessions(current => current.filter(item => item.id !== id));
         setAttendanceRecords(current => current.filter(item => item.sessionId !== id));
+        setPlayerDevelopmentGoals(current=>current.map(goal=>goal.trainingSessionId===id?{...goal,trainingSessionId:'',updatedAt:new Date().toISOString()}:goal));
         if (attendanceSessionId === id) setAttendanceSessionId('');
       };
 
-      const getAttendanceStatus = (sessionId, playerId) =>
-        attendanceRecords.find(item => item.sessionId === sessionId && String(item.playerId) === String(playerId))?.status || 'Unmarked';
 
-      const setPlayerAttendance = (sessionId, playerId, status) => {
-        setAttendanceRecords(current => {
-          const existing = current.find(item => item.sessionId === sessionId && String(item.playerId) === String(playerId));
-          if (existing) return current.map(item =>
-            item.sessionId === sessionId && String(item.playerId) === String(playerId)
-              ? { ...item, status, updatedAt: new Date().toISOString() } : item);
-          return [...current, { sessionId, playerId, status, updatedAt: new Date().toISOString() }];
+      const getAttendanceStatus=(sessionId,playerId)=>attendanceRecords.find(item=>item.sessionId===sessionId&&String(item.playerId)===String(playerId))?.status||'Unmarked';
+      const setPlayerAttendance=(sessionId,playerId,status,note)=>{
+        setAttendanceRecords(current=>{
+          const existing=current.find(item=>item.sessionId===sessionId&&String(item.playerId)===String(playerId));
+          if(existing)return current.map(item=>item.sessionId===sessionId&&String(item.playerId)===String(playerId)?{...item,status,...(note===undefined?{}:{note}),updatedAt:new Date().toISOString()}:item);
+          return [...current,{sessionId,playerId,status,...(note===undefined?{}:{note}),updatedAt:new Date().toISOString()}];
         });
       };
-
+      const bulkSetSessionAttendance=(session,status,onlyUnmarked=false)=>{
+        if(!session)return;
+        const roster=session.targetPlayerId?players.filter(player=>String(player.id)===String(session.targetPlayerId)):players;
+        if(!roster.length)return;
+        const message=onlyUnmarked?'Mark all remaining unmarked players Present?':status==='Unmarked'?'Clear attendance marks for this session?':'Set this status for every player? Existing marks will be overwritten.';
+        if(!window.confirm(message))return;
+        const playerIds=new Set(roster.map(player=>String(player.id)));
+        setAttendanceRecords(current=>{
+          const now=new Date().toISOString();
+          if(status==='Unmarked'&&!onlyUnmarked)return current.filter(item=>item.sessionId!==session.id||!playerIds.has(String(item.playerId)));
+          const byPlayer=new Map(current.filter(item=>item.sessionId===session.id).map(item=>[String(item.playerId),item]));
+          roster.forEach(player=>{
+            const key=String(player.id),existing=byPlayer.get(key);
+            if(onlyUnmarked&&existing?.status&&existing.status!=='Unmarked')return;
+            byPlayer.set(key,{...(existing||{}),sessionId:session.id,playerId:player.id,status,updatedAt:now});
+          });
+          const retained=current.filter(item=>item.sessionId!==session.id||!playerIds.has(String(item.playerId)));
+          return [...retained,...Array.from(byPlayer.values()).filter(item=>playerIds.has(String(item.playerId)))];
+        });
+      };
+      const exportAttendanceCSV=session=>{
+        if(!session)return;
+        const roster=session.targetPlayerId?players.filter(player=>String(player.id)===String(session.targetPlayerId)):players;
+        const cell=value=>'"'+String(value==null?'':value).replace(/"/g,'""')+'"';
+        const rows=[['Session date','Session','Coach','Player number','Player name','Position','Status','Attendance note'],...roster.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map(player=>{
+          const record=attendanceRecords.find(item=>item.sessionId===session.id&&String(item.playerId)===String(player.id));
+          return [session.date,session.theme,session.coach,player.number,player.name,player.role||'Player',record?.status||'Unmarked',record?.note||''];
+        })];
+        const blob=new Blob([rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'});
+        const url=URL.createObjectURL(blob),link=document.createElement('a');
+        link.href=url;link.download='pitchpilot-attendance-'+(session.date||'session')+'.csv';document.body.appendChild(link);link.click();link.remove();
+        window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+      };
+      const printAttendanceRegister=session=>{
+        if(!session)return;
+        const roster=session.targetPlayerId?players.filter(player=>String(player.id)===String(session.targetPlayerId)):players;
+        const popup=window.open('','_blank');if(!popup){window.alert('Allow pop-ups for PitchPilot to open the attendance report.');return;}
+        const safe=escapePitchPilotHTML;
+        const rows=roster.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map((player,i)=>{
+          const record=attendanceRecords.find(item=>item.sessionId===session.id&&String(item.playerId)===String(player.id));
+          return '<tr><td>'+(i+1)+'</td><td>#'+safe(player.number)+'</td><td>'+safe(player.name)+'</td><td>'+safe(player.role||'Player')+'</td><td>'+safe(record?.status||'Unmarked')+'</td><td>'+safe(record?.note||'—')+'</td></tr>';
+        }).join('');
+        const counts=['Present','Late','Absent','Excused','Unmarked'].map(status=>({status,count:roster.filter(player=>(attendanceRecords.find(item=>item.sessionId===session.id&&String(item.playerId)===String(player.id))?.status||'Unmarked')===status).length}));
+        const present=counts.find(item=>item.status==='Present').count,late=counts.find(item=>item.status==='Late').count,absent=counts.find(item=>item.status==='Absent').count;
+        const denominator=present+late+absent,rate=denominator?Math.round(((present+late)/denominator)*100):0;
+        popup.document.open();
+        popup.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Training Attendance Register</title><style>body{font:13px/1.45 Arial,sans-serif;color:#172536;margin:30px}header{border-bottom:3px solid #087847;padding-bottom:14px;margin-bottom:18px}h1{margin:0;font-size:23px}p{margin:5px 0;color:#536477}.summary{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.summary span{padding:8px 10px;border:1px solid #dce4ec;border-radius:5px}table{width:100%;border-collapse:collapse}th,td{padding:8px 7px;text-align:left;vertical-align:top;border-bottom:1px solid #dce4ec;font-size:11px}th{background:#edf5f1}.notice{margin-top:20px;color:#64748b;font-size:10px}@media print{body{margin:12mm}}</style></head><body><header><h1>'+safe(activeDeviceWorkspace?.clubName||'Club')+' · '+safe(activeDeviceWorkspace?.teamName||'Team')+'</h1><p>Training attendance · '+safe(session.theme)+'</p><p><b>Date:</b> '+safe(session.date)+' · <b>Time:</b> '+safe(session.time||'—')+' · <b>Coach:</b> '+safe(session.coach||'Not assigned')+'</p><p><b>Venue:</b> '+safe(session.venue||'Not recorded')+' · <b>Duration:</b> '+safe(session.duration||'—')+' minutes</p></header><div class="summary">'+counts.map(item=>'<span><b>'+item.status+':</b> '+item.count+'</span>').join('')+'<span><b>Rate:</b> '+rate+'%</span></div><table><thead><tr><th>No.</th><th>Shirt</th><th>Player</th><th>Position</th><th>Status</th><th>Note / reason</th></tr></thead><tbody>'+rows+'</tbody></table><p class="notice">Excused and unmarked players are excluded from the attendance-rate denominator. Verify this club-entered register before official reporting.</p><script>window.onload=function(){window.focus();window.print();};<\\/script></body></html>');
+        popup.document.close();
+      };
       const openFixtureInAnalysis = fixture => {
         const isHome = fixture.homeAway !== 'Away';
         setMatchInfo(current => ({
@@ -4069,6 +4192,63 @@
         setCurrentLine(null);
       };
 
+
+      const getPlayerFootageEvidence=playerId=>videoReviewProjects.flatMap(project=>[
+        ...(project.events||[]).filter(item=>String(item.playerId||'')===String(playerId)).map(item=>({evidenceId:project.id+'::'+item.id,projectId:project.id,projectTitle:project.title||project.fileName||'Match review',fileName:project.fileName||'',itemId:item.id,time:Number(item.time)||0,type:'Match event',label:item.type||'Event',detail:item.note||''})),
+        ...(project.annotations||[]).filter(item=>String(item.playerId||'')===String(playerId)).map(item=>({evidenceId:project.id+'::'+item.id,projectId:project.id,projectTitle:project.title||project.fileName||'Match review',fileName:project.fileName||'',itemId:item.id,time:Number(item.time)||0,type:'Tactical annotation',label:item.kind||'Annotation',detail:item.label||''})),
+        ...(project.notes||[]).filter(item=>String(item.playerId||'')===String(playerId)).map(item=>({evidenceId:project.id+'::'+item.id,projectId:project.id,projectTitle:project.title||project.fileName||'Match review',fileName:project.fileName||'',itemId:item.id,time:Number(item.time)||0,type:'Coach observation',label:'Review note',detail:item.text||''}))
+      ]).sort((a,b)=>b.time-a.time);
+      const openPlayerFootageEvidence=evidence=>{
+        if(!evidence)return;
+        setReviewSelectedProjectId(evidence.projectId);setReviewFile(null);setReviewPendingSeek(Number(evidence.time)||0);setActiveWorkspaceTab('footage');
+      };
+      const addPlayerPerformanceAssessment=event=>{
+        event.preventDefault();
+        const player=players.find(item=>String(item.id)===String(developmentSelectedPlayerId));
+        if(!player){window.alert('Select a squad player before saving an assessment.');return;}
+        const dimensions=['technical','tactical','physical','mental','teamwork'],ratings={};
+        dimensions.forEach(key=>{ratings[key]=Math.max(1,Math.min(10,Number(developmentAssessmentDraft[key])||1));});
+        const overall=Math.round(dimensions.reduce((sum,key)=>sum+ratings[key],0)/dimensions.length*10)/10;
+        const evidence=getPlayerFootageEvidence(player.id).find(item=>item.evidenceId===developmentEvidenceChoice);
+        const record={id:'assessment-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),playerId:player.id,date:developmentAssessmentDraft.date||new Date().toISOString().slice(0,10),ratings,overall,note:(developmentAssessmentDraft.note||'').trim(),evidence:evidence?{projectId:evidence.projectId,itemId:evidence.itemId,time:evidence.time,type:evidence.type,label:evidence.label,fileName:evidence.fileName}:null,createdAt:new Date().toISOString()};
+        setPlayerPerformanceAssessments(current=>[...current,record]);setDevelopmentAssessmentDraft(current=>({...current,note:''}));setDevelopmentEvidenceChoice('');
+      };
+      const addPlayerDevelopmentGoal=event=>{
+        event.preventDefault();
+        const player=players.find(item=>String(item.id)===String(developmentSelectedPlayerId));
+        if(!player||!developmentGoalDraft.title.trim()||!developmentGoalDraft.exercise.trim())return;
+        const goal={id:'development-goal-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),playerId:player.id,title:developmentGoalDraft.title.trim(),focusArea:developmentGoalDraft.focusArea,exercise:developmentGoalDraft.exercise.trim(),targetDate:developmentGoalDraft.targetDate||'',coach:developmentGoalDraft.coach.trim(),priority:developmentGoalDraft.priority,status:'Not started',trainingSessionId:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+        setPlayerDevelopmentGoals(current=>[...current,goal]);setDevelopmentGoalDraft(current=>({...current,title:'',exercise:''}));
+      };
+      const updatePlayerDevelopmentGoal=(goalId,patch)=>setPlayerDevelopmentGoals(current=>current.map(goal=>goal.id===goalId?{...goal,...patch,updatedAt:new Date().toISOString()}:goal));
+      const scheduleDevelopmentGoal=goal=>{
+        if(!goal)return;
+        const player=players.find(item=>String(item.id)===String(goal.playerId));if(!player)return;
+        if(goal.trainingSessionId&&trainingSessions.some(session=>session.id===goal.trainingSessionId)){setAttendanceSessionId(goal.trainingSessionId);setActiveWorkspaceTab('attendance');return;}
+        const session={id:'training-development-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),date:goal.targetDate||new Date().toISOString().slice(0,10),time:'16:00',theme:'Player development · '+(goal.focusArea||'Individual focus'),duration:60,venue:'',coach:goal.coach||'',objective:'Individual development target for #'+player.number+' '+player.name+'.\nGoal: '+goal.title+'\nPractice: '+goal.exercise+'\nReview the outcome against the development plan.',status:'Planned',targetPlayerId:player.id,developmentGoalId:goal.id,createdAt:new Date().toISOString()};
+        setTrainingSessions(current=>[...current,session].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')));
+        updatePlayerDevelopmentGoal(goal.id,{trainingSessionId:session.id});setAttendanceSessionId(session.id);setActiveWorkspaceTab('attendance');
+      };
+      const printPlayerDevelopmentReport=()=>{
+        const player=players.find(item=>String(item.id)===String(developmentSelectedPlayerId));
+        if(!player){window.alert('Select a player to generate their development report.');return;}
+        const popup=window.open('','_blank');if(!popup){window.alert('Allow pop-ups for PitchPilot to open the player report.');return;}
+        const safe=escapePitchPilotHTML;
+        const assessments=playerPerformanceAssessments.filter(item=>String(item.playerId)===String(player.id)).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+        const goals=playerDevelopmentGoals.filter(item=>String(item.playerId)===String(player.id)),evidence=getPlayerFootageEvidence(player.id);
+        const assessmentRows=assessments.map(item=>'<tr><td>'+safe(item.date)+'</td><td>'+safe(item.overall)+'/10</td><td>'+['technical','tactical','physical','mental','teamwork'].map(key=>key+': '+safe(item.ratings?.[key]??'—')).join(' · ')+'</td><td>'+safe(item.note||'—')+'</td></tr>').join('')||'<tr><td colspan="4">No assessments recorded.</td></tr>';
+        const goalRows=goals.map(item=>'<tr><td>'+safe(item.title)+'</td><td>'+safe(item.focusArea)+'</td><td>'+safe(item.targetDate||'—')+'</td><td>'+safe(item.status)+'</td><td>'+safe(item.exercise)+'</td></tr>').join('')||'<tr><td colspan="5">No development plans recorded.</td></tr>';
+        const evidenceRows=evidence.map(item=>'<tr><td>'+safe(reviewFormatTime(item.time))+'</td><td>'+safe(item.type)+'</td><td>'+safe(item.label)+'</td><td>'+safe(item.detail||item.projectTitle)+'</td></tr>').join('')||'<tr><td colspan="4">No player-linked footage evidence.</td></tr>';
+        popup.document.open();
+        popup.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Player Development Report</title><style>body{font:13px/1.5 Arial,sans-serif;color:#172536;margin:30px}header{display:flex;gap:16px;align-items:center;border-bottom:3px solid #087847;padding-bottom:14px}.photo{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#e6eee9}h1{font-size:22px;margin:0}h2{font-size:16px;margin:24px 0 8px}p{color:#536477;margin:4px 0}table{width:100%;border-collapse:collapse}th,td{padding:7px;text-align:left;vertical-align:top;border-bottom:1px solid #dce4ec;font-size:11px}th{background:#edf5f1}.notice{margin-top:22px;color:#64748b;font-size:10px}@media print{body{margin:12mm}}</style></head><body><header>'+(isSafePitchPilotPhoto(player.photoDataUrl)?'<img class="photo" src="'+safe(player.photoDataUrl)+'" alt="">':'<div class="photo"></div>')+'<div><h1>'+safe(player.name)+'</h1><p>'+safe(activeDeviceWorkspace?.clubName||'Club')+' · #'+safe(player.number)+' · '+safe(player.role||'Player')+'</p><p>Player performance & development report · '+safe(new Date().toLocaleDateString())+'</p></div></header><h2>Performance assessments</h2><table><thead><tr><th>Date</th><th>Overall</th><th>Dimensions</th><th>Coach observation</th></tr></thead><tbody>'+assessmentRows+'</tbody></table><h2>Development plan</h2><table><thead><tr><th>Goal</th><th>Focus</th><th>Target date</th><th>Status</th><th>Training activity</th></tr></thead><tbody>'+goalRows+'</tbody></table><h2>Player-linked match evidence</h2><table><thead><tr><th>Time</th><th>Evidence</th><th>Event / drawing</th><th>Coach detail</th></tr></thead><tbody>'+evidenceRows+'</tbody></table><p class="notice">Assessments are subjective coach observations, not automated tracking, medical evaluation or verified competition statistics. Video files are not embedded in this report.</p><script>window.onload=function(){window.focus();window.print();};<\\/script></body></html>');
+        popup.document.close();
+      };
+      useEffect(()=>{if(!players.some(player=>String(player.id)===String(developmentSelectedPlayerId)))setDevelopmentSelectedPlayerId(String(players[0]?.id||''));},[players,developmentSelectedPlayerId]);
+      const selectedDevelopmentPlayer=players.find(player=>String(player.id)===String(developmentSelectedPlayerId))||null;
+      const selectedPlayerAssessments=playerPerformanceAssessments.filter(item=>String(item.playerId)===String(developmentSelectedPlayerId)).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+      const selectedPlayerGoals=playerDevelopmentGoals.filter(item=>String(item.playerId)===String(developmentSelectedPlayerId)).slice().sort((a,b)=>(a.targetDate||'').localeCompare(b.targetDate||''));
+      const selectedPlayerEvidence=selectedDevelopmentPlayer?getPlayerFootageEvidence(selectedDevelopmentPlayer.id):[];
+
       return (
         <div className="app-container">
 
@@ -4534,6 +4714,7 @@
                   ['analysis', 'Analysis'],
                   ['performance', 'Performance'],
                   ['scouting', 'Scouting'],
+                  ['development', 'Player Development'],
                   ['footage', 'Footage Review'],
                   ['drills', 'Drills'],
                   ['reports', 'Reports']
@@ -4780,7 +4961,7 @@
                   <div className="elite-frame-list" style={{marginTop:'.8rem'}}>
                     {trainingSessions.length ? trainingSessions.map(session => (
                       <article className="intel-scout-card" key={session.id}>
-                        <div className="intel-card-top"><div><strong>{session.theme}</strong><div className="intel-helper">{session.date} · {session.time} · {session.duration} minutes</div><div className="intel-helper">{session.venue || 'Venue not set'} · Coach: {session.coach || 'Not assigned'}</div></div><span className="intel-badge">{session.status}</span></div>
+                        <div className="intel-card-top"><div><strong>{session.theme}</strong><div className="intel-helper">{session.date} · {session.time} · {session.duration} minutes</div><div className="intel-helper">{session.venue || 'Venue not set'} · Coach: {session.coach || 'Not assigned'}{session.targetPlayerId ? ' · Individual: '+(players.find(player=>String(player.id)===String(session.targetPlayerId))?.name || 'Player') : ''}</div></div><span className="intel-badge">{session.status}</span></div>
                         <p className="intel-helper">{session.objective || 'No coaching objective recorded.'}</p>
                         <div className="elite-form-grid">
                           <div className="input-group"><label>Session status</label><select value={session.status} onChange={e => updateTrainingSession(session.id,'status',e.target.value)}><option>Planned</option><option>Completed</option><option>Cancelled</option></select></div>
@@ -4820,32 +5001,39 @@
               )}
 
               {activeWorkspaceTab === 'attendance' && (
-                <section className="elite-panel" aria-label="Training attendance register">
-                  <div className="elite-panel-head"><div><h3>Training attendance register</h3><p>Mark each player present, late, absent or excused for a scheduled session.</p></div><span className="elite-count">{attendanceRecords.length} marked entries</span></div>
-                  <div className="input-group"><label>Training session</label><select value={attendanceSessionId || trainingSessions[0]?.id || ''} onChange={e => setAttendanceSessionId(e.target.value)}>{trainingSessions.map(session => <option key={session.id} value={session.id}>{session.date} · {session.theme}</option>)}</select></div>
-                  {(() => {
-                    const session = trainingSessions.find(item => item.id === (attendanceSessionId || trainingSessions[0]?.id));
-                    const marked = session ? players.filter(player => getAttendanceStatus(session.id,player.id) !== 'Unmarked').length : 0;
-                    const present = session ? players.filter(player => ['Present','Late'].includes(getAttendanceStatus(session.id,player.id))).length : 0;
-                    return session ? (
-                      <>
-                        <div className="elite-kpi-grid" style={{marginTop:'.65rem'}}>
-                          <div className="elite-kpi"><strong>{marked}/{players.length}</strong><span>Marked</span></div>
-                          <div className="elite-kpi"><strong>{present}</strong><span>Present / Late</span></div>
-                          <div className="elite-kpi"><strong>{players.length ? Math.round((present/players.length)*100) : 0}%</strong><span>Attendance</span></div>
-                        </div>
-                        <div className="elite-frame-list" style={{marginTop:'.7rem'}}>
-                          {players.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map(player => (
-                            <div className="elite-frame" key={player.id}>
-                              <span className="elite-frame-index">{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
-                              <div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.role || 'Player'}</span></div>
-                              <select aria-label={'Attendance for '+player.name} value={getAttendanceStatus(session.id,player.id)} onChange={e => setPlayerAttendance(session.id,player.id,e.target.value)}>{['Unmarked','Present','Late','Absent','Excused'].map(status => <option key={status}>{status}</option>)}</select>
-                            </div>
-                          ))}
-                        </div>
-                      </>
-                    ) : <div className="elite-empty" style={{marginTop:'.7rem'}}>Schedule a training session first, then select it here to record attendance.</div>;
+                <section className="elite-panel attendance-studio" aria-label="Advanced training attendance register and player attendance intelligence">
+                  <div className="elite-panel-head"><div><h3>Training attendance & participation</h3><p>Manage session registers, capture lateness and absence reasons, and monitor every player's attendance pattern.</p></div><span className="elite-count">{attendanceRecords.filter(item=>item.status&&item.status!=='Unmarked').length} marked records</span></div>
+                  <div className="input-group"><label>Training session</label><select value={attendanceSessionId||trainingSessions[0]?.id||''} onChange={event=>{setAttendanceSessionId(event.target.value);setAttendanceSearch('');setAttendanceStatusFilter('All');}}>{trainingSessions.map(session=><option key={session.id} value={session.id}>{session.date} · {session.theme}{session.targetPlayerId?' · Individual':''}</option>)}</select></div>
+                  {(()=>{
+                    const session=trainingSessions.find(item=>item.id===(attendanceSessionId||trainingSessions[0]?.id));
+                    if(!session)return <div className="elite-empty" style={{marginTop:'.7rem'}}>Schedule a training session first, then select it here to record attendance.</div>;
+                    const roster=session.targetPlayerId?players.filter(player=>String(player.id)===String(session.targetPlayerId)):players;
+                    const statusFor=player=>getAttendanceStatus(session.id,player.id);
+                    const counts=['Present','Late','Absent','Excused','Unmarked'].map(status=>({status,count:roster.filter(player=>statusFor(player)===status).length}));
+                    const present=counts.find(item=>item.status==='Present').count,late=counts.find(item=>item.status==='Late').count,absent=counts.find(item=>item.status==='Absent').count,excused=counts.find(item=>item.status==='Excused').count,unmarked=counts.find(item=>item.status==='Unmarked').count;
+                    const eligible=present+late+absent,rate=eligible?Math.round(((present+late)/eligible)*100):0;
+                    const visible=roster.filter(player=>{
+                      const q=attendanceSearch.trim().toLowerCase();
+                      return (!q||String(player.name||'').toLowerCase().includes(q)||String(player.number||'').includes(q))&&(attendanceStatusFilter==='All'||statusFor(player)===attendanceStatusFilter);
+                    }).sort((a,b)=>Number(a.number)-Number(b.number));
+                    return <>
+                      <div className="attendance-session-summary"><div><strong>{session.theme}</strong><span>{session.date} · {session.time||'Time not set'} · {session.duration||90} min · {session.venue||'Venue not set'}</span><span>Coach: {session.coach||'Not assigned'}{session.targetPlayerId?' · Individual development session':''}</span></div><span className="elite-count">{session.status||'Planned'}</span></div>
+                      <div className="elite-kpi-grid" style={{marginTop:'.65rem'}}><div className="elite-kpi"><strong>{present}</strong><span>Present</span></div><div className="elite-kpi"><strong>{late}</strong><span>Late</span></div><div className="elite-kpi"><strong>{absent}</strong><span>Absent</span></div><div className="elite-kpi"><strong>{excused}</strong><span>Excused</span></div><div className="elite-kpi"><strong>{unmarked}</strong><span>Unmarked</span></div><div className="elite-kpi"><strong>{rate}%</strong><span>Attendance rate</span></div></div>
+                      <p className="attendance-rate-note">Attendance rate = Present plus Late, divided by Present + Late + Absent. Excused and unmarked players are excluded.</p>
+                      <div className="attendance-actions"><button type="button" className="btn btn-slfa" onClick={()=>bulkSetSessionAttendance(session,'Present',true)}>Mark remaining present</button><button type="button" className="btn btn-blue" onClick={()=>bulkSetSessionAttendance(session,'Present')}>Mark all present</button><button type="button" className="btn btn-slate" onClick={()=>bulkSetSessionAttendance(session,'Absent')}>Mark all absent</button><button type="button" className="btn btn-text" onClick={()=>bulkSetSessionAttendance(session,'Unmarked')}>Clear session marks</button><button type="button" className="btn btn-slate" onClick={()=>exportAttendanceCSV(session)}>Export CSV</button><button type="button" className="btn btn-slate" onClick={()=>printAttendanceRegister(session)}>Print / Save PDF</button></div>
+                      <div className="attendance-filter-row"><div className="input-group"><label>Find player</label><input value={attendanceSearch} onChange={event=>setAttendanceSearch(event.target.value)} placeholder="Search player or shirt number"/></div><div className="input-group"><label>Filter register</label><select value={attendanceStatusFilter} onChange={event=>setAttendanceStatusFilter(event.target.value)}>{['All','Unmarked','Present','Late','Absent','Excused'].map(status=><option key={status}>{status}</option>)}</select></div></div>
+                      <div className="attendance-list">{visible.length?visible.map(player=>{
+                        const record=attendanceRecords.find(item=>item.sessionId===session.id&&String(item.playerId)===String(player.id));
+                        return <article className="attendance-player-row" key={player.id}><span className="attendance-player-photo">{isSafePitchPilotPhoto(player.photoDataUrl)?<img src={player.photoDataUrl} alt=""/>:player.number}</span><div className="attendance-player-info"><strong>{player.name}</strong><span>#{player.number} · {player.role||'Player'}</span></div><div className="attendance-player-controls"><select aria-label={'Attendance for '+player.name} value={record?.status||'Unmarked'} onChange={event=>setPlayerAttendance(session.id,player.id,event.target.value)}>{['Unmarked','Present','Late','Absent','Excused'].map(status=><option key={status}>{status}</option>)}</select><input aria-label={'Attendance note for '+player.name} maxLength="180" value={record?.note||''} onChange={event=>setPlayerAttendance(session.id,player.id,record?.status||'Unmarked',event.target.value)} placeholder="Late / absence reason or coach note"/></div></article>;
+                      }):<div className="elite-empty">No players match the selected filters.</div>}</div>
+                    </>;
                   })()}
+                  <div className="attendance-player-history"><div className="elite-panel-head"><div><h4>Player attendance history</h4><p>Participation summary across recorded training sessions.</p></div></div><div className="attendance-history-table-wrap"><table className="attendance-history-table"><thead><tr><th>Player</th><th>Present</th><th>Late</th><th>Absent</th><th>Excused</th><th>Logged</th><th>Rate</th></tr></thead><tbody>{players.slice().sort((a,b)=>Number(a.number)-Number(b.number)).map(player=>{
+                    const records=attendanceRecords.filter(item=>String(item.playerId)===String(player.id)&&item.status&&item.status!=='Unmarked');
+                    const count=status=>records.filter(item=>item.status===status).length;
+                    const eligible=count('Present')+count('Late')+count('Absent'),playerRate=eligible?Math.round(((count('Present')+count('Late'))/eligible)*100):0;
+                    return <tr key={player.id}><td><strong>#{player.number} · {player.name}</strong></td><td>{count('Present')}</td><td>{count('Late')}</td><td>{count('Absent')}</td><td>{count('Excused')}</td><td>{records.length}</td><td>{eligible?playerRate+'%':'—'}</td></tr>;
+                  })}</tbody></table></div><p className="elite-help">Unmarked sessions are not counted as absences. Excused entries are shown separately and do not reduce the attendance rate.</p></div>
                 </section>
               )}
 
@@ -5129,6 +5317,40 @@
                 </section>
               )}
 
+              {activeWorkspaceTab === 'development' && (
+                <section className="elite-panel development-studio" aria-label="Elite player performance and development intelligence">
+                  <div className="elite-panel-head"><div><h3>Player performance & development intelligence</h3><p>Connect player-linked match evidence to coach assessments, development goals and training activities.</p></div><span className="elite-count">4.14 · DEVICE ONLY</span></div>
+                  <div className="development-privacy-note">Assessments and plans are coach-entered judgements, not automatic player tracking or medical evaluations. Existing player IDs, photographs and squad profiles remain intact.</div>
+                  <div className="input-group"><label>Select squad player</label><select value={developmentSelectedPlayerId} onChange={event=>{setDevelopmentSelectedPlayerId(event.target.value);setDevelopmentEvidenceChoice('');}}><option value="">Choose player</option>{players.map(player=><option key={player.id} value={String(player.id)}>#{player.number} · {player.name}</option>)}</select></div>
+                  {selectedDevelopmentPlayer?<>
+                    <div className="development-player-header"><div className="development-player-photo">{isSafePitchPilotPhoto(selectedDevelopmentPlayer.photoDataUrl)?<img src={selectedDevelopmentPlayer.photoDataUrl} alt={selectedDevelopmentPlayer.name+' original player photo'}/>:<span>{selectedDevelopmentPlayer.number}</span>}</div><div><strong>{selectedDevelopmentPlayer.name}</strong><span>#{selectedDevelopmentPlayer.number} · {selectedDevelopmentPlayer.role||'Player'}</span><span>{selectedDevelopmentPlayer.developmentFocus||'No general development focus set'}</span></div><button type="button" className="btn btn-slate" onClick={printPlayerDevelopmentReport}>Player development report</button></div>
+                    <div className="elite-kpi-grid"><div className="elite-kpi"><strong>{selectedPlayerAssessments.length?selectedPlayerAssessments[0].overall+'/10':'—'}</strong><span>Latest assessment</span></div><div className="elite-kpi"><strong>{selectedPlayerGoals.filter(goal=>goal.status!=='Achieved').length}</strong><span>Open development goals</span></div><div className="elite-kpi"><strong>{selectedPlayerEvidence.length}</strong><span>Linked footage items</span></div><div className="elite-kpi"><strong>{selectedPlayerGoals.filter(goal=>goal.status==='Achieved').length}</strong><span>Goals achieved</span></div></div>
+                    <div className="development-section">
+                      <div className="elite-panel-head"><div><h4>Individual performance assessment</h4><p>Rate observable performance from 1 to 10, then record evidence and coaching context.</p></div></div>
+                      <form onSubmit={addPlayerPerformanceAssessment}>
+                        <div className="development-rating-grid">{[['technical','Technical execution'],['tactical','Tactical understanding'],['physical','Physical contribution'],['mental','Focus & decision-making'],['teamwork','Teamwork & communication']].map(([key,label])=><div className="input-group" key={key}><label>{label} · 1–10</label><select value={developmentAssessmentDraft[key]} onChange={event=>setDevelopmentAssessmentDraft(current=>({...current,[key]:Number(event.target.value)}))}>{[1,2,3,4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value} / 10</option>)}</select></div>)}<div className="input-group"><label>Assessment date</label><input type="date" value={developmentAssessmentDraft.date} onChange={event=>setDevelopmentAssessmentDraft(current=>({...current,date:event.target.value}))}/></div></div>
+                        <div className="input-group" style={{marginTop:'.55rem'}}><label>Link match footage evidence (optional)</label><select value={developmentEvidenceChoice} onChange={event=>setDevelopmentEvidenceChoice(event.target.value)}><option value="">No single evidence item</option>{selectedPlayerEvidence.map(item=><option key={item.evidenceId} value={item.evidenceId}>{reviewFormatTime(item.time)} · {item.type} · {item.label}</option>)}</select></div>
+                        <div className="input-group" style={{marginTop:'.5rem'}}><label>Coach assessment & next coaching cue</label><textarea rows="3" maxLength="1200" value={developmentAssessmentDraft.note} onChange={event=>setDevelopmentAssessmentDraft(current=>({...current,note:event.target.value}))} placeholder="Record observable strengths, improvements and specific context."/></div>
+                        <div className="development-form-footer"><span>Overall = average of five coach-entered dimensions.</span><button type="submit" className="btn btn-slfa">Save performance assessment</button></div>
+                      </form>
+                      <div className="elite-frame-list" style={{marginTop:'.65rem'}}>{selectedPlayerAssessments.length?selectedPlayerAssessments.map((assessment,index)=>{
+                        const previous=selectedPlayerAssessments[index+1],difference=previous?Math.round((Number(assessment.overall)-Number(previous.overall))*10)/10:null;
+                        return <article className="development-record" key={assessment.id}><div><strong>{assessment.date} · {assessment.overall}/10</strong><span>Technical {assessment.ratings?.technical??'—'} · Tactical {assessment.ratings?.tactical??'—'} · Physical {assessment.ratings?.physical??'—'} · Mental {assessment.ratings?.mental??'—'} · Teamwork {assessment.ratings?.teamwork??'—'}</span>{assessment.note&&<p>{assessment.note}</p>}{assessment.evidence&&<span>Evidence: {assessment.evidence.label} · {reviewFormatTime(assessment.evidence.time)}</span>}</div><div className={'development-trend '+(difference===null?'':difference>0?'up':difference<0?'down':'flat')}>{difference===null?'BASELINE':difference>0?'▲ '+difference:difference<0?'▼ '+Math.abs(difference):'— 0'}</div></article>;
+                      }):<div className="elite-empty">No performance assessments yet. Record the first baseline assessment above.</div>}</div>
+                    </div>
+                    <div className="development-section">
+                      <div className="elite-panel-head"><div><h4>Individual development plan</h4><p>Define a practical objective, responsible coach, training activity and target review date.</p></div></div>
+                      <form onSubmit={addPlayerDevelopmentGoal}>
+                        <div className="development-rating-grid"><div className="input-group"><label>Development goal</label><input required maxLength="140" value={developmentGoalDraft.title} onChange={event=>setDevelopmentGoalDraft(current=>({...current,title:event.target.value}))} placeholder="e.g. Improve scanning before receiving"/></div><div className="input-group"><label>Focus area</label><select value={developmentGoalDraft.focusArea} onChange={event=>setDevelopmentGoalDraft(current=>({...current,focusArea:event.target.value}))}>{['Technical','Tactical','Physical','Mental','Teamwork','Position-specific','Decision-making'].map(value=><option key={value}>{value}</option>)}</select></div><div className="input-group"><label>Target review date</label><input type="date" value={developmentGoalDraft.targetDate} onChange={event=>setDevelopmentGoalDraft(current=>({...current,targetDate:event.target.value}))}/></div><div className="input-group"><label>Responsible coach</label><input maxLength="100" value={developmentGoalDraft.coach} onChange={event=>setDevelopmentGoalDraft(current=>({...current,coach:event.target.value}))} placeholder="Coach / mentor"/></div><div className="input-group"><label>Priority</label><select value={developmentGoalDraft.priority} onChange={event=>setDevelopmentGoalDraft(current=>({...current,priority:event.target.value}))}>{['Low','Medium','High'].map(value=><option key={value}>{value}</option>)}</select></div><div className="input-group"><label>Training activity / exercise</label><input required maxLength="240" value={developmentGoalDraft.exercise} onChange={event=>setDevelopmentGoalDraft(current=>({...current,exercise:event.target.value}))} placeholder="Describe the drill or repeated practice"/></div></div>
+                        <button type="submit" className="btn btn-slfa" style={{marginTop:'.55rem'}}>Add development objective</button>
+                      </form>
+                      <div className="development-goal-list">{selectedPlayerGoals.length?selectedPlayerGoals.map(goal=><article className="development-goal-card" key={goal.id}><div className="development-goal-head"><div><strong>{goal.title}</strong><span>{goal.focusArea} · {goal.priority} priority · Review by {goal.targetDate||'Not set'}</span></div><select aria-label={'Status for '+goal.title} value={goal.status} onChange={event=>updatePlayerDevelopmentGoal(goal.id,{status:event.target.value})}>{['Not started','In progress','Achieved','On hold'].map(value=><option key={value}>{value}</option>)}</select></div><p>{goal.exercise}</p><span className="footage-review-label">Responsible coach: {goal.coach||'Not assigned'}{goal.trainingSessionId?' · Linked to training':''}</span><div className="footage-review-actions"><button type="button" className="btn btn-blue" onClick={()=>scheduleDevelopmentGoal(goal)}>{goal.trainingSessionId?'Open linked session':'Add to training planner'}</button><button type="button" className="btn btn-text" onClick={()=>{if(window.confirm('Remove this development objective?'))setPlayerDevelopmentGoals(current=>current.filter(item=>item.id!==goal.id));}}>Remove objective</button></div></article>):<div className="elite-empty">No development objectives are assigned to this player yet.</div>}</div>
+                    </div>
+                    <div className="development-section"><div className="elite-panel-head"><div><h4>Player-linked match footage evidence</h4><p>Existing 4.13 review events, drawings and notes tagged to this squad player.</p></div><span className="elite-count">{selectedPlayerEvidence.length} items</span></div><div className="footage-review-list">{selectedPlayerEvidence.length?selectedPlayerEvidence.map(item=><div className="footage-review-item" key={item.evidenceId}><button type="button" className="btn btn-slate" onClick={()=>openPlayerFootageEvidence(item)}>{reviewFormatTime(item.time)}</button><div><strong>{item.type} · {item.label}</strong><span>{item.detail||item.projectTitle} · {item.fileName||'Video not relinked'}</span></div><button type="button" className="btn btn-blue" onClick={()=>openPlayerFootageEvidence(item)}>Open footage</button></div>):<div className="elite-empty">No footage evidence is linked yet. In Footage Review, assign this player when tagging an event, annotation or coach note.</div>}</div></div>
+                  </>:<div className="elite-empty">Add squad players to begin individual assessments and development plans.</div>}
+                </section>
+              )}
+
               {activeWorkspaceTab === 'scouting' && (
                 <section className="elite-panel" aria-label="Scouting intelligence">
                   <div className="elite-panel-head"><div><h3>Scouting centre</h3><p>Build a local watchlist with consistent evaluation notes and recommendations.</p></div><span className="elite-count">{shortlistCount} priority</span></div>
@@ -5169,7 +5391,7 @@
 
               {activeWorkspaceTab === 'footage' && (
                 <section className="elite-panel footage-review-panel" aria-label="Elite match footage analysis and tactical review">
-                  <div className="elite-panel-head"><div><h3>Elite match footage review</h3><p>Analyse real match video locally, tag key moments and turn observations into coaching actions.</p></div><span className="elite-count">4.13 · DEVICE ONLY</span></div>
+                  <div className="elite-panel-head"><div><h3>Elite match footage review</h3><p>Analyse real match video locally, tag key moments and turn observations into coaching actions.</p></div><span className="elite-count">4.14 · DEVICE ONLY</span></div>
                   <div className="footage-review-hero"><strong>Local video analysis workspace</strong><p>Choose a video from this device. PitchPilot reads it in this browser session and saves only project details, timestamps, drawings, notes and selected voice clips. The original video is never copied into the club database or uploaded. Re-select the original file when reopening a saved review.</p></div>
                   <div className="footage-review-project-row">
                     <div className="input-group"><label>Saved review project</label><select value={reviewSelectedProjectId} onChange={event=>{setReviewFile(null);setReviewSelectedProjectId(event.target.value);}}><option value="">Create a review from a video</option>{videoReviewProjects.map(project=><option value={project.id} key={project.id}>{project.title||project.fileName||'Untitled review'}</option>)}</select></div>
@@ -5181,7 +5403,7 @@
                   {!reviewVideoUrl&&<div className="footage-review-warning">This project has no video linked in the current session. Select the original match video to continue reviewing its timestamps and annotations. After reloading the page, the original video must be selected again.</div>}
                   {reviewVideoUrl&&videoReviewProject&&<>
                     <div className="footage-review-player">
-                      <video ref={reviewVideoRef} src={reviewVideoUrl} controls playsInline preload="metadata" onLoadedMetadata={event=>{setReviewDuration(Number(event.currentTarget.duration)||0);setReviewCurrentTime(0);}} onTimeUpdate={event=>setReviewCurrentTime(Number(event.currentTarget.currentTime)||0)} onRateChange={event=>setReviewPlaybackRate(Number(event.currentTarget.playbackRate)||1)}/>
+                      <video ref={reviewVideoRef} src={reviewVideoUrl} controls playsInline preload="metadata" onLoadedMetadata={event=>{setReviewDuration(Number(event.currentTarget.duration)||0);const pending=reviewPendingSeek;if(pending!==null){event.currentTarget.currentTime=Math.max(0,Math.min(Number(pending)||0,event.currentTarget.duration||Number(pending)||0));setReviewCurrentTime(event.currentTarget.currentTime);setReviewPendingSeek(null);}else{setReviewCurrentTime(0);}}} onTimeUpdate={event=>setReviewCurrentTime(Number(event.currentTarget.currentTime)||0)} onRateChange={event=>setReviewPlaybackRate(Number(event.currentTarget.playbackRate)||1)}/>
                       <svg ref={reviewOverlayRef} viewBox="0 0 100 100" preserveAspectRatio="none" className={reviewAnnotationTool==='none'?'footage-review-overlay':'footage-review-overlay drawing'} style={{pointerEvents:reviewAnnotationTool==='none'?'none':'auto'}} onPointerDown={beginReviewAnnotation} onPointerMove={moveReviewAnnotation} onPointerUp={finishReviewAnnotation} onPointerCancel={finishReviewAnnotation}>
                         <defs><marker id="review-arrow-head" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#facc15"/></marker></defs>
                         {(videoReviewProject.annotations||[]).filter(item=>Math.abs(Number(item.time)-reviewCurrentTime)<=3).map(item=>item.kind==='zone'?<rect key={item.id} x={Math.min(item.x1,item.x2)} y={Math.min(item.y1,item.y2)} width={Math.abs(item.x2-item.x1)} height={Math.abs(item.y2-item.y1)} fill="rgba(250,204,21,.12)" stroke="#facc15" strokeWidth=".65"/>:<line key={item.id} x1={item.x1} y1={item.y1} x2={item.x2} y2={item.y2} stroke={item.kind==='pass'?'#38bdf8':item.kind==='run'?'#4ade80':item.kind==='press'?'#fb7185':'#facc15'} strokeWidth=".9" strokeDasharray={item.kind==='press'?'2 1':undefined} markerEnd="url(#review-arrow-head)"/>)}
@@ -5191,10 +5413,10 @@
                     </div>
                     <div className="footage-review-controls"><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(reviewCurrentTime-1/30)} title="Step back approximately one 30 fps frame">− Frame</button><button type="button" className="btn btn-slate" onClick={()=>{const video=reviewVideoRef.current;if(video){video.pause();video.currentTime=Math.min(video.duration||0,video.currentTime+1/30);}}} title="Step forward approximately one 30 fps frame">+ Frame</button><span className="footage-review-time">{reviewFormatTime(reviewCurrentTime)} / {reviewFormatTime(reviewDuration)}</span><select aria-label="Footage playback speed" value={reviewPlaybackRate} onChange={event=>{const rate=Number(event.target.value);setReviewPlaybackRate(rate);if(reviewVideoRef.current)reviewVideoRef.current.playbackRate=rate;}}><option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
                     <div className="footage-review-controls"><input aria-label="Video timeline" type="range" min="0" max={Math.max(.1,reviewDuration)} step=".01" value={Math.min(reviewCurrentTime,reviewDuration||0)} onChange={event=>seekReviewTo(Number(event.target.value))}/><span className="footage-review-time">{Math.round(reviewDuration?reviewCurrentTime/reviewDuration*100:0)}%</span></div>
-                    <div className="footage-review-card"><h4>Draw tactical annotations on the current frame</h4><div className="footage-review-tag-row"><div className="input-group"><label>Drawing tool</label><select value={reviewAnnotationTool} onChange={event=>setReviewAnnotationTool(event.target.value)}><option value="none">View only</option><option value="arrow">Directional arrow</option><option value="pass">Passing lane</option><option value="run">Player run</option><option value="press">Pressing direction</option><option value="zone">Space / zone box</option></select></div><div className="input-group"><label>Annotation label (optional)</label><input maxLength="70" value={reviewAnnotationLabel} onChange={event=>setReviewAnnotationLabel(event.target.value)} placeholder="e.g. Run into space behind full-back"/></div><div className="input-group"><label>&nbsp;</label><button type="button" className="btn btn-slate" onClick={()=>setReviewAnnotationTool('none')}>Finish drawing</button></div></div><p className="footage-review-help">Pause the video, choose a drawing tool, then drag across the frame. Drawings are stored against the current timestamp.</p><div className="footage-review-list">{(videoReviewProject.annotations||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>{item.kind} · {item.label||'No label'}</strong><span>Drawing annotation</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({annotations:(videoReviewProject.annotations||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
+                    <div className="footage-review-card"><h4>Draw tactical annotations on the current frame</h4><div className="footage-review-tag-row"><div className="input-group"><label>Drawing tool</label><select value={reviewAnnotationTool} onChange={event=>setReviewAnnotationTool(event.target.value)}><option value="none">View only</option><option value="arrow">Directional arrow</option><option value="pass">Passing lane</option><option value="run">Player run</option><option value="press">Pressing direction</option><option value="zone">Space / zone box</option></select></div><div className="input-group"><label>Annotation label (optional)</label><input maxLength="70" value={reviewAnnotationLabel} onChange={event=>setReviewAnnotationLabel(event.target.value)} placeholder="e.g. Run into space behind full-back"/></div><div className="input-group"><label>Link to player</label><select value={reviewAnnotationPlayerId} onChange={event=>setReviewAnnotationPlayerId(event.target.value)}><option value="">Team / no individual</option>{players.map(player=><option key={player.id} value={String(player.id)}>#{player.number} · {player.name}</option>)}</select></div><div className="input-group"><label>Link to player</label><select value={reviewAnnotationPlayerId} onChange={event=>setReviewAnnotationPlayerId(event.target.value)}><option value="">Team / no individual</option>{players.map(player=><option key={player.id} value={String(player.id)}>#{player.number} · {player.name}</option>)}</select></div><div className="input-group"><label>&nbsp;</label><button type="button" className="btn btn-slate" onClick={()=>setReviewAnnotationTool('none')}>Finish drawing</button></div></div><p className="footage-review-help">Pause the video, choose a drawing tool, then drag across the frame. Drawings are stored against the current timestamp.</p><div className="footage-review-list">{(videoReviewProject.annotations||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>{item.kind} · {item.label||'No label'}</strong><span>Drawing annotation</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({annotations:(videoReviewProject.annotations||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
                     <div className="footage-review-grid">
-                      <div className="footage-review-card"><h4>Timestamped match events</h4><div className="footage-review-tag-row"><div className="input-group"><label>Event</label><select value={reviewEventType} onChange={event=>setReviewEventType(event.target.value)}>{['Goal','Missed chance','Save','Defensive error','Successful pressing','Counterattack','Set piece','Build-up pattern','Ball recovery','Other key moment'].map(type=><option key={type}>{type}</option>)}</select></div><div className="input-group"><label>Coach observation</label><input maxLength="180" value={reviewEventNote} onChange={event=>setReviewEventNote(event.target.value)} placeholder="What happened?"/></div><button type="button" className="btn btn-slfa" onClick={addReviewEvent}>Tag moment</button></div><div className="footage-review-list">{(videoReviewProject.events||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>{item.type}</strong><span>{item.note||'No observation added'}</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({events:(videoReviewProject.events||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
-                      <div className="footage-review-card"><h4>Coach analysis notes</h4><div className="input-group"><label>Observation at {reviewFormatTime(reviewCurrentTime)}</label><textarea rows="3" maxLength="1200" value={reviewNoteDraft} onChange={event=>setReviewNoteDraft(event.target.value)} placeholder="Describe the decision, spacing, player movement, risk or correction..."/></div><button type="button" className="btn btn-slfa" style={{marginTop:'.4rem'}} onClick={addReviewNote} disabled={!reviewNoteDraft.trim()}>Save timestamped note</button><div className="footage-review-list">{(videoReviewProject.notes||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>Coach note</strong><span>{item.text}</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({notes:(videoReviewProject.notes||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
+                      <div className="footage-review-card"><h4>Timestamped match events</h4><div className="footage-review-tag-row"><div className="input-group"><label>Event</label><select value={reviewEventType} onChange={event=>setReviewEventType(event.target.value)}>{['Goal','Missed chance','Save','Defensive error','Successful pressing','Counterattack','Set piece','Build-up pattern','Ball recovery','Other key moment'].map(type=><option key={type}>{type}</option>)}</select></div><div className="input-group"><label>Coach observation</label><input maxLength="180" value={reviewEventNote} onChange={event=>setReviewEventNote(event.target.value)} placeholder="What happened?"/></div><div className="input-group"><label>Player involved</label><select value={reviewEventPlayerId} onChange={event=>setReviewEventPlayerId(event.target.value)}><option value="">Team event / not assigned</option>{players.map(player=><option key={player.id} value={String(player.id)}>#{player.number} · {player.name}</option>)}</select></div><button type="button" className="btn btn-slfa" onClick={addReviewEvent}>Tag moment</button></div><div className="footage-review-list">{(videoReviewProject.events||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>{item.type}{item.playerName?' · '+item.playerName:''}</strong><span>{item.note||'No observation added'}</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({events:(videoReviewProject.events||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
+                      <div className="footage-review-card"><h4>Coach analysis notes</h4><div className="input-group"><label>Observation at {reviewFormatTime(reviewCurrentTime)}</label><textarea rows="3" maxLength="1200" value={reviewNoteDraft} onChange={event=>setReviewNoteDraft(event.target.value)} placeholder="Describe the decision, spacing, player movement, risk or correction..."/></div><div className="input-group"><label>Link observation to player</label><select value={reviewNotePlayerId} onChange={event=>setReviewNotePlayerId(event.target.value)}><option value="">Team observation / not assigned</option>{players.map(player=><option key={player.id} value={String(player.id)}>#{player.number} · {player.name}</option>)}</select></div><div className="input-group"><label>Link observation to player</label><select value={reviewNotePlayerId} onChange={event=>setReviewNotePlayerId(event.target.value)}><option value="">Team observation / not assigned</option>{players.map(player=><option key={player.id} value={String(player.id)}>#{player.number} · {player.name}</option>)}</select></div><button type="button" className="btn btn-slfa" style={{marginTop:'.4rem'}} onClick={addReviewNote} disabled={!reviewNoteDraft.trim()}>Save timestamped note</button><div className="footage-review-list">{(videoReviewProject.notes||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>Coach note{item.playerName?' · '+item.playerName:''}</strong><span>{item.text}</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({notes:(videoReviewProject.notes||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
                     </div>
                     <div className="footage-review-card"><h4>Voice commentary for this moment</h4><div className="input-group"><label>Commentary description (optional)</label><input maxLength="160" value={reviewCommentaryNote} onChange={event=>setReviewCommentaryNote(event.target.value)} placeholder="Explain the movement, gap or corrective action"/></div><div className="footage-review-actions"><button type="button" className={'btn '+(reviewCommentaryRecording?'btn-red-pulse':'btn-purple')} onClick={reviewCommentaryRecording?stopReviewCommentary:startReviewCommentary}>{reviewCommentaryRecording?'Stop recording':'Record coach commentary'}</button></div><p className="footage-review-status">{reviewCommentaryStatus}</p><div className="footage-review-list">{(videoReviewProject.commentaries||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>Voice note · {Math.round((item.durationMs||0)/1000)} sec</strong><span>{item.note||'Coach voice commentary'}</span><audio className="footage-review-audio" controls preload="none" src={item.dataUrl}/></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({commentaries:(videoReviewProject.commentaries||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div><p className="footage-review-help">Microphone access begins only when recording. Clips are limited to 30 seconds and 4 MB; up to 20 clips are retained per project.</p></div>
                     <div className="footage-review-card"><h4>Compare team shape with a proposed correction</h4><div className="footage-review-tag-row"><div className="input-group"><label>Snapshot label</label><input maxLength="80" value={reviewShapeLabel} onChange={event=>setReviewShapeLabel(event.target.value)} placeholder="e.g. Defensive shape after transition"/></div><div className="input-group"><label>Current team structure</label><input value={selectedFormationName} readOnly/></div><button type="button" className="btn btn-blue" onClick={captureReviewShape}>Capture current shape</button></div>
@@ -5321,7 +5543,7 @@
 
             <footer className="footer-note" aria-label="Designer credit">
               <span className="brand-mark">PP</span>
-              <span className="credit-label">PitchPilot · Club Edition 4.5</span>
+              <span className="credit-label">PitchPilot · Club Edition 4.14</span>
               <span className="credit-name">Designed by <span className="credit-accent">"Alhaji Abu Koroma"</span></span>
             </footer>
           </div>

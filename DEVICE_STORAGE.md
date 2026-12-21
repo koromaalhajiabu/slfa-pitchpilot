@@ -1,7 +1,20 @@
-# PitchPilot Club Edition 4.13 — device storage and club operations
+# PitchPilot Club Edition 4.14 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
 
+## Player Performance & Development Intelligence Studio
+
+Structured player assessments and individual development plans are saved in the active club workspace under `pitchpilot_player_performance_assessments` and `pitchpilot_player_development_goals`. Records reference existing player IDs without rewriting player identity, photograph, registration or contract details. Each assessment stores its date, five coach-entered 1–10 dimensions, calculated mean, optional observation and optional reference to player-linked footage. These ratings are subjective coaching assessments, not automatic tracking or verified match statistics.
+
+Development plans store the target player ID, objective, focus area, exercise, priority, responsible coach, review date, status and optional training-session link. Sending an objective to the Training Planner creates a targeted individual session; the attendance register then shows only that player for the session. Deleting the training session clears the session link but keeps the development objective.
+
+Player-linked video evidence references existing footage review project IDs and timestamps. Video files remain device-selected and are not copied into development records. Reopen the associated Footage Review project and select its original video again after a page reload.
+
+## Attendance register enhancements
+
+Attendance entries retain the existing session/player/status structure and can additionally store an optional note. Bulk status changes require confirmation and only update players assigned to the selected session. Individual development sessions are restricted to the target player. Session summaries count Present, Late, Absent, Excused and Unmarked separately. Attendance rate is (Present + Late) / (Present + Late + Absent); excused and unmarked entries are excluded. Player-history summaries use recorded entries only and never infer that an unmarked session is an absence.
+
+Session registers can be exported locally as CSV or opened in the browser print dialog to save as PDF. New assessments, development plans and attendance notes use the existing local workspace storage, encryption and encrypted backup flow. No attendance or player data is uploaded or synchronised.
 ## Elite Match Footage Analysis & Tactical Review Studio
 
 Match-footage review projects are workspace-scoped records in the active club's existing local storage path. Projects can contain a title, source filename/size reference, timestamped event tags, normalized frame annotations, written coach notes, team-shape snapshots and short voice commentary clips. When workspace encryption is enabled, saved metadata and audio data use the same encryption and local backup flow.
