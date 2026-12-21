@@ -1,7 +1,23 @@
-# PitchPilot Club Edition 4.12
+# PitchPilot Club Edition 4.13
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
+## 4.13 — Elite Match Footage Analysis & Tactical Review Studio
+
+Coaches can import match footage from the current device and create a timestamp-linked review project.
+
+- Select video from the Android gallery/file picker or computer. The source file is opened as a browser-local object URL and is not uploaded or copied into the club database.
+- Playback supports 0.25×, 0.5×, 0.75×, normal, 1.25×, 1.5× and 2× speed, timeline seeking and approximate 1/30-second frame stepping.
+- Draw directional arrows, passing lanes, player runs, pressing directions and space/zone boxes over paused frames. Drawings are attached to timestamps.
+- Tag goals, missed chances, saves, defensive errors, successful pressing, counterattacks, set pieces, build-up patterns, ball recoveries and other key moments.
+- Save timestamped coaching observations and record short microphone commentary clips.
+- Capture team-shape snapshots and compare a saved shape against the current tactical board. Applying a snapshot preserves player profile records and original photographs.
+- Generate a printable report with the source reference, event timeline, tactical annotations, coaching notes, voice-note descriptions and team-shape snapshots.
+- Review data uses the active club workspace's existing local encrypted storage and backup flow.
+
+**Source-video boundary:** the original match video is not stored in IndexedDB, local storage, an app cache or a cloud service. Only its file name and size reference are saved. Re-select the original video when reopening a saved review. Video decoding and overlays run locally; no remote video analysis or cloud processing is provided.
+
+**Mobile constraints:** supported formats and smooth playback depend on the browser and device decoder. High-resolution footage uses device memory and battery. Frame stepping is approximate. Commentary is limited to 30 seconds and 4 MB per clip, with up to 20 clips per project.
 ## 4.12 — Tactical Video Studio
 
 The Drill Animation Studio can now export the saved tactical sequence as a narrated video file directly on the club's device.

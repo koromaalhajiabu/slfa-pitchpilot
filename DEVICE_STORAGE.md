@@ -1,7 +1,18 @@
-# PitchPilot Club Edition 4.12 — device storage and club operations
+# PitchPilot Club Edition 4.13 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
 
+## Elite Match Footage Analysis & Tactical Review Studio
+
+Match-footage review projects are workspace-scoped records in the active club's existing local storage path. Projects can contain a title, source filename/size reference, timestamped event tags, normalized frame annotations, written coach notes, team-shape snapshots and short voice commentary clips. When workspace encryption is enabled, saved metadata and audio data use the same encryption and local backup flow.
+
+**The original match video is not stored.** Selecting a video creates a temporary browser object URL for the current page session. The file remains in the location chosen by the coach. PitchPilot does not copy video to IndexedDB or local storage, include it in an app cache, send it to a remote service, or upload it to a cloud database. After closing or reloading the page, select the original video again to relink it. A different file requires confirmation; existing timestamps and annotations are retained, so verify the replacement is the same recording and timeline.
+
+Playback uses the browser's native video element and local decoder. Speed settings include slow motion and faster review rates. Frame stepping advances approximately 1/30 second, so the exact source frame may differ for other frame rates. Annotations use normalized coordinates and timestamps. Event tags, notes, drawings and shape snapshots remain attached to the timeline.
+
+Microphone access is requested only after the coach presses Record coach commentary. Clips are capped at 30 seconds and 4 MB each; the latest 20 clips are retained per project. Audio clips are stored in the locally encrypted workspace record and are not sent to a transcription service or remote host.
+
+The printable report is generated in the browser and includes event and annotation timelines, coach notes, voice-note descriptions and tactical shape snapshots. It does not embed the match video or recorded audio. Use the browser print dialog to save as PDF.
 ## Tactical Video Studio export
 
 The video exporter renders saved animation frames to a 1280×720 canvas at 30 frames per second. It interpolates player, opponent and ball positions between frames, draws pitch markings and tactical arrows, and uses locally available player photographs and club crest imagery. Existing recorded coach voice clips are decoded into audio buffers and scheduled into a Web Audio media-stream destination, then recorded together with the canvas stream using the browser MediaRecorder API.

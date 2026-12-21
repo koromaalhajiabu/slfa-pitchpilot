@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.12 - Tactical Video Studio</title>
+  <title>PitchPilot Club Edition 4.13 - Elite Match Footage Review</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -956,6 +956,46 @@
       .live-match-rating small { display:none; }
     }
 
+  
+    .footage-review-panel{display:grid;gap:.85rem}
+    .footage-review-hero{padding:.85rem;border:1px solid rgba(56,189,248,.24);border-radius:.8rem;background:linear-gradient(135deg,rgba(8,55,70,.34),rgba(8,18,31,.92))}
+    .footage-review-hero strong{display:block;color:#e5f5ff;font-size:.82rem}
+    .footage-review-hero p{margin-top:.22rem;color:#9cb4c8;font-size:.62rem;line-height:1.5}
+    .footage-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+    .footage-review-card{min-width:0;padding:.72rem;border:1px solid rgba(148,163,184,.2);border-radius:.72rem;background:rgba(5,16,28,.84)}
+    .footage-review-card h4{color:#dcecf7;font-size:.68rem;margin-bottom:.45rem}
+    .footage-review-card p,.footage-review-help{color:#91a6b9;font-size:.57rem;line-height:1.5}
+    .footage-review-player{position:relative;overflow:hidden;width:100%;border:1px solid rgba(148,163,184,.25);border-radius:.65rem;background:#02060c}
+    .footage-review-player video{display:block;width:100%;max-height:34rem;aspect-ratio:16/9;object-fit:contain;background:#02060c}
+    .footage-review-overlay{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+    .footage-review-overlay.drawing{cursor:crosshair;touch-action:none}
+    .footage-review-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.55rem 0}
+    .footage-review-controls input[type=range]{flex:1 1 10rem;min-width:6rem;accent-color:#35c987}
+    .footage-review-time{color:#dcecf7;font-size:.62rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .footage-review-project-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:end}
+    .footage-review-project-row .input-group{min-width:0}
+    .footage-review-project-row select,.footage-review-project-row input{width:100%;min-height:2rem}
+    .footage-review-tag-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;align-items:end;gap:.4rem}
+    .footage-review-tag-row .input-group{min-width:0}
+    .footage-review-tag-row select,.footage-review-tag-row input{width:100%;min-height:2rem}
+    .footage-review-list{display:grid;gap:.35rem;margin-top:.45rem}
+    .footage-review-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.42rem;padding:.42rem;border:1px solid rgba(148,163,184,.16);border-radius:.5rem;background:rgba(15,30,44,.62)}
+    .footage-review-item strong{display:block;color:#dcecf7;font-size:.59rem}
+    .footage-review-item span{display:block;color:#91a6b9;font-size:.52rem;line-height:1.4;overflow-wrap:anywhere}
+    .footage-review-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+    .footage-review-mini{min-width:0;padding:.45rem;border:1px solid rgba(148,163,184,.2);border-radius:.55rem;background:#081321}
+    .footage-review-mini strong{display:block;margin-bottom:.28rem;color:#cde4f3;font-size:.55rem}
+    .footage-review-mini-pitch{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border:1px solid rgba(187,220,203,.65);border-radius:.3rem;background:linear-gradient(135deg,#087847,#05633d)}
+    .footage-review-mini-pitch:before{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid rgba(255,255,255,.55)}
+    .footage-review-mini-pitch:after{content:"";position:absolute;width:28%;aspect-ratio:1;left:36%;top:37%;border:1px solid rgba(255,255,255,.55);border-radius:50%}
+    .footage-review-mini-player{position:absolute;width:.78rem;height:.78rem;transform:translate(-50%,-50%);display:grid;place-items:center;border:1px solid #fff;border-radius:50%;background:#07539a;color:#fff;font-size:.38rem;font-weight:900}
+    .footage-review-audio{display:block;width:100%;height:2rem;margin-top:.35rem}
+    .footage-review-status{color:#a8c5d7;font-size:.55rem;line-height:1.45;margin-top:.35rem}
+    .footage-review-warning{padding:.55rem .65rem;border:1px solid rgba(251,191,36,.3);border-radius:.55rem;background:rgba(120,74,12,.13);color:#f4d58b;font-size:.57rem;line-height:1.5}
+    .footage-review-actions{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
+    .footage-review-label{color:#8ea8bd;font-size:.53rem}
+    @media(max-width:600px){.footage-review-grid,.footage-review-mini-grid{grid-template-columns:1fr}.footage-review-tag-row,.footage-review-project-row{grid-template-columns:1fr}.footage-review-player video{max-height:25rem}}
+
   </style>
 </head>
 <body>
@@ -1716,6 +1756,181 @@
         possession: 50, shots: 0, shotsOnTarget: 0, corners: 0, passesCompleted: 0, passesAttempted: 0, tackles: 0, fouls: 0
       }));
       const [analysisNotes, setAnalysisNotes] = useState(() => readPitchPilotStorage('pitchpilot_elite_analysis_notes', ''));
+
+      const [videoReviewProjects, setVideoReviewProjects] = useState(() => readPitchPilotStorage('pitchpilot_match_footage_reviews', []));
+      const [reviewSelectedProjectId, setReviewSelectedProjectId] = useState('');
+      const [reviewWorkspaceId, setReviewWorkspaceId] = useState(() => getActiveDeviceWorkspaceId());
+      const [reviewFile, setReviewFile] = useState(null);
+      const [reviewVideoUrl, setReviewVideoUrl] = useState('');
+      const [reviewDuration, setReviewDuration] = useState(0);
+      const [reviewCurrentTime, setReviewCurrentTime] = useState(0);
+      const [reviewPlaybackRate, setReviewPlaybackRate] = useState(1);
+      const [reviewEventType, setReviewEventType] = useState('Chance');
+      const [reviewEventNote, setReviewEventNote] = useState('');
+      const [reviewNoteDraft, setReviewNoteDraft] = useState('');
+      const [reviewAnnotationTool, setReviewAnnotationTool] = useState('none');
+      const [reviewAnnotationLabel, setReviewAnnotationLabel] = useState('');
+      const [reviewDraftAnnotation, setReviewDraftAnnotation] = useState(null);
+      const [reviewShapeLabel, setReviewShapeLabel] = useState('');
+      const [reviewComparedShapeId, setReviewComparedShapeId] = useState('');
+      const [reviewCommentaryNote, setReviewCommentaryNote] = useState('');
+      const [reviewCommentaryRecording, setReviewCommentaryRecording] = useState(false);
+      const [reviewCommentaryStatus, setReviewCommentaryStatus] = useState('Voice notes are recorded locally and attached to the current timestamp.');
+      const reviewVideoRef = useRef(null);
+      const reviewOverlayRef = useRef(null);
+      const reviewAnnotationStartRef = useRef(null);
+      const reviewCommentaryRecorderRef = useRef(null);
+      const reviewCommentaryStreamRef = useRef(null);
+      const reviewCommentaryChunksRef = useRef([]);
+      const reviewCommentaryTimerRef = useRef(null);
+      const reviewCommentaryStartedAtRef = useRef(0);
+      const videoReviewProject = videoReviewProjects.find(project => project.id === reviewSelectedProjectId) || null;
+      const reviewFormatTime = seconds => {
+        const value = Math.max(0, Number(seconds) || 0);
+        return String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(Math.floor(value % 60)).padStart(2, '0');
+      };
+      const updateReviewProjectRecord = (id, patch) => setVideoReviewProjects(current => current.map(project => project.id === id
+        ? { ...project, ...(typeof patch === 'function' ? patch(project) : patch), updatedAt: new Date().toISOString() }
+        : project));
+      const patchActiveReviewProject = patch => { if (videoReviewProject) updateReviewProjectRecord(videoReviewProject.id, patch); };
+      const handleReviewVideoSelection = event => {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        const isVideo = (file.type && file.type.startsWith('video/')) || /\.(mp4|webm|mov|m4v|3gp|avi|mkv)$/i.test(file.name);
+        if (!isVideo) { window.alert('Select a supported video file from this device.'); return; }
+        if (!videoReviewProject) {
+          const id = 'review-' + (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+          const project = {
+            id, title: file.name.replace(/\.[^.]+$/, '') || 'Match footage review',
+            fileName: file.name, fileSize: file.size, fileLastModified: file.lastModified || 0,
+            createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+            events: [], annotations: [], notes: [], commentaries: [], shapeSnapshots: []
+          };
+          setVideoReviewProjects(current => [project, ...current]);
+          setReviewSelectedProjectId(id);
+        } else {
+          if (videoReviewProject.fileName && (videoReviewProject.fileName !== file.name || Number(videoReviewProject.fileSize) !== Number(file.size))) {
+            if (!window.confirm('This file differs from the original video linked to this review. Relink it anyway? Existing timestamps and notes will be kept.')) return;
+          }
+          updateReviewProjectRecord(videoReviewProject.id, { fileName:file.name, fileSize:file.size, fileLastModified:file.lastModified || 0 });
+        }
+        setReviewFile(file); setReviewCurrentTime(0); setReviewDuration(0); setReviewPlaybackRate(1);
+      };
+      const seekReviewTo = seconds => {
+        const video = reviewVideoRef.current;
+        if (!video || !Number.isFinite(Number(seconds))) return;
+        const target = Math.max(0, Math.min(Number(seconds), Number.isFinite(video.duration) ? video.duration : Number(seconds)));
+        video.pause(); video.currentTime = target; setReviewCurrentTime(target);
+      };
+      const addReviewEvent = () => {
+        if (!videoReviewProject || !reviewVideoUrl) return;
+        const item = { id:'event-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), time:Number(reviewVideoRef.current?.currentTime || reviewCurrentTime), type:reviewEventType, note:reviewEventNote.trim() };
+        patchActiveReviewProject({ events:[...(videoReviewProject.events || []), item] }); setReviewEventNote('');
+      };
+      const addReviewNote = () => {
+        if (!videoReviewProject || !reviewNoteDraft.trim()) return;
+        const item = { id:'note-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), time:Number(reviewVideoRef.current?.currentTime || reviewCurrentTime), text:reviewNoteDraft.trim() };
+        patchActiveReviewProject({ notes:[...(videoReviewProject.notes || []), item] }); setReviewNoteDraft('');
+      };
+      const reviewPointFromPointer = event => {
+        const rect = reviewOverlayRef.current?.getBoundingClientRect();
+        if (!rect || !rect.width || !rect.height) return null;
+        return { x:Math.max(0,Math.min(100,((event.clientX-rect.left)/rect.width)*100)), y:Math.max(0,Math.min(100,((event.clientY-rect.top)/rect.height)*100)) };
+      };
+      const beginReviewAnnotation = event => {
+        if (reviewAnnotationTool==='none' || !videoReviewProject || !reviewVideoUrl) return;
+        event.preventDefault();
+        const point=reviewPointFromPointer(event); if(!point)return;
+        reviewAnnotationStartRef.current=point;
+        setReviewDraftAnnotation({kind:reviewAnnotationTool,x1:point.x,y1:point.y,x2:point.x,y2:point.y});
+        if(event.currentTarget.setPointerCapture)event.currentTarget.setPointerCapture(event.pointerId);
+      };
+      const moveReviewAnnotation = event => {
+        if(!reviewAnnotationStartRef.current)return;
+        const point=reviewPointFromPointer(event); if(!point)return;
+        setReviewDraftAnnotation(current=>current?{...current,x2:point.x,y2:point.y}:current);
+      };
+      const finishReviewAnnotation = event => {
+        if(!reviewAnnotationStartRef.current || !videoReviewProject)return;
+        const point=reviewPointFromPointer(event)||reviewAnnotationStartRef.current, start=reviewAnnotationStartRef.current;
+        const item={id:'annotation-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),time:Number(reviewVideoRef.current?.currentTime||reviewCurrentTime),kind:reviewAnnotationTool,x1:start.x,y1:start.y,x2:point.x,y2:point.y,label:reviewAnnotationLabel.trim()};
+        patchActiveReviewProject({annotations:[...(videoReviewProject.annotations||[]),item]});
+        reviewAnnotationStartRef.current=null;setReviewDraftAnnotation(null);
+      };
+      const captureReviewShape = () => {
+        if(!videoReviewProject)return;
+        const snapshot={id:'shape-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),time:Number(reviewVideoRef.current?.currentTime||reviewCurrentTime),label:reviewShapeLabel.trim()||('Team shape · '+reviewFormatTime(reviewCurrentTime)),formation:selectedFormationName,players:players.filter(player=>player.onPitch).map(player=>({id:player.id,name:player.name||'',number:player.number||'',role:player.role||'',x:Number(player.x)||0,y:Number(player.y)||0}))};
+        patchActiveReviewProject({shapeSnapshots:[...(videoReviewProject.shapeSnapshots||[]),snapshot]});
+        setReviewComparedShapeId(snapshot.id);setReviewShapeLabel('');
+      };
+      const applyReviewShapeToBoard = snapshot => {
+        if(!snapshot)return;
+        const saved=new Map((snapshot.players||[]).map(player=>[String(player.id),player]));
+        setPlayers(current=>current.map(player=>{const position=saved.get(String(player.id));return position?{...player,x:position.x,y:position.y,onPitch:true}:{...player,onPitch:false};}));
+        setSelectedPlayer(null);setActiveWorkspaceTab('squad');
+      };
+      const startReviewCommentary = async () => {
+        if(!videoReviewProject||!reviewVideoUrl||reviewCommentaryRecording)return;
+        if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){setReviewCommentaryStatus('This browser does not support local microphone recording.');return;}
+        try {
+          const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+          const preferred=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(type=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type));
+          const recorder=preferred?new MediaRecorder(stream,{mimeType:preferred}):new MediaRecorder(stream);
+          const projectId=videoReviewProject.id, capturedTime=Number(reviewVideoRef.current?.currentTime||reviewCurrentTime), note=reviewCommentaryNote.trim();
+          reviewCommentaryChunksRef.current=[];reviewCommentaryStreamRef.current=stream;reviewCommentaryRecorderRef.current=recorder;
+          recorder.ondataavailable=event=>{if(event.data&&event.data.size)reviewCommentaryChunksRef.current.push(event.data);};
+          recorder.onerror=()=>setReviewCommentaryStatus('The browser reported a microphone recording error.');
+          recorder.onstop=()=>{
+            if(reviewCommentaryTimerRef.current)window.clearTimeout(reviewCommentaryTimerRef.current);
+            reviewCommentaryTimerRef.current=null;stream.getTracks().forEach(track=>track.stop());
+            reviewCommentaryStreamRef.current=null;reviewCommentaryRecorderRef.current=null;setReviewCommentaryRecording(false);
+            const blob=new Blob(reviewCommentaryChunksRef.current,{type:recorder.mimeType||'audio/webm'});
+            if(!blob.size){setReviewCommentaryStatus('No audio was captured. Check microphone permission and try again.');return;}
+            if(blob.size>4*1024*1024){setReviewCommentaryStatus('This voice note exceeded 4 MB and was not saved. Record a shorter note.');return;}
+            const reader=new FileReader();
+            reader.onload=()=>{
+              if(typeof reader.result!=='string')return;
+              const item={id:'voice-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),time:capturedTime,durationMs:Date.now()-(reviewCommentaryStartedAtRef.current||Date.now()),mimeType:blob.type||'audio/webm',dataUrl:reader.result,note};
+              updateReviewProjectRecord(projectId,current=>({commentaries:[...(current.commentaries||[]),item].slice(-20)}));
+              setReviewCommentaryNote('');setReviewCommentaryStatus('Voice commentary saved at '+reviewFormatTime(capturedTime)+' in this device workspace.');
+            };
+            reader.onerror=()=>setReviewCommentaryStatus('The voice note could not be read for local storage.');
+            reader.readAsDataURL(blob);
+          };
+          recorder.start(250);reviewCommentaryStartedAtRef.current=Date.now();setReviewCommentaryRecording(true);
+          setReviewCommentaryStatus('Recording locally. Maximum 30 seconds per clip.');
+          reviewCommentaryTimerRef.current=window.setTimeout(()=>{if(recorder.state==='recording')recorder.stop();},30000);
+        } catch(error) { setReviewCommentaryStatus('Microphone unavailable: '+(error?.message||'permission was not granted.')); }
+      };
+      const stopReviewCommentary = () => {const recorder=reviewCommentaryRecorderRef.current;if(recorder&&recorder.state==='recording')recorder.stop();};
+      const printVideoReviewReport = () => {
+        if(!videoReviewProject)return;
+        const popup=window.open('','_blank');if(!popup){window.alert('Allow pop-ups for PitchPilot to open the printable review report.');return;}
+        const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const rows=(items,label,value)=>(items||[]).length?items.slice().sort((a,b)=>Number(a.time)-Number(b.time)).map(item=>'<tr><td>'+reviewFormatTime(item.time)+'</td><td>'+esc(label(item))+'</td><td>'+esc(value(item)||'—')+'</td></tr>').join(''):'<tr><td colspan="3">No records</td></tr>';
+        const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Match Footage Review · PitchPilot</title><style>body{font:14px/1.5 Arial,sans-serif;color:#172536;margin:32px}header{border-bottom:3px solid #087847;padding-bottom:14px;margin-bottom:22px}h1{margin:0 0 6px;font-size:25px}h2{font-size:17px;margin:25px 0 8px}p{margin:4px 0;color:#536477}.meta{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0 18px}th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid #dce4ec;font-size:12px}th{background:#edf5f1}.foot{margin-top:30px;border-top:1px solid #dce4ec;padding-top:10px;color:#64748b;font-size:11px}@media print{body{margin:14mm}}</style></head><body><header><h1>'+esc(videoReviewProject.title||'Match footage review')+'</h1><p>PitchPilot Club Edition · Elite Match Footage Analysis</p><div class="meta"><span><b>Club:</b> '+esc(activeDeviceWorkspace?.clubName||'Club')+'</span><span><b>Team:</b> '+esc(activeDeviceWorkspace?.teamName||'Team')+'</span><span><b>Source file:</b> '+esc(videoReviewProject.fileName||'Not linked')+'</span><span><b>Duration:</b> '+esc(reviewFormatTime(reviewDuration))+'</span><span><b>Review date:</b> '+esc(new Date().toLocaleDateString())+'</span></div></header><h2>Match events</h2><table><thead><tr><th>Time</th><th>Event</th><th>Coach detail</th></tr></thead><tbody>'+rows(videoReviewProject.events,item=>item.type,item=>item.note)+'</tbody></table><h2>Tactical annotations</h2><table><thead><tr><th>Time</th><th>Drawing</th><th>Label</th></tr></thead><tbody>'+rows(videoReviewProject.annotations,item=>item.kind,item=>item.label)+'</tbody></table><h2>Coach review notes</h2><table><thead><tr><th>Time</th><th>Note</th><th>—</th></tr></thead><tbody>'+rows(videoReviewProject.notes,()=> 'Coach note',item=>item.text)+'</tbody></table><h2>Voice commentary</h2><table><thead><tr><th>Time</th><th>Duration</th><th>Comment</th></tr></thead><tbody>'+rows(videoReviewProject.commentaries,item=>'Voice note · '+Math.round((item.durationMs||0)/1000)+' sec',item=>item.note)+'</tbody></table><h2>Team-shape snapshots</h2><table><thead><tr><th>Time</th><th>Snapshot</th><th>Formation / players</th></tr></thead><tbody>'+rows(videoReviewProject.shapeSnapshots,item=>item.label,item=>(item.formation||'')+' · '+((item.players||[]).length)+' players')+'</tbody></table><div class="foot">Confidential club working document. Review records are stored locally. Source video is not embedded in this report.</div><script>window.onload=function(){window.focus();window.print();};<\/script></body></html>';
+        popup.document.open();popup.document.write(html);popup.document.close();
+      };
+      useEffect(()=>{if(reviewWorkspaceId===activeDeviceWorkspaceId)writePitchPilotStorage('pitchpilot_match_footage_reviews',videoReviewProjects);},[videoReviewProjects,reviewWorkspaceId,activeDeviceWorkspaceId]);
+      useEffect(()=>{
+        if(reviewWorkspaceId===activeDeviceWorkspaceId)return;
+        const saved=readPitchPilotStorage('pitchpilot_match_footage_reviews',[]), projects=Array.isArray(saved)?saved:[];
+        setVideoReviewProjects(projects);setReviewSelectedProjectId(projects[0]?.id||'');setReviewFile(null);
+        setReviewDuration(0);setReviewCurrentTime(0);setReviewWorkspaceId(activeDeviceWorkspaceId);
+      },[activeDeviceWorkspaceId,reviewWorkspaceId]);
+      useEffect(()=>{
+        if(!reviewSelectedProjectId&&videoReviewProjects.length)setReviewSelectedProjectId(videoReviewProjects[0].id);
+        if(reviewSelectedProjectId&&!videoReviewProjects.some(project=>project.id===reviewSelectedProjectId))setReviewSelectedProjectId(videoReviewProjects[0]?.id||'');
+      },[videoReviewProjects,reviewSelectedProjectId]);
+      useEffect(()=>{
+        if(!reviewFile){setReviewVideoUrl('');return undefined;}
+        const url=URL.createObjectURL(reviewFile);setReviewVideoUrl(url);
+        return()=>URL.revokeObjectURL(url);
+      },[reviewFile]);
+      useEffect(()=>{setReviewCurrentTime(0);setReviewDuration(0);setReviewDraftAnnotation(null);setReviewComparedShapeId('');},[reviewSelectedProjectId]);
+      useEffect(()=>()=>{const recorder=reviewCommentaryRecorderRef.current;if(recorder&&recorder.state==='recording')recorder.stop();if(reviewCommentaryTimerRef.current)window.clearTimeout(reviewCommentaryTimerRef.current);if(reviewCommentaryStreamRef.current)reviewCommentaryStreamRef.current.getTracks().forEach(track=>track.stop());},[]);
+
 
       const [matchEvents, setMatchEvents] = useState(() => readPitchPilotStorage('pitchpilot_elite_match_events', []));
       const [eventDraft, setEventDraft] = useState({ type: 'Goal', playerId: '', minute: '0', note: '' });
@@ -4177,7 +4392,7 @@
           <div className="sidebar">
             <div>
               <div className="sidebar-header">
-                <h2>PitchPilot <span className="pro-badge">Club Edition 4.12</span></h2>
+                <h2>PitchPilot <span className="pro-badge">Club Edition 4.13</span></h2>
               </div>
 
               <div className="tactical-brief">
@@ -4319,6 +4534,7 @@
                   ['analysis', 'Analysis'],
                   ['performance', 'Performance'],
                   ['scouting', 'Scouting'],
+                  ['footage', 'Footage Review'],
                   ['drills', 'Drills'],
                   ['reports', 'Reports']
                 ].map(([tab, label]) => (
@@ -4947,6 +5163,49 @@
                     )) : <div className="elite-empty">No scouting reports yet. Add a player evaluation to begin building your watchlist.</div>}
                   </div>
                   <p className="intel-helper">Ability and potential scores are subjective scout assessments, not verified performance ratings. Candidate records stay on this device until exported.</p>
+                </section>
+              )}
+
+
+              {activeWorkspaceTab === 'footage' && (
+                <section className="elite-panel footage-review-panel" aria-label="Elite match footage analysis and tactical review">
+                  <div className="elite-panel-head"><div><h3>Elite match footage review</h3><p>Analyse real match video locally, tag key moments and turn observations into coaching actions.</p></div><span className="elite-count">4.13 · DEVICE ONLY</span></div>
+                  <div className="footage-review-hero"><strong>Local video analysis workspace</strong><p>Choose a video from this device. PitchPilot reads it in this browser session and saves only project details, timestamps, drawings, notes and selected voice clips. The original video is never copied into the club database or uploaded. Re-select the original file when reopening a saved review.</p></div>
+                  <div className="footage-review-project-row">
+                    <div className="input-group"><label>Saved review project</label><select value={reviewSelectedProjectId} onChange={event=>{setReviewFile(null);setReviewSelectedProjectId(event.target.value);}}><option value="">Create a review from a video</option>{videoReviewProjects.map(project=><option value={project.id} key={project.id}>{project.title||project.fileName||'Untitled review'}</option>)}</select></div>
+                    <button type="button" className="btn btn-red-pulse" disabled={!videoReviewProject} onClick={()=>{if(videoReviewProject&&window.confirm('Delete this review project and its notes, voice clips and annotations from this device workspace?')){setVideoReviewProjects(current=>current.filter(project=>project.id!==videoReviewProject.id));setReviewFile(null);setReviewSelectedProjectId('');}}}>Delete project</button>
+                  </div>
+                  {videoReviewProject&&<div className="input-group"><label>Review title</label><input maxLength="100" value={videoReviewProject.title||''} onChange={event=>patchActiveReviewProject({title:event.target.value})} placeholder="Name this match analysis"/></div>}
+                  <div className="footage-review-actions"><label className="btn btn-blue" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>{reviewFile?'Replace / relink video':videoReviewProject?'Relink original video':'Select match video'}<input type="file" accept="video/*" onChange={handleReviewVideoSelection} style={{display:'none'}}/></label>{videoReviewProject&&<button type="button" className="btn btn-slate" onClick={printVideoReviewReport}>Print review report</button>}</div>
+                  {videoReviewProject&&<div className="footage-review-label">Saved source reference: {videoReviewProject.fileName||'No video selected'} · {Number(videoReviewProject.fileSize||0)?(Number(videoReviewProject.fileSize)/1024/1024).toFixed(1)+' MB':'size not recorded'}. The source file itself is not stored by PitchPilot.</div>}
+                  {!reviewVideoUrl&&<div className="footage-review-warning">This project has no video linked in the current session. Select the original match video to continue reviewing its timestamps and annotations. After reloading the page, the original video must be selected again.</div>}
+                  {reviewVideoUrl&&videoReviewProject&&<>
+                    <div className="footage-review-player">
+                      <video ref={reviewVideoRef} src={reviewVideoUrl} controls playsInline preload="metadata" onLoadedMetadata={event=>{setReviewDuration(Number(event.currentTarget.duration)||0);setReviewCurrentTime(0);}} onTimeUpdate={event=>setReviewCurrentTime(Number(event.currentTarget.currentTime)||0)} onRateChange={event=>setReviewPlaybackRate(Number(event.currentTarget.playbackRate)||1)}/>
+                      <svg ref={reviewOverlayRef} viewBox="0 0 100 100" preserveAspectRatio="none" className={reviewAnnotationTool==='none'?'footage-review-overlay':'footage-review-overlay drawing'} style={{pointerEvents:reviewAnnotationTool==='none'?'none':'auto'}} onPointerDown={beginReviewAnnotation} onPointerMove={moveReviewAnnotation} onPointerUp={finishReviewAnnotation} onPointerCancel={finishReviewAnnotation}>
+                        <defs><marker id="review-arrow-head" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#facc15"/></marker></defs>
+                        {(videoReviewProject.annotations||[]).filter(item=>Math.abs(Number(item.time)-reviewCurrentTime)<=3).map(item=>item.kind==='zone'?<rect key={item.id} x={Math.min(item.x1,item.x2)} y={Math.min(item.y1,item.y2)} width={Math.abs(item.x2-item.x1)} height={Math.abs(item.y2-item.y1)} fill="rgba(250,204,21,.12)" stroke="#facc15" strokeWidth=".65"/>:<line key={item.id} x1={item.x1} y1={item.y1} x2={item.x2} y2={item.y2} stroke={item.kind==='pass'?'#38bdf8':item.kind==='run'?'#4ade80':item.kind==='press'?'#fb7185':'#facc15'} strokeWidth=".9" strokeDasharray={item.kind==='press'?'2 1':undefined} markerEnd="url(#review-arrow-head)"/>)}
+                        {(videoReviewProject.annotations||[]).filter(item=>Math.abs(Number(item.time)-reviewCurrentTime)<=3&&item.label).map(item=><text key={item.id+'-label'} x={item.x2+1} y={Math.max(4,item.y2-2)} fill="#fff" stroke="#07111d" strokeWidth=".35" paintOrder="stroke" fontSize="2.8">{item.label}</text>)}
+                        {reviewDraftAnnotation&&<line x1={reviewDraftAnnotation.x1} y1={reviewDraftAnnotation.y1} x2={reviewDraftAnnotation.x2} y2={reviewDraftAnnotation.y2} stroke="#fff" strokeWidth="1" strokeDasharray="2 1"/>}
+                      </svg>
+                    </div>
+                    <div className="footage-review-controls"><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(reviewCurrentTime-1/30)} title="Step back approximately one 30 fps frame">− Frame</button><button type="button" className="btn btn-slate" onClick={()=>{const video=reviewVideoRef.current;if(video){video.pause();video.currentTime=Math.min(video.duration||0,video.currentTime+1/30);}}} title="Step forward approximately one 30 fps frame">+ Frame</button><span className="footage-review-time">{reviewFormatTime(reviewCurrentTime)} / {reviewFormatTime(reviewDuration)}</span><select aria-label="Footage playback speed" value={reviewPlaybackRate} onChange={event=>{const rate=Number(event.target.value);setReviewPlaybackRate(rate);if(reviewVideoRef.current)reviewVideoRef.current.playbackRate=rate;}}><option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+                    <div className="footage-review-controls"><input aria-label="Video timeline" type="range" min="0" max={Math.max(.1,reviewDuration)} step=".01" value={Math.min(reviewCurrentTime,reviewDuration||0)} onChange={event=>seekReviewTo(Number(event.target.value))}/><span className="footage-review-time">{Math.round(reviewDuration?reviewCurrentTime/reviewDuration*100:0)}%</span></div>
+                    <div className="footage-review-card"><h4>Draw tactical annotations on the current frame</h4><div className="footage-review-tag-row"><div className="input-group"><label>Drawing tool</label><select value={reviewAnnotationTool} onChange={event=>setReviewAnnotationTool(event.target.value)}><option value="none">View only</option><option value="arrow">Directional arrow</option><option value="pass">Passing lane</option><option value="run">Player run</option><option value="press">Pressing direction</option><option value="zone">Space / zone box</option></select></div><div className="input-group"><label>Annotation label (optional)</label><input maxLength="70" value={reviewAnnotationLabel} onChange={event=>setReviewAnnotationLabel(event.target.value)} placeholder="e.g. Run into space behind full-back"/></div><div className="input-group"><label>&nbsp;</label><button type="button" className="btn btn-slate" onClick={()=>setReviewAnnotationTool('none')}>Finish drawing</button></div></div><p className="footage-review-help">Pause the video, choose a drawing tool, then drag across the frame. Drawings are stored against the current timestamp.</p><div className="footage-review-list">{(videoReviewProject.annotations||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>{item.kind} · {item.label||'No label'}</strong><span>Drawing annotation</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({annotations:(videoReviewProject.annotations||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
+                    <div className="footage-review-grid">
+                      <div className="footage-review-card"><h4>Timestamped match events</h4><div className="footage-review-tag-row"><div className="input-group"><label>Event</label><select value={reviewEventType} onChange={event=>setReviewEventType(event.target.value)}>{['Goal','Missed chance','Save','Defensive error','Successful pressing','Counterattack','Set piece','Build-up pattern','Ball recovery','Other key moment'].map(type=><option key={type}>{type}</option>)}</select></div><div className="input-group"><label>Coach observation</label><input maxLength="180" value={reviewEventNote} onChange={event=>setReviewEventNote(event.target.value)} placeholder="What happened?"/></div><button type="button" className="btn btn-slfa" onClick={addReviewEvent}>Tag moment</button></div><div className="footage-review-list">{(videoReviewProject.events||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>{item.type}</strong><span>{item.note||'No observation added'}</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({events:(videoReviewProject.events||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
+                      <div className="footage-review-card"><h4>Coach analysis notes</h4><div className="input-group"><label>Observation at {reviewFormatTime(reviewCurrentTime)}</label><textarea rows="3" maxLength="1200" value={reviewNoteDraft} onChange={event=>setReviewNoteDraft(event.target.value)} placeholder="Describe the decision, spacing, player movement, risk or correction..."/></div><button type="button" className="btn btn-slfa" style={{marginTop:'.4rem'}} onClick={addReviewNote} disabled={!reviewNoteDraft.trim()}>Save timestamped note</button><div className="footage-review-list">{(videoReviewProject.notes||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>Coach note</strong><span>{item.text}</span></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({notes:(videoReviewProject.notes||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div></div>
+                    </div>
+                    <div className="footage-review-card"><h4>Voice commentary for this moment</h4><div className="input-group"><label>Commentary description (optional)</label><input maxLength="160" value={reviewCommentaryNote} onChange={event=>setReviewCommentaryNote(event.target.value)} placeholder="Explain the movement, gap or corrective action"/></div><div className="footage-review-actions"><button type="button" className={'btn '+(reviewCommentaryRecording?'btn-red-pulse':'btn-purple')} onClick={reviewCommentaryRecording?stopReviewCommentary:startReviewCommentary}>{reviewCommentaryRecording?'Stop recording':'Record coach commentary'}</button></div><p className="footage-review-status">{reviewCommentaryStatus}</p><div className="footage-review-list">{(videoReviewProject.commentaries||[]).slice().sort((a,b)=>a.time-b.time).map(item=><div className="footage-review-item" key={item.id}><button type="button" className="btn btn-slate" onClick={()=>seekReviewTo(item.time)}>{reviewFormatTime(item.time)}</button><div><strong>Voice note · {Math.round((item.durationMs||0)/1000)} sec</strong><span>{item.note||'Coach voice commentary'}</span><audio className="footage-review-audio" controls preload="none" src={item.dataUrl}/></div><button type="button" className="btn-text" onClick={()=>patchActiveReviewProject({commentaries:(videoReviewProject.commentaries||[]).filter(record=>record.id!==item.id)})}>Remove</button></div>)}</div><p className="footage-review-help">Microphone access begins only when recording. Clips are limited to 30 seconds and 4 MB; up to 20 clips are retained per project.</p></div>
+                    <div className="footage-review-card"><h4>Compare team shape with a proposed correction</h4><div className="footage-review-tag-row"><div className="input-group"><label>Snapshot label</label><input maxLength="80" value={reviewShapeLabel} onChange={event=>setReviewShapeLabel(event.target.value)} placeholder="e.g. Defensive shape after transition"/></div><div className="input-group"><label>Current team structure</label><input value={selectedFormationName} readOnly/></div><button type="button" className="btn btn-blue" onClick={captureReviewShape}>Capture current shape</button></div>
+                      {(videoReviewProject.shapeSnapshots||[]).length>0?<>
+                        <div className="input-group" style={{marginTop:'.5rem'}}><label>Saved shape to compare</label><select value={reviewComparedShapeId||(videoReviewProject.shapeSnapshots[videoReviewProject.shapeSnapshots.length-1].id)} onChange={event=>setReviewComparedShapeId(event.target.value)}>{videoReviewProject.shapeSnapshots.map(snapshot=><option key={snapshot.id} value={snapshot.id}>{snapshot.label} · {reviewFormatTime(snapshot.time)}</option>)}</select></div>
+                        {(()=>{const snapshot=(videoReviewProject.shapeSnapshots||[]).find(item=>item.id===(reviewComparedShapeId||videoReviewProject.shapeSnapshots[videoReviewProject.shapeSnapshots.length-1].id))||videoReviewProject.shapeSnapshots[videoReviewProject.shapeSnapshots.length-1];const MiniPitch=({list})=><div className="footage-review-mini-pitch">{(list||[]).map((player,index)=><span className="footage-review-mini-player" key={player.id||index} style={{left:Math.max(2,Math.min(98,Number(player.x)||0))+'%',top:Math.max(2,Math.min(98,Number(player.y)||0))+'%'}}>{player.number||index+1}</span>)}</div>;return snapshot?<><div className="footage-review-mini-grid" style={{marginTop:'.55rem'}}><div className="footage-review-mini"><strong>{snapshot.label} · {snapshot.formation}</strong><MiniPitch list={snapshot.players}/></div><div className="footage-review-mini"><strong>Current tactical board · {selectedFormationName}</strong><MiniPitch list={players.filter(player=>player.onPitch)}/></div></div><div className="footage-review-actions"><button type="button" className="btn btn-slate" onClick={()=>applyReviewShapeToBoard(snapshot)}>Apply saved shape to tactical board</button><button type="button" className="btn-text" onClick={()=>{if(window.confirm('Remove this team-shape snapshot?'))patchActiveReviewProject({shapeSnapshots:(videoReviewProject.shapeSnapshots||[]).filter(item=>item.id!==snapshot.id)});}}>Delete selected snapshot</button></div></>:null;})()}
+                      </>:<p className="footage-review-help">Capture a team shape at a key moment, adjust the tactical board and compare the saved structure with the proposed correction.</p>}
+                    </div>
+                  </>}
+                  {videoReviewProject&&<div className="footage-review-actions"><button type="button" className="btn btn-slfa" onClick={printVideoReviewReport}>Generate printable analysis report</button></div>}
+                  <p className="footage-review-help">Playback supports slow motion, normal and faster speeds. Frame stepping advances approximately 1/30 second; exact frame accuracy depends on the source frame rate and browser decoder.</p>
                 </section>
               )}
 

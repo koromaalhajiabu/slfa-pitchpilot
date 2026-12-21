@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Club Edition 4.12",
+  "name": "PitchPilot Club Edition 4.13",
   "short_name": "PitchPilot",
-  "description": "Device-first football club workspace with ball-aware player movement, coach-drawn directional arrows, recorded coach voice narration, narrated tactical video export, adjustable drill transitions, fixture-linked live match operations and encrypted local backups.",
+  "description": "Device-first football club workspace with local match-footage analysis, timestamped tactical annotations, coach voice commentary, narrated tactical video export, fixture-linked live match operations and encrypted local backups.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
