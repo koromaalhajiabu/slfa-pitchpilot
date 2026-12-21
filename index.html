@@ -2121,7 +2121,7 @@
         const clubGoals = liveMatchScore.clubGoals;
         const oppositionGoals = liveMatchScore.oppositionGoals;
         const timeline = liveMatchEventsForFixture.slice().sort((a,b) => a.minute - b.minute || String(a.createdAt).localeCompare(String(b.createdAt))).map(item =>
-          '<tr><td>' + safe(item.minute) + \"'\" + '</td><td>' + safe(item.type) + '</td><td>' + safe(item.side === 'Club' ? liveMatchClubName : liveMatchOpponentName) + '</td><td>' + safe(item.playerName || '—') + (item.relatedPlayerName ? ' → ' + safe(item.relatedPlayerName) : '') + '</td><td>' + safe(item.note || '—') + '</td></tr>'
+          '<tr><td>' + safe(item.minute) + "'" + '</td><td>' + safe(item.type) + '</td><td>' + safe(item.side === 'Club' ? liveMatchClubName : liveMatchOpponentName) + '</td><td>' + safe(item.playerName || '—') + (item.relatedPlayerName ? ' → ' + safe(item.relatedPlayerName) : '') + '</td><td>' + safe(item.note || '—') + '</td></tr>'
         ).join('');
         const ratings = players.slice().filter(player => liveMatchRatings[player.id] != null).sort((a,b) => Number(liveMatchRatings[b.id]) - Number(liveMatchRatings[a.id])).map(player =>
           '<tr><td>#' + safe(player.number) + ' ' + safe(player.name) + '</td><td>' + safe(liveMatchRatings[player.id]) + '/10</td></tr>'
