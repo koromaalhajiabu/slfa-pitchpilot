@@ -1,6 +1,19 @@
-# PitchPilot Club Edition 4.9
+# PitchPilot Club Edition 4.10
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
+
+## 4.10 — Ball-aware coach movement & tactical arrows
+
+The tactical board now supports possession-aware movement and touch-friendly coach instruction tools.
+
+- **Ball possession:** assign the ball to a selected on-pitch player, show the carrier on the board, or release possession.
+- **Dribbling route:** select a player and draw their intended route; the player and ball move together using the active movement profile.
+- **Player-run route:** draw a directional run for the selected player. If that player has possession, the ball follows.
+- **Passing lane:** draw a pass from the current ball position. Select a teammate near the route destination to complete the pass to that receiver.
+- **Coach direction:** add a free directional arrow to explain movement, space or the next action without changing player positions.
+- **Device-local drill playback:** route arrows, ball position, possession and player positions are captured in saved drill frames and included in tactical JSON export/import.
+- **Touch input:** coach drawing tools use pointer events for mouse, pen and touchscreen input.
+- **Player records:** tactical movement changes positions only; original player photos and profile details remain intact.
 
 ## 4.9 — Dynamic tactical movement
 

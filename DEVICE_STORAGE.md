@@ -1,6 +1,14 @@
-# PitchPilot Club Edition 4.9 — device storage and club operations
+# PitchPilot Club Edition 4.10 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
+
+## Ball possession and coach movement data
+
+The tactical board keeps ball possession, the ball position and coach route instructions inside the active local club workspace. The ball carrier is referenced by the local player ID. Selecting a dribble route updates the selected player's tactical position and moves the ball with that player; a normal player-run route moves the player and also carries the ball when that player is already the carrier. Pass routes move the ball and can assign possession to a selected teammate positioned at the route destination.
+
+Coach arrows are stored as tactical line records with their route type and endpoints. Saved drill frames include player and opponent positions, ball position, ball-carrier ID, coach arrows and the frame note. The JSON tactical export/import includes the ball and carrier state as well as route records and saved frames.
+
+Relevant local workspace keys include `pitchpilot_ball_carrier_id`, `pitchpilot_elite_ball_position`, `pitchpilot_elite_tactical_lines` and `pitchpilot_elite_animation_steps`. These values are written through PitchPilot's existing local encrypted workspace storage. No server-side storage, Supabase, cloud database or cross-device sync is added.
 
 ## Tactical movement preferences
 

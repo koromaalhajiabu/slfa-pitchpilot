@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.9 - Dynamic Tactical Movement</title>
+  <title>PitchPilot Club Edition 4.10 - Tactical Movement Studio</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -112,6 +112,18 @@
     .pitch-chalkboard .penalty-box-top, .pitch-chalkboard .penalty-box-bottom { border-color: #334155; }
 
     .pitch-drawing-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; overflow: visible; }
+    .pitch.coach-drawing-mode { touch-action: none; cursor: crosshair; }
+    .coach-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.32rem; margin:.45rem 0 .65rem; padding:.5rem; border:1px solid rgba(148,163,184,.2); border-radius:.7rem; background:rgba(5,16,28,.92); }
+    .coach-tools-title { color:#dceaf5; font-size:.63rem; letter-spacing:.04em; text-transform:uppercase; margin-right:.2rem; }
+    .coach-tool { min-height:2rem; padding:.34rem .55rem; border:1px solid rgba(148,163,184,.28); border-radius:.45rem; color:#d9e8f5; background:#142638; font:inherit; font-size:.61rem; font-weight:750; cursor:pointer; }
+    .coach-tool:disabled { opacity:.4; cursor:not-allowed; }
+    .coach-tool.active { color:#041019; border-color:#7dd3fc; background:linear-gradient(135deg,#a5f3fc,#60a5fa); box-shadow:0 0 0 2px rgba(96,165,250,.16); }
+    .coach-tool-possession { border-color:rgba(163,230,53,.45); }
+    .coach-tools-status { color:#a3e635; font-size:.58rem; font-weight:800; margin-left:auto; }
+    .coach-tools-hint { flex-basis:100%; color:#9bb0c2; font-size:.57rem; line-height:1.4; }
+    .player-node.has-ball .player-badge { outline:3px solid rgba(250,204,21,.58); outline-offset:2px; box-shadow:0 0 0 6px rgba(250,204,21,.12),0 10px 20px rgba(0,0,0,.42); }
+    .player-node.has-ball::after { content:'●'; position:absolute; top:-.18rem; right:-.18rem; width:.7rem; height:.7rem; display:grid; place-items:center; border:1px solid #fff; border-radius:50%; color:#0f172a; background:#facc15; font-size:.43rem; box-shadow:0 2px 6px rgba(0,0,0,.5); }
+    .ball.has-carrier { border-color:#facc15; box-shadow:0 0 0 3px rgba(250,204,21,.16),0 4px 8px rgba(0,0,0,.4); }
 
     /* Heatmap Overlay */
     .heatmap-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; z-index: 5; opacity: 0.25; }
@@ -1606,6 +1618,8 @@
       const [showHeatmap, setShowHeatmap] = useState(false);
       const [boardLayout, setBoardLayout] = useState('vertical'); // 'vertical' or 'horizontal'
       const [ballPos, setBallPos] = useState(() => readPitchPilotStorage('pitchpilot_elite_ball_position', { x: 50, y: 50 }));
+      const [ballCarrierId, setBallCarrierId] = useState(() => String(readPitchPilotStorage('pitchpilot_ball_carrier_id', '') || ''));
+      const [coachTool, setCoachTool] = useState('select');
       const [selectedPlayer, setSelectedPlayer] = useState(null);
       const [pitchStyle, setPitchStyle] = useState('classic');
       const [customFormations, setCustomFormations] = useState(() => readPitchPilotStorage('pitchpilot_custom_formations', []));
@@ -1721,6 +1735,12 @@
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_ball_position', ballPos);
       }, [ballPos]);
+      useEffect(() => {
+        writePitchPilotStorage('pitchpilot_ball_carrier_id', ballCarrierId);
+      }, [ballCarrierId]);
+      useEffect(() => {
+        if (ballCarrierId && !players.some(player => String(player.id) === String(ballCarrierId) && player.onPitch)) setBallCarrierId('');
+      }, [players, ballCarrierId]);
 
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_animation_steps', animationSteps);
@@ -1790,6 +1810,7 @@
           }));
           if (step.opponent) setOpponentPlayers(step.opponent);
           if (step.ball) setBallPos(step.ball);
+          setBallCarrierId(step.ballCarrierId || '');
           if (Array.isArray(step.lines)) setLines(step.lines);
           if (step.note) setFrameNote(step.note);
         }
@@ -2789,6 +2810,7 @@
         }));
         if (step.opponent) setOpponentPlayers(step.opponent);
         if (step.ball) setBallPos(step.ball);
+        setBallCarrierId(step.ballCarrierId || '');
         if (Array.isArray(step.lines)) setLines(step.lines);
         if (step.note) setFrameNote(step.note);
         setPlaybackIndex(index);
@@ -2858,6 +2880,7 @@
           players: JSON.parse(JSON.stringify(players)),
           opponent: JSON.parse(JSON.stringify(opponentPlayers)),
           ball: { ...ballPos },
+          ballCarrierId,
           note: frameNote,
           lines: JSON.parse(JSON.stringify(lines))
         };
@@ -2895,7 +2918,7 @@
       };
 
       const exportTactics = () => {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ players, opponentPlayers, lines, animationSteps }, null, 2));
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ players, opponentPlayers, ball: ballPos, ballCarrierId, lines, animationSteps }, null, 2));
         const downloadAnchor = document.createElement('a');
         downloadAnchor.setAttribute("href", dataStr);
         downloadAnchor.setAttribute("download", "premium_tactics.json");
@@ -2913,6 +2936,8 @@
               const parsed = JSON.parse(event.target.result);
               if (parsed.players) setPlayers(parsed.players);
               if (parsed.opponentPlayers) setOpponentPlayers(parsed.opponentPlayers);
+              if (parsed.ball) setBallPos(parsed.ball);
+              if (parsed.ballCarrierId !== undefined) setBallCarrierId(String(parsed.ballCarrierId || ''));
               if (parsed.lines) setLines(parsed.lines);
               if (parsed.animationSteps) setAnimationSteps(parsed.animationSteps);
               alert("Tactics imported successfully!");
@@ -2923,25 +2948,129 @@
         }
       };
 
-      const startDrawing = (e) => {
-        if (!isDrawing || !pitchRef.current) return;
+      const clampPitchPercent = value => Math.max(3, Math.min(97, Number(value) || 3));
+      const selectedTeamPlayer = players.find(player => String(player.id) === String(selectedPlayer?.id) && player.onPitch) || null;
+      const coachToolLabels = {
+        select: 'Move / Select',
+        'player-run': 'Player run',
+        dribble: 'Dribble with ball',
+        pass: 'Ball pass',
+        'coach-arrow': 'Coach direction'
+      };
+      const getPlayerBallPosition = player => ({
+        x: clampPitchPercent(Number(player.x) + 1.8),
+        y: clampPitchPercent(Number(player.y) + 1.4)
+      });
+      const chooseCoachTool = tool => {
+        setCoachTool(tool);
+        setIsDrawing(tool !== 'select');
+        setCurrentLine(null);
+        setIsPlaying(false);
+      };
+      const assignBallToSelectedPlayer = () => {
+        if (!selectedTeamPlayer) {
+          alert('Select one of your starting players on the pitch first.');
+          return;
+        }
+        setBallCarrierId(String(selectedTeamPlayer.id));
+        setBallPos(getPlayerBallPosition(selectedTeamPlayer));
+      };
+      const releaseBallCarrier = () => setBallCarrierId('');
+      const getPitchPointerPosition = event => {
         const rect = pitchRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
-        setCurrentLine({ x1: x, y1: y, x2: x, y2: y });
+        return {
+          x: clampPitchPercent(((event.clientX - rect.left) / rect.width) * 100),
+          y: clampPitchPercent(((event.clientY - rect.top) / rect.height) * 100)
+        };
       };
 
-      const drawMove = (e) => {
+      const startDrawing = event => {
+        if (!isDrawing || !pitchRef.current) return;
+        const pointer = getPitchPointerPosition(event);
+        let origin = pointer;
+        let playerId = '';
+        if (coachTool === 'player-run' || coachTool === 'dribble') {
+          if (!selectedTeamPlayer) {
+            alert('Select one of your on-pitch players before drawing a player run or dribble route.');
+            return;
+          }
+          origin = { x: Number(selectedTeamPlayer.x), y: Number(selectedTeamPlayer.y) };
+          playerId = selectedTeamPlayer.id;
+        } else if (coachTool === 'pass') {
+          origin = { x: Number(ballPos.x), y: Number(ballPos.y) };
+        }
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch (error) {}
+        setCurrentLine({
+          x1: origin.x, y1: origin.y, x2: pointer.x, y2: pointer.y,
+          kind: coachTool, playerId, label: coachToolLabels[coachTool] || 'Coach direction'
+        });
+      };
+
+      const drawMove = event => {
         if (!isDrawing || !currentLine || !pitchRef.current) return;
-        const rect = pitchRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
-        setCurrentLine({ ...currentLine, x2: x, y2: y });
+        const pointer = getPitchPointerPosition(event);
+        setCurrentLine(current => current ? { ...current, x2: pointer.x, y2: pointer.y } : null);
       };
 
       const endDrawing = () => {
         if (!isDrawing || !currentLine) return;
-        setLines([...lines, currentLine]);
+        const lineLength = Math.hypot(currentLine.x2 - currentLine.x1, currentLine.y2 - currentLine.y1);
+        if (lineLength < 1.4) {
+          setCurrentLine(null);
+          return;
+        }
+
+        const line = { ...currentLine, id: 'coach-' + Date.now() + '-' + Math.round(Math.random() * 10000) };
+        let nextPlayers = players;
+        let nextBall = ballPos;
+        let nextCarrierId = ballCarrierId;
+        const routePlayer = players.find(player => String(player.id) === String(line.playerId) && player.onPitch);
+
+        if (line.kind === 'player-run' || line.kind === 'dribble') {
+          if (!routePlayer) {
+            alert('The selected player is no longer on the pitch. Select another player and try again.');
+            setCurrentLine(null);
+            return;
+          }
+          nextPlayers = players.map(player => String(player.id) === String(routePlayer.id)
+            ? { ...player, x: line.x2, y: line.y2 }
+            : player);
+          if (line.kind === 'dribble' || String(ballCarrierId) === String(routePlayer.id)) {
+            nextCarrierId = String(routePlayer.id);
+            nextBall = getPlayerBallPosition({ x: line.x2, y: line.y2 });
+          }
+        } else if (line.kind === 'pass') {
+          nextBall = { x: line.x2, y: line.y2 };
+          nextCarrierId = '';
+          const receiver = selectedTeamPlayer && String(selectedTeamPlayer.id) !== String(ballCarrierId)
+            && Math.hypot(Number(selectedTeamPlayer.x) - line.x2, Number(selectedTeamPlayer.y) - line.y2) < 9
+            ? selectedTeamPlayer : null;
+          if (receiver) {
+            nextCarrierId = String(receiver.id);
+            nextBall = getPlayerBallPosition(receiver);
+          }
+        }
+
+        const nextLines = [...lines, line];
+        setPlayers(nextPlayers);
+        setBallPos(nextBall);
+        setBallCarrierId(nextCarrierId);
+        setLines(nextLines);
+        if (routePlayer && (line.kind === 'player-run' || line.kind === 'dribble')) {
+          const updatedSelectedPlayer = nextPlayers.find(player => String(player.id) === String(routePlayer.id));
+          if (updatedSelectedPlayer) setSelectedPlayer(updatedSelectedPlayer);
+        }
+        if (isRecording) {
+          const nextStep = {
+            players: JSON.parse(JSON.stringify(nextPlayers)),
+            opponent: JSON.parse(JSON.stringify(opponentPlayers)),
+            ball: { ...nextBall },
+            ballCarrierId: nextCarrierId,
+            note: frameNote || line.label,
+            lines: JSON.parse(JSON.stringify(nextLines))
+          };
+          setAnimationSteps(current => [...current, nextStep]);
+        }
         setCurrentLine(null);
       };
 
@@ -3079,9 +3208,7 @@
                 {showHeatmap ? 'Hide Zones' : 'Zones'}
               </button>
 
-              <button onClick={() => setIsDrawing(!isDrawing)} className={`btn ${isDrawing ? 'btn-purple' : 'btn-slate'}`}>
-                {isDrawing ? 'Drawing' : 'Draw'}
-              </button>
+
 
               <button onClick={exportSnapshot} className="btn btn-slate" title="Download PNG Snapshot">Snapshot</button>
               <button onClick={exportTactics} className="btn btn-amber" title="Export JSON">Export</button>
@@ -3105,12 +3232,42 @@
               </div>
             </div>
 
+            <div className="coach-tools" aria-label="Coach tactical movement tools">
+              <strong className="coach-tools-title">Coach tools</strong>
+              {[
+                ['select', 'Move'],
+                ['player-run', 'Player Run'],
+                ['dribble', 'Dribble + Ball'],
+                ['pass', 'Pass'],
+                ['coach-arrow', 'Direction']
+              ].map(([tool, label]) => (
+                <button key={tool} type="button" className={`coach-tool ${coachTool === tool ? 'active' : ''}`}
+                  aria-pressed={coachTool === tool} onClick={() => chooseCoachTool(tool)}>{label}</button>
+              ))}
+              <button type="button" className="coach-tool coach-tool-possession" onClick={assignBallToSelectedPlayer} disabled={!selectedTeamPlayer} title="Give possession to the selected player">Give ball to selected</button>
+              <button type="button" className="coach-tool" onClick={releaseBallCarrier} disabled={!ballCarrierId}>Release ball</button>
+              <button type="button" className="coach-tool" onClick={() => setLines([])} disabled={!lines.length}>Clear arrows</button>
+              <span className="coach-tools-status">
+                {ballCarrierId
+                  ? 'Ball carrier: #' + (players.find(player => String(player.id) === String(ballCarrierId))?.number || '')
+                  : 'Ball free'}
+              </span>
+              <span className="coach-tools-hint">
+                {coachTool === 'select' ? 'Drag players and the ball.' :
+                  coachTool === 'player-run' ? 'Select a player, then drag a route to move them.' :
+                  coachTool === 'dribble' ? 'Select a player, then draw their run with the ball.' :
+                  coachTool === 'pass' ? 'Drag from the ball to show the pass. Select a receiver first to complete the pass to them.' :
+                  'Drag across the pitch to draw a coach direction arrow.'}
+              </span>
+            </div>
+
             <div 
               ref={pitchRef} 
-              onMouseDown={startDrawing}
-              onMouseMove={drawMove}
-              onMouseUp={endDrawing}
-              className={`pitch ${boardLayout === 'horizontal' ? 'pitch-horizontal' : 'pitch-vertical'} ${PITCH_STYLES[pitchStyle].class}`}
+              onPointerDown={startDrawing}
+              onPointerMove={drawMove}
+              onPointerUp={endDrawing}
+              onPointerCancel={endDrawing}
+              className={`pitch ${boardLayout === 'horizontal' ? 'pitch-horizontal' : 'pitch-vertical'} ${PITCH_STYLES[pitchStyle].class} ${isDrawing ? 'coach-drawing-mode' : ''}`}
             >
               <div className="pitch-line-h" />
               <div className="center-circle" />
@@ -3128,19 +3285,29 @@
               )}
 
               <svg className="pitch-drawing-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
-                {lines.map((l, idx) => (
-                  <line key={idx} x1={`${l.x1}%`} y1={`${l.y1}%`} x2={`${l.x2}%`} y2={`${l.y2}%`} stroke="#00ff66" strokeWidth="3" strokeDasharray="5,5" />
-                ))}
-                {currentLine && (
-                  <line x1={`${currentLine.x1}%`} y1={`${currentLine.y1}%`} x2={`${currentLine.x2}%`} y2={`${currentLine.y2}%`} stroke="#00ff66" strokeWidth="3" strokeDasharray="5,5" />
-                )}
+                <defs>
+                  <marker id="pitchpilot-coach-arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="#fb923c" /></marker>
+                  <marker id="pitchpilot-player-run-arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="#60a5fa" /></marker>
+                  <marker id="pitchpilot-dribble-arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="#a3e635" /></marker>
+                  <marker id="pitchpilot-pass-arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="#fbbf24" /></marker>
+                </defs>
+                {lines.map((line, idx) => {
+                  const kind = line.kind || 'coach-arrow';
+                  const color = kind === 'pass' ? '#fbbf24' : kind === 'dribble' ? '#a3e635' : kind === 'player-run' ? '#60a5fa' : '#fb923c';
+                  return <line key={line.id || idx} x1={`${line.x1}%`} y1={`${line.y1}%`} x2={`${line.x2}%`} y2={`${line.y2}%`} stroke={color} strokeWidth={kind === 'pass' ? 2.5 : 2.2} strokeLinecap="round" strokeDasharray={kind === 'pass' ? '1.2 1.4' : '3 1.8'} markerEnd={`url(#pitchpilot-${kind}-arrow)`} opacity=".96" />;
+                })}
+                {currentLine && (() => {
+                  const kind = currentLine.kind || 'coach-arrow';
+                  const color = kind === 'pass' ? '#fbbf24' : kind === 'dribble' ? '#a3e635' : kind === 'player-run' ? '#60a5fa' : '#fb923c';
+                  return <line x1={`${currentLine.x1}%`} y1={`${currentLine.y1}%`} x2={`${currentLine.x2}%`} y2={`${currentLine.y2}%`} stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2.5 1.6" markerEnd={`url(#pitchpilot-${kind}-arrow)`} />;
+                })()}
               </svg>
 
               <motion.div
                 drag={!isDrawing}
                 dragConstraints={pitchRef}
                 dragMomentum={false}
-                onDragStart={() => { setIsPlaying(false); setIsBoardDragging(true); }}
+                onDragStart={() => { setIsPlaying(false); setIsBoardDragging(true); setBallCarrierId(''); }}
                 onDragEnd={() => setIsBoardDragging(false)}
                 onDrag={(e, info) => {
                   const rect = pitchRef.current.getBoundingClientRect();
@@ -3152,10 +3319,10 @@
                 style={{
                   left: `${ballPos.x}%`,
                   top: `${ballPos.y}%`,
-                  transition: isBoardDragging ? 'none' : `left ${Math.round(activeMovementProfile.duration * 0.72)}ms ${activeMovementProfile.easing}, top ${Math.round(activeMovementProfile.duration * 0.72)}ms ${activeMovementProfile.easing}`,
+                  transition: isBoardDragging ? 'none' : `left ${Math.round(activeMovementProfile.duration * (ballCarrierId ? 1 : 0.72))}ms ${activeMovementProfile.easing}, top ${Math.round(activeMovementProfile.duration * (ballCarrierId ? 1 : 0.72))}ms ${activeMovementProfile.easing}`,
                   willChange: 'left, top'
                 }}
-                className="ball"
+                className={`ball ${ballCarrierId ? 'has-carrier' : ''}`}
               >
                 <div className="ball-inner" />
               </motion.div>
@@ -3203,7 +3370,8 @@
                     const rect = pitchRef.current.getBoundingClientRect();
                     const newX = Math.max(5, Math.min(95, ((info.point.x - rect.left) / rect.width) * 100));
                     const newY = Math.max(5, Math.min(95, ((info.point.y - rect.top) / rect.height) * 100));
-                    setPlayers(players.map(p => p.id === player.id ? { ...p, x: newX, y: newY } : p));
+                    setPlayers(current => current.map(p => p.id === player.id ? { ...p, x: newX, y: newY } : p));
+                    if (String(ballCarrierId) === String(player.id)) setBallPos(getPlayerBallPosition({ x: newX, y: newY }));
                   }}
                   onClick={() => setSelectedPlayer(player)}
                   style={{
@@ -3213,7 +3381,7 @@
                     transitionDelay: isBoardDragging ? '0ms' : `${(Math.abs(Number(player.id) || 0) % 4) * 35}ms`,
                     willChange: 'left, top'
                   }}
-                  className={`player-node ${isPlaying ? 'is-playing' : ''}`}
+                  className={`player-node ${isPlaying ? 'is-playing' : ''} ${String(ballCarrierId) === String(player.id) ? 'has-ball' : ''}`}
                 >
                   <div className={`player-badge ${selectedPlayer?.id === player.id ? 'selected' : ''}`}>
                     {isSafePitchPilotPhoto(player.photoDataUrl)
@@ -3229,7 +3397,7 @@
           <div className="sidebar">
             <div>
               <div className="sidebar-header">
-                <h2>PitchPilot <span className="pro-badge">Club Edition 4.9</span></h2>
+                <h2>PitchPilot <span className="pro-badge">Club Edition 4.10</span></h2>
               </div>
 
               <div className="tactical-brief">
