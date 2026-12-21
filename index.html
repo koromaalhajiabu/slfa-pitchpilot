@@ -3505,7 +3505,7 @@
             cursor += duration;
           });
           const totalDuration = introSeconds + cursor;
-          if (totalDuration > 900) throw new Error('This drill is longer than 15 minutes. Split it into shorter sequences for reliable phone video export.');
+          if (totalDuration > 480) throw new Error('This drill is longer than 8 minutes. Split it into shorter sequences for reliable phone video export on mobile.');
 
           const interpolateFrame = (previous, current, progress) => {
             if (!previous || progress >= 1) return current;
@@ -3526,7 +3526,7 @@
           };
 
           audioDestination = audioContext.createMediaStreamDestination();
-          const videoBitrate = videoExportQuality === 'compact' ? 1400000 : videoExportQuality === 'balanced' ? 2800000 : 4800000;
+          const videoBitrate = videoExportQuality === 'compact' ? 1000000 : videoExportQuality === 'balanced' ? 1900000 : 3200000;
           videoStream = canvas.captureStream(30);
           const combinedStream = new MediaStream([
             ...videoStream.getVideoTracks(),
@@ -3535,7 +3535,7 @@
           exportRecorder = new MediaRecorder(combinedStream, {
             mimeType,
             videoBitsPerSecond: videoBitrate,
-            audioBitsPerSecond: 128000
+            audioBitsPerSecond: 96000
           });
           videoExportRecorderRef.current = exportRecorder;
           const recordedChunks = [];
@@ -3549,7 +3549,8 @@
             if (event.data && event.data.size) recordedChunks.push(event.data);
           };
           exportRecorder.onerror = event => rejectRecordedBlob(event.error || new Error('Video recording failed.'));
-          exportRecorder.onstop = () => resolveRecordedBlob(new Blob(recordedChunks, { type: mimeType }));
+          exportRecorder.onstop = () => resolveRecordedBlob(new Blob(recordedChunks, { type: exportRecorder.mimeType || mimeType }));
+          recordedBlobPromise.catch(() => {});
           exportRecorder.start(1000);
 
           const audioStartAt = audioContext.currentTime + .18;
@@ -3563,6 +3564,7 @@
           });
 
           const startedAt = performance.now();
+          let lastProgressUpdate = 0;
           setVideoExportProgress(20);
           setVideoExportStatus('Rendering the tactical board and mixing coach narration…');
           const renderResult = await new Promise(resolve => {
@@ -3590,7 +3592,10 @@
                 const progress = frameIndex === 0 || transition <= 0 ? 1 : smooth(Math.min(1, local / transition));
                 const frame = interpolateFrame(frameIndex > 0 ? steps[frameIndex - 1] : null, steps[frameIndex], progress);
                 drawFrame(frame, frameIndex, drillElapsed, cursor);
-                setVideoExportProgress(20 + Math.min(79, Math.floor((elapsed / totalDuration) * 79)));
+                if (now - lastProgressUpdate >= 350) {
+                  setVideoExportProgress(20 + Math.min(79, Math.floor((elapsed / totalDuration) * 79)));
+                  lastProgressUpdate = now;
+                }
               }
               if (elapsed >= totalDuration) {
                 setVideoExportProgress(99);
@@ -3630,6 +3635,9 @@
           }
         } finally {
           if (animationFrameId) window.cancelAnimationFrame(animationFrameId);
+          if (exportRecorder && exportRecorder.state === 'recording') {
+            try { exportRecorder.stop(); } catch (error) { console.warn('Video recorder cleanup failed:', error); }
+          }
           audioSources.forEach(source => { try { source.stop(); } catch (error) {} });
           if (videoStream) videoStream.getTracks().forEach(track => track.stop());
           if (audioDestination) audioDestination.stream.getTracks().forEach(track => track.stop());

@@ -8,7 +8,7 @@ The video exporter renders saved animation frames to a 1280×720 canvas at 30 fr
 
 Video export is a local browser operation. The only inputs are the club's already saved local animation frames, image data and voice clips. PitchPilot does not upload audio/video, call a server-side encoder, or store a video in Supabase or another cloud database. After preview, the coach downloads the generated WebM or supported MP4 file to the device. The temporary preview URL is released when replaced or when the page closes; coaches should download files they want to keep.
 
-The video renderer supports 1280×720 output, 30 fps, Compact/Balanced/High bitrate presets, and an export duration limit of 15 minutes. Browser codec support, available memory, battery state and free storage can limit successful rendering on mobile devices. WebM is the preferred format for Android Chrome; MP4 is available only when the browser reports that it can record it. Coach voice recordings are mixed into the file's audio track and remain at their original recorded pace; the video movement speed setting affects the visual transition timing.
+The video renderer supports 1280×720 output, 30 fps, Compact/Balanced/High bitrate presets, and an export duration limit of 8 minutes. Browser codec support, available memory, battery state and free storage can limit successful rendering on mobile devices. WebM is the preferred format for Android Chrome; MP4 is available only when the browser reports that it can record it. Coach voice recordings are mixed into the file's audio track and remain at their original recorded pace; the video movement speed setting affects the visual transition timing.
 
 ## Coach voice narration and microphone data
 

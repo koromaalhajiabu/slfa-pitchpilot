@@ -12,7 +12,7 @@ The Drill Animation Studio can now export the saved tactical sequence as a narra
 - **Quality presets:** Compact, Balanced and High definition change the video recording bitrate.
 - **Preview and download:** review the rendered file in the browser and download a local copy.
 - **Processing boundary:** video is rendered on the current device using canvas capture, Web Audio and MediaRecorder. No video or audio is sent to a remote service.
-- **Practical limits:** exports are capped at 15 minutes per sequence. Device memory, available storage and browser codec support affect the maximum reliable output size. Exported files are downloaded by the browser and are not retained as cloud files.
+- **Practical limits:** exports are capped at 8 minutes per sequence. Device memory, available storage and browser codec support affect the maximum reliable output size. Exported files are downloaded by the browser and are not retained as cloud files.
 
 ## 4.11 — Coach voice narration
 
