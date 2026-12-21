@@ -1,6 +1,10 @@
-# PitchPilot Club Edition 4.8 — device storage and club operations
+# PitchPilot Club Edition 4.9 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
+
+## Tactical movement preferences
+
+The tactical board's movement style (Broadcast smooth, Tactical deliberate or Quick transitions) is stored in the active local device workspace. Drill frames continue to store positions and tactical notes locally. Player photos and core player profiles are not rewritten by movement playback. There is no remote motion service, cloud database or synchronisation. Direct dragging pauses playback and temporarily disables easing so the player marker follows the pointer immediately.
 
 ## Storage model
 
