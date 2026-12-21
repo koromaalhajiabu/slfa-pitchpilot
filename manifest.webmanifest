@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Club Edition 4.7",
+  "name": "PitchPilot Club Edition 4.8",
   "short_name": "PitchPilot",
-  "description": "Device-first football club workspace with matchday command centre, team selection, player availability, officials, staff assignments and operational readiness checklist.",
+  "description": "Device-first football club workspace with fixture-linked live match operations, event timeline, substitutions, match clock, player ratings and post-match reports.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
