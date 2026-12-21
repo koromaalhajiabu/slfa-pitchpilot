@@ -1,0 +1,36 @@
+name: PitchPilot source validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/pitchpilot-validate.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - ".github/workflows/pitchpilot-validate.yml"
+
+jobs:
+  validate-inline-app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install JavaScript parser
+        run: npm install --no-save @babel/parser
+      - name: Parse inline React and JSX
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const parser = require('@babel/parser');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const match = html.match(/<script\\b[^>]*type=["']text\\/babel["'][^>]*>([\\s\\S]*?)<\\/script>/i);
+          if (!match) throw new Error('Could not find the inline text/babel application script.');
+          parser.parse(match[1], { sourceType: 'script', plugins: ['jsx'] });
+          console.log('PitchPilot inline JavaScript and JSX parsed successfully.');
+          NODE
