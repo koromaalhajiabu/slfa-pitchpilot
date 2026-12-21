@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.8 - Live Match Operations & Performance Centre</title>
+  <title>PitchPilot Club Edition 4.8 - Live Match Centre</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -1986,11 +1986,17 @@
       const startLiveMatch = () => {
         if (!liveMatchFixture) { alert('Select a fixture before starting live match operations.'); return; }
         if (liveMatchSession.status === 'full-time') { alert('This match is already marked full-time. Create or select another fixture for a new match.'); return; }
+        const startingIds = players.filter(player => player.onPitch).map(player => String(player.id));
+        if (!liveMatchSession.startingXIPlayerIds?.length && startingIds.length !== 11) {
+          alert('Select exactly 11 starting players on the tactical board before starting this match.');
+          return;
+        }
         updateLiveMatchSession(current => ({
           status: 'live',
           clockStartedAt: new Date().toISOString(),
           startedAt: current.startedAt || new Date().toISOString(),
-          period: current.period || 1
+          period: current.period || 1,
+          startingXIPlayerIds: current.startingXIPlayerIds?.length ? current.startingXIPlayerIds : startingIds
         }));
       };
       const pauseLiveMatch = () => {
@@ -2043,18 +2049,21 @@
         }
         const type = liveEventDraft.type;
         const side = liveEventDraft.side;
+        const eventsForLineupCheck = editingLiveEventId
+          ? liveMatchEventsForFixture.filter(item => item.id !== editingLiveEventId) : liveMatchEventsForFixture;
+        const activeForLineupCheck = getLiveActiveIds(liveMatchSession.startingXIPlayerIds, eventsForLineupCheck);
         let player = null;
         let incoming = null;
         if (type === 'Substitution') {
           if (side !== 'Club') { alert('Substitution tracking is currently for your club squad.'); return; }
           player = players.find(item => String(item.id) === String(liveEventDraft.playerId));
           incoming = players.find(item => String(item.id) === String(liveEventDraft.relatedPlayerId));
-          if (!player || !incoming || !player.onPitch || incoming.onPitch || String(player.id) === String(incoming.id)) {
-            alert('Choose one player currently on the pitch and one substitute currently on the bench.');
+          if (!player || !incoming || !activeForLineupCheck.has(String(player.id)) || activeForLineupCheck.has(String(incoming.id)) || String(player.id) === String(incoming.id)) {
+            alert('Choose one player currently on the live match pitch and one player currently on the bench.');
             return;
           }
           if ((incoming.availabilityStatus || 'Available') !== 'Available') {
-            alert('The selected substitute is not marked available. Review the player's availability before making this substitution.');
+            alert('The selected substitute is not marked available. Review the player availability before recording this substitution.');
             return;
           }
         } else if (side === 'Club') {
@@ -2081,13 +2090,6 @@
           ? liveMatchEvents.map(item => item.id === editingLiveEventId ? { ...item, ...entry } : item)
           : [...liveMatchEvents, entry];
         setLiveMatchEvents(nextEvents);
-        if (type === 'Substitution') {
-          setPlayers(current => current.map(item => {
-            if (String(item.id) === String(player.id)) return { ...item, onPitch: false };
-            if (String(item.id) === String(incoming.id)) return { ...item, onPitch: true, x: player.x, y: player.y };
-            return item;
-          }));
-        }
         syncCompletedLiveFixtureScore(liveMatchFixtureId, nextEvents);
         setEditingLiveEventId('');
         setLiveEventDraft({ type: 'Goal', side: 'Club', playerId: '', relatedPlayerId: '', opponentPlayer: '', minute: '', note: '' });
@@ -2126,7 +2128,7 @@
         ).join('');
         const report = window.open('', '_blank');
         if (!report) { alert('Allow pop-ups for PitchPilot to print the match report.'); return; }
-        report.document.write('<!doctype html><html><head><meta charset=\"utf-8\"><title>PitchPilot Match Report</title><style>body{font:12px Arial,sans-serif;color:#17212b;margin:28px}header{border-bottom:3px solid #087847;padding-bottom:14px;margin-bottom:18px}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:20px 0 8px}.muted{color:#637282}.score{font-size:28px;font-weight:800;margin:12px 0}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border-bottom:1px solid #dce4ea;padding:7px;text-align:left;font-size:11px}th{background:#eff5f2;text-transform:uppercase;font-size:9px}.note{white-space:pre-wrap}.notice{margin-top:18px;color:#637282;font-size:10px}@media print{body{margin:12mm}tr{break-inside:avoid}}</style></head><body><header><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' · ' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</h1><p class=\"muted\">' + safe(liveMatchFixture.competition || 'Competition') + ' · ' + safe(liveMatchFixture.date || '') + ' · ' + safe(liveMatchFixture.venue || 'Venue not recorded') + '</p><div class=\"score\">' + safe(isAway ? liveMatchOpponentName : liveMatchClubName) + ' ' + safe(isAway ? oppositionGoals : clubGoals) + ' — ' + safe(isAway ? clubGoals : oppositionGoals) + ' ' + safe(isAway ? liveMatchClubName : liveMatchOpponentName) + '</div><p class=\"muted\">Fixture status: ' + safe(liveMatchSession.status) + ' · Clock: ' + safe(liveMatchMinuteLabel) + \"' · Prepared locally in PitchPilot</p></header><h2>Match timeline</h2><table><thead><tr><th>Minute</th><th>Event</th><th>Team</th><th>Player / change</th><th>Note</th></tr></thead><tbody>' + (timeline || '<tr><td colspan=\"5\">No match events recorded.</td></tr>') + '</tbody></table><h2>Player ratings</h2><table><thead><tr><th>Player</th><th>Rating</th></tr></thead><tbody>' + (ratings || '<tr><td colspan=\"2\">No player ratings recorded.</td></tr>') + '</tbody></table><h2>Coach report</h2><p class=\"note\">' + safe(liveMatchSession.notes || 'No post-match notes recorded.') + '</p><p class=\"notice\">Club-entered match report. Events, scores and ratings should be checked by authorised club staff before external or official submission. PitchPilot does not verify match events or association records.</p><script>window.onload=function(){window.print();};<\\/script></body></html>');
+        report.document.write('<!doctype html><html><head><meta charset=\"utf-8\"><title>PitchPilot Match Report</title><style>body{font:12px Arial,sans-serif;color:#17212b;margin:28px}header{border-bottom:3px solid #087847;padding-bottom:14px;margin-bottom:18px}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:20px 0 8px}.muted{color:#637282}.score{font-size:28px;font-weight:800;margin:12px 0}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border-bottom:1px solid #dce4ea;padding:7px;text-align:left;font-size:11px}th{background:#eff5f2;text-transform:uppercase;font-size:9px}.note{white-space:pre-wrap}.notice{margin-top:18px;color:#637282;font-size:10px}@media print{body{margin:12mm}tr{break-inside:avoid}}</style></head><body><header><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' · ' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</h1><p class=\"muted\">' + safe(liveMatchFixture.competition || 'Competition') + ' · ' + safe(liveMatchFixture.date || '') + ' · ' + safe(liveMatchFixture.venue || 'Venue not recorded') + '</p><div class=\"score\">' + safe(isAway ? liveMatchOpponentName : liveMatchClubName) + ' ' + safe(isAway ? oppositionGoals : clubGoals) + ' — ' + safe(isAway ? clubGoals : oppositionGoals) + ' ' + safe(isAway ? liveMatchClubName : liveMatchOpponentName) + '</div><p class=\"muted\">Fixture status: ' + safe(liveMatchSession.status) + ' · Clock: ' + safe(liveMatchMinuteLabel) + \"' · Prepared locally in PitchPilot</p></header><h2>Match timeline</h2><table><thead><tr><th>Minute</th><th>Event</th><th>Team</th><th>Player / change</th><th>Note</th></tr></thead><tbody>' + (timeline || '<tr><td colspan=\"5\">No match events recorded.</td></tr>') + '</tbody></table><h2>Player ratings</h2><table><thead><tr><th>Player</th><th>Rating</th></tr></thead><tbody>' + (ratings || '<tr><td colspan=\"2\">No player ratings recorded.</td></tr>') + '</tbody></table><h2>Coach report</h2><p class=\"note\">' + safe(liveMatchSession.notes || 'No post-match notes recorded.') + '</p><p class=\"notice\">Club-entered match report. Events, scores and ratings should be checked by authorised club staff before external or official submission. PitchPilot does not verify match events or association records.</p><script>window.onload=function(){window.print();};<\/script></body></html>');
         report.document.close();
       };
 
@@ -2189,7 +2191,7 @@
 
       const createEmptyLiveMatchSession = fixtureId => ({
         fixtureId, status: 'not-started', period: 1, elapsedSeconds: 0, firstHalfSeconds: null,
-        clockStartedAt: null, startedAt: null, completedAt: null, ratings: {}, manOfTheMatchId: '', notes: ''
+        clockStartedAt: null, startedAt: null, completedAt: null, startingXIPlayerIds: [], ratings: {}, manOfTheMatchId: '', notes: ''
       });
       const liveMatchSession = liveMatchSessions[liveMatchFixtureId] || createEmptyLiveMatchSession(liveMatchFixtureId);
       const liveMatchFixture = fixtures.find(fixture => fixture.id === liveMatchFixtureId) || null;
@@ -2221,6 +2223,20 @@
       const liveMatchClubName = activeDeviceWorkspace?.teamName || activeDeviceWorkspace?.clubName || 'Club';
       const liveMatchOpponentName = liveMatchFixture?.opponent || 'Opposition';
       const liveMatchRatings = liveMatchSession.ratings || {};
+      const getLiveActiveIds = (startingIds, eventList) => {
+        const active = new Set((Array.isArray(startingIds) && startingIds.length
+          ? startingIds : players.filter(player => player.onPitch).map(player => player.id)).map(String));
+        eventList.filter(item => item.type === 'Substitution')
+          .slice().sort((a,b) => a.minute - b.minute || String(a.createdAt).localeCompare(String(b.createdAt)))
+          .forEach(item => {
+            if (item.playerId != null && item.relatedPlayerId != null && active.has(String(item.playerId)) && !active.has(String(item.relatedPlayerId))) {
+              active.delete(String(item.playerId));
+              active.add(String(item.relatedPlayerId));
+            }
+          });
+        return active;
+      };
+      const liveActivePlayerIds = getLiveActiveIds(liveMatchSession.startingXIPlayerIds, liveMatchEventsForFixture);
       const shortlistCount = scoutCandidates.filter(candidate => candidate.recommendation === 'Shortlist' || candidate.recommendation === 'Trial').length;
 
       const csvCell = value => {
@@ -3632,7 +3648,7 @@
                   </div>
 
                   <section className="matchday-command" aria-label="Matchday command centre">
-                    <div className="matchday-command-head"><div><h3>Live Match Operations & Performance Centre</h3><p>Operational readiness, officials and staff responsibilities for the selected fixture.</p></div><span className="matchday-readiness-score">{MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length}/{MATCHDAY_CHECKLIST_ITEMS.length} READY</span></div>
+                    <div className="matchday-command-head"><div><h3>Matchday Command Centre</h3><p>Operational readiness, officials and staff responsibilities for the selected fixture.</p></div><span className="matchday-readiness-score">{MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length}/{MATCHDAY_CHECKLIST_ITEMS.length} READY</span></div>
                     <div className="matchday-progress"><span style={{width:((MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length/MATCHDAY_CHECKLIST_ITEMS.length)*100)+'%'}} /></div>
                     <div className="matchday-command-grid">
                       <div className="matchday-command-card"><h4>Match officials</h4><div className="elite-form-grid">
@@ -3707,8 +3723,8 @@
                             <div className="input-group"><label>Team</label><select value={liveEventDraft.side} onChange={e=>setLiveEventDraft(v=>({...v,side:e.target.value,playerId:'',relatedPlayerId:'',opponentPlayer:''}))}><option value="Club">{liveMatchClubName}</option><option value="Opposition">{liveMatchOpponentName}</option></select></div>
                             {liveEventDraft.side === 'Club' && liveEventDraft.type === 'Substitution' ? (
                               <>
-                                <div className="input-group"><label>Player leaving</label><select required value={liveEventDraft.playerId || ''} onChange={e=>setLiveEventDraft(v=>({...v,playerId:e.target.value}))}><option value="">Select outgoing player</option>{players.filter(player=>player.onPitch).map(player=><option key={player.id} value={player.id}>#{player.number} · {player.name}</option>)}</select></div>
-                                <div className="input-group"><label>Player entering</label><select required value={liveEventDraft.relatedPlayerId || ''} onChange={e=>setLiveEventDraft(v=>({...v,relatedPlayerId:e.target.value}))}><option value="">Select substitute</option>{players.filter(player=>!player.onPitch).map(player=><option key={player.id} value={player.id} disabled={(player.availabilityStatus || 'Available') !== 'Available'}>#{player.number} · {player.name} · {player.availabilityStatus || 'Available'}</option>)}</select></div>
+                                <div className="input-group"><label>Player leaving</label><select required value={liveEventDraft.playerId || ''} onChange={e=>setLiveEventDraft(v=>({...v,playerId:e.target.value}))}><option value="">Select outgoing player</option>{players.filter(player=>liveActivePlayerIds.has(String(player.id))).map(player=><option key={player.id} value={player.id}>#{player.number} · {player.name}</option>)}</select></div>
+                                <div className="input-group"><label>Player entering</label><select required value={liveEventDraft.relatedPlayerId || ''} onChange={e=>setLiveEventDraft(v=>({...v,relatedPlayerId:e.target.value}))}><option value="">Select substitute</option>{players.filter(player=>!liveActivePlayerIds.has(String(player.id))).map(player=><option key={player.id} value={player.id} disabled={(player.availabilityStatus || 'Available') !== 'Available'}>#{player.number} · {player.name} · {player.availabilityStatus || 'Available'}</option>)}</select></div>
                               </>
                             ) : liveEventDraft.side === 'Club' ? (
                               <div className="input-group"><label>Club player</label><select required value={liveEventDraft.playerId || String(players.find(player=>player.onPitch)?.id || players[0]?.id || '')} onChange={e=>setLiveEventDraft(v=>({...v,playerId:e.target.value}))}><option value="">Select player</option>{players.map(player=><option key={player.id} value={player.id}>#{player.number} · {player.name}</option>)}</select></div>
@@ -3743,7 +3759,7 @@
                             <div className="live-match-rating" key={player.id}>
                               <span>{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : '#'+player.number}</span>
                               <strong>{player.name}</strong>
-                              <small>{player.onPitch ? 'On pitch' : 'Bench'}</small>
+                              <small>{liveActivePlayerIds.has(String(player.id)) ? 'On pitch' : 'Bench'}</small>
                               <select aria-label={'Rating for '+player.name} value={liveMatchRatings[player.id] || ''} onChange={e=>updateLiveMatchRating(player.id,e.target.value)}><option value="">—</option>{[1,2,3,4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value}/10</option>)}</select>
                             </div>
                           ))}
