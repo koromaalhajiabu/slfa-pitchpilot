@@ -6,7 +6,7 @@
 
 create schema if not exists klt_control;
 revoke all on schema klt_control from public, anon, authenticated;
-grant usage on schema klt_control to authenticated;
+grant usage on schema klt_control to authenticated,service_role;
 
 create table public.club_workspaces (
  id uuid primary key default gen_random_uuid(),
@@ -249,6 +249,8 @@ begin
   end if;
  end loop;
 end $$;
+
+revoke all on function public.pitchpilot_set_updated_at() from public,anon,authenticated;
 
 create or replace function klt_control.has_active_membership(p_club_id uuid)
 returns boolean language sql stable security definer set search_path=''
