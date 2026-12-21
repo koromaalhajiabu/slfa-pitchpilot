@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.7 - Matchday Command Centre</title>
+  <title>PitchPilot Club Edition 4.8 - Live Match Operations & Performance Centre</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -851,6 +851,53 @@
     .matchday-readiness-summary strong { width:100%; color:#eaf6f0; font-size:.68rem; }
     .matchday-readiness-summary span { padding:.3rem .5rem; border:1px solid rgba(148,163,184,.15); border-radius:.4rem; color:#b8c8d6; background:rgba(15,23,42,.55); font-size:.61rem; }
     @media(max-width:700px) { .matchday-command-grid,.matchday-checklist-grid { grid-template-columns:1fr; } .matchday-command { padding:.7rem; } }
+
+    .live-match-scoreboard { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr); gap:.45rem; align-items:center; margin:.75rem 0; padding:.8rem; border:1px solid rgba(39,209,127,.22); border-radius:.8rem; background:linear-gradient(135deg,rgba(5,31,25,.72),rgba(8,22,37,.94)); }
+    .live-match-team { display:flex; flex-direction:column; align-items:center; gap:.25rem; min-width:0; text-align:center; }
+    .live-match-team span { color:#b8c9d6; font-size:.58rem; font-weight:750; overflow-wrap:anywhere; }
+    .live-match-team strong { color:#f4fbff; font-size:1.65rem; line-height:1; font-weight:900; }
+    .live-match-centre { display:flex; flex-direction:column; align-items:center; gap:.25rem; text-align:center; min-width:0; }
+    .live-match-centre strong { color:#dcecf4; font-size:.7rem; }
+    .live-match-centre small { color:#8198ac; font-size:.5rem; }
+    .live-match-status { border:1px solid rgba(148,163,184,.24); border-radius:999px; padding:.2rem .48rem; color:#a9bac8; font-size:.48rem; font-weight:850; letter-spacing:.1em; }
+    .live-match-status.is-live { border-color:rgba(248,113,113,.45); color:#ff9b9b; background:rgba(153,27,27,.18); }
+    .live-match-clock-panel { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.65rem; padding:.65rem .7rem; border:1px solid rgba(148,163,184,.16); border-radius:.7rem; background:rgba(3,12,22,.48); }
+    .live-match-clock-panel>div:first-child { display:flex; flex-direction:column; gap:.08rem; }
+    .live-match-phase { color:#8da5b9; font-size:.48rem; font-weight:800; letter-spacing:.12em; }
+    .live-match-clock-panel strong { color:#74e5a9; font-size:1.25rem; font-variant-numeric:tabular-nums; }
+    .live-match-clock-panel small { color:#8298aa; font-size:.5rem; }
+    .live-match-stat-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.38rem; margin:.7rem 0; }
+    .live-match-stat { padding:.48rem .35rem; border:1px solid rgba(148,163,184,.14); border-radius:.58rem; background:rgba(3,12,22,.48); text-align:center; min-width:0; }
+    .live-match-stat strong { display:block; color:#eaf5fb; font-size:.88rem; }
+    .live-match-stat span { display:block; color:#9fb3c4; font-size:.5rem; font-weight:800; }
+    .live-match-stat small { display:block; color:#6f879c; font-size:.45rem; margin-top:.15rem; }
+    .live-match-section { margin-top:.8rem; padding:.68rem; border:1px solid rgba(148,163,184,.14); border-radius:.72rem; background:rgba(2,10,19,.28); }
+    .live-match-event-list { display:flex; flex-direction:column; gap:.35rem; max-height:17rem; overflow:auto; }
+    .live-match-event { display:flex; align-items:center; gap:.4rem; padding:.4rem; border:1px solid rgba(148,163,184,.12); border-radius:.52rem; background:rgba(3,12,22,.55); }
+    .live-match-event-minute { flex:0 0 2.5rem; color:#78e6ad; font-size:.66rem; font-weight:900; text-align:center; }
+    .live-match-event-copy { flex:1 1 auto; min-width:0; }
+    .live-match-event-copy strong,.live-match-event-copy span { display:block; overflow-wrap:anywhere; }
+    .live-match-event-copy strong { color:#e3eef6; font-size:.58rem; }
+    .live-match-event-copy span { margin-top:.12rem; color:#8197aa; font-size:.5rem; }
+    .live-match-rating-list { display:flex; flex-direction:column; gap:.3rem; max-height:18rem; overflow:auto; margin-top:.55rem; }
+    .live-match-rating { display:grid; grid-template-columns:2rem minmax(0,1fr) auto 4.2rem; align-items:center; gap:.42rem; padding:.32rem .4rem; border:1px solid rgba(148,163,184,.12); border-radius:.5rem; background:rgba(3,12,22,.46); }
+    .live-match-rating>span { width:1.8rem; height:1.8rem; display:grid; place-items:center; overflow:hidden; border-radius:50%; color:#d9e9f4; background:#17344b; font-size:.52rem; font-weight:800; }
+    .live-match-rating img { width:100%; height:100%; object-fit:cover; }
+    .live-match-rating strong { color:#dfeaf2; font-size:.57rem; }
+    .live-match-rating small { color:#849aab; font-size:.48rem; }
+    .live-match-rating select { min-height:1.8rem; padding:.2rem; }
+    @media(max-width:640px) {
+      .live-match-scoreboard { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); padding:.58rem .38rem; }
+      .live-match-team strong { font-size:1.3rem; }
+      .live-match-team span { font-size:.5rem; }
+      .live-match-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .live-match-event { flex-wrap:wrap; }
+      .live-match-event-copy { flex-basis:calc(100% - 3rem); }
+      .live-match-clock-panel { align-items:flex-start; }
+      .live-match-rating { grid-template-columns:1.8rem minmax(0,1fr) 3.9rem; }
+      .live-match-rating small { display:none; }
+    }
+
   </style>
 </head>
 <body>
@@ -1590,6 +1637,13 @@
 
       const [matchEvents, setMatchEvents] = useState(() => readPitchPilotStorage('pitchpilot_elite_match_events', []));
       const [eventDraft, setEventDraft] = useState({ type: 'Goal', playerId: '', minute: '0', note: '' });
+
+      const [liveMatchFixtureId, setLiveMatchFixtureId] = useState(() => readPitchPilotStorage('pitchpilot_live_match_active_fixture', ''));
+      const [liveMatchSessions, setLiveMatchSessions] = useState(() => readPitchPilotStorage('pitchpilot_live_match_sessions', {}));
+      const [liveMatchEvents, setLiveMatchEvents] = useState(() => readPitchPilotStorage('pitchpilot_live_match_events', []));
+      const [liveEventDraft, setLiveEventDraft] = useState({ type: 'Goal', side: 'Club', playerId: '', relatedPlayerId: '', opponentPlayer: '', minute: '', note: '' });
+      const [editingLiveEventId, setEditingLiveEventId] = useState('');
+      const [liveClockNow, setLiveClockNow] = useState(Date.now());
       const [scoutCandidates, setScoutCandidates] = useState(() => readPitchPilotStorage('pitchpilot_elite_scout_candidates', []));
       const [scoutDraft, setScoutDraft] = useState({
         name: '', club: '', age: '', position: 'Midfielder', rating: 6, potential: 7,
@@ -1658,6 +1712,16 @@
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_match_events', matchEvents);
       }, [matchEvents]);
+
+      useEffect(() => { writePitchPilotStorage('pitchpilot_live_match_active_fixture', liveMatchFixtureId); }, [liveMatchFixtureId]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_live_match_sessions', liveMatchSessions); }, [liveMatchSessions]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_live_match_events', liveMatchEvents); }, [liveMatchEvents]);
+      useEffect(() => {
+        const session = liveMatchSessions[liveMatchFixtureId];
+        if (!session || session.status !== 'live') return;
+        const timer = window.setInterval(() => setLiveClockNow(Date.now()), 1000);
+        return () => window.clearInterval(timer);
+      }, [liveMatchFixtureId, liveMatchSessions[liveMatchFixtureId]?.status, liveMatchSessions[liveMatchFixtureId]?.clockStartedAt]);
 
       useEffect(() => {
         writePitchPilotStorage('pitchpilot_elite_scout_candidates', scoutCandidates);
@@ -1909,6 +1973,163 @@
         setMatchEvents(current => current.filter(item => item.id !== id));
       };
 
+      const updateLiveMatchSession = patch => {
+        if (!liveMatchFixtureId) return;
+        setLiveMatchSessions(current => {
+          const previous = current[liveMatchFixtureId] || createEmptyLiveMatchSession(liveMatchFixtureId);
+          const changes = typeof patch === 'function' ? patch(previous) : patch;
+          return { ...current, [liveMatchFixtureId]: { ...previous, ...changes, updatedAt: new Date().toISOString() } };
+        });
+      };
+
+      const getLiveElapsedAtAction = () => liveMatchElapsedSeconds;
+      const startLiveMatch = () => {
+        if (!liveMatchFixture) { alert('Select a fixture before starting live match operations.'); return; }
+        if (liveMatchSession.status === 'full-time') { alert('This match is already marked full-time. Create or select another fixture for a new match.'); return; }
+        updateLiveMatchSession(current => ({
+          status: 'live',
+          clockStartedAt: new Date().toISOString(),
+          startedAt: current.startedAt || new Date().toISOString(),
+          period: current.period || 1
+        }));
+      };
+      const pauseLiveMatch = () => {
+        if (liveMatchSession.status !== 'live') return;
+        updateLiveMatchSession({ status: 'paused', elapsedSeconds: getLiveElapsedAtAction(), clockStartedAt: null });
+      };
+      const callLiveHalfTime = () => {
+        if (!liveMatchFixture || liveMatchSession.status === 'full-time' || liveMatchSession.period !== 1) return;
+        if (!window.confirm('Record half-time and pause the match clock?')) return;
+        const seconds = getLiveElapsedAtAction();
+        updateLiveMatchSession({ status: 'half-time', period: 2, elapsedSeconds: seconds, firstHalfSeconds: seconds, clockStartedAt: null });
+      };
+      const completeLiveMatch = () => {
+        if (!liveMatchFixture) { alert('Select a fixture first.'); return; }
+        if (liveMatchSession.status === 'full-time') { alert('This fixture is already marked full-time.'); return; }
+        if (!window.confirm('Confirm full-time and save this event-derived result to the selected fixture?')) return;
+        const seconds = getLiveElapsedAtAction();
+        const score = getLiveMatchScore(liveMatchEventsForFixture);
+        const completedAt = new Date().toISOString();
+        updateLiveMatchSession({ status: 'full-time', period: 2, elapsedSeconds: seconds, clockStartedAt: null, completedAt });
+        setFixtures(current => current.map(fixture => fixture.id === liveMatchFixtureId
+          ? { ...fixture, goalsFor: score.clubGoals, goalsAgainst: score.oppositionGoals, status: 'Played', updatedAt: completedAt, liveMatchCompletedAt: completedAt }
+          : fixture));
+        const isAway = liveMatchFixture.homeAway === 'Away';
+        setMatchInfo(current => ({
+          ...current,
+          homeTeam: isAway ? liveMatchFixture.opponent : liveMatchClubName,
+          awayTeam: isAway ? liveMatchClubName : liveMatchFixture.opponent,
+          competition: liveMatchFixture.competition || current.competition,
+          date: liveMatchFixture.date || current.date,
+          venue: liveMatchFixture.venue || current.venue,
+          homeScore: isAway ? score.oppositionGoals : score.clubGoals,
+          awayScore: isAway ? score.clubGoals : score.oppositionGoals
+        }));
+      };
+      const syncCompletedLiveFixtureScore = (fixtureId, eventList) => {
+        const fixture = fixtures.find(item => item.id === fixtureId);
+        if (!fixture || fixture.status !== 'Played') return;
+        const score = getLiveMatchScore(eventList.filter(item => item.fixtureId === fixtureId));
+        setFixtures(current => current.map(item => item.id === fixtureId
+          ? { ...item, goalsFor: score.clubGoals, goalsAgainst: score.oppositionGoals, updatedAt: new Date().toISOString() }
+          : item));
+      };
+      const logLiveMatchEvent = event => {
+        event.preventDefault();
+        if (!liveMatchFixture) { alert('Select a fixture before recording an event.'); return; }
+        if (liveMatchSession.status === 'not-started' || liveMatchSession.status === 'full-time') {
+          alert('Start the live match before adding events. You can still edit or remove existing events after full-time.');
+          return;
+        }
+        const type = liveEventDraft.type;
+        const side = liveEventDraft.side;
+        let player = null;
+        let incoming = null;
+        if (type === 'Substitution') {
+          if (side !== 'Club') { alert('Substitution tracking is currently for your club squad.'); return; }
+          player = players.find(item => String(item.id) === String(liveEventDraft.playerId));
+          incoming = players.find(item => String(item.id) === String(liveEventDraft.relatedPlayerId));
+          if (!player || !incoming || !player.onPitch || incoming.onPitch || String(player.id) === String(incoming.id)) {
+            alert('Choose one player currently on the pitch and one substitute currently on the bench.');
+            return;
+          }
+          if ((incoming.availabilityStatus || 'Available') !== 'Available') {
+            alert('The selected substitute is not marked available. Review the player's availability before making this substitution.');
+            return;
+          }
+        } else if (side === 'Club') {
+          player = players.find(item => String(item.id) === String(liveEventDraft.playerId));
+          if (!player) { alert('Select a club player for this event.'); return; }
+        }
+        const minute = liveEventDraft.minute === ''
+          ? Math.max(0, Math.min(130, liveMatchMinute))
+          : Math.max(0, Math.min(130, Number(liveEventDraft.minute) || 0));
+        const entry = {
+          id: editingLiveEventId || ('live-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)),
+          fixtureId: liveMatchFixtureId,
+          type, side, minute, period: liveMatchSession.period,
+          playerId: player?.id || null,
+          playerName: player?.name || liveEventDraft.opponentPlayer.trim() || 'Opposition',
+          shirtNumber: player?.number || '',
+          relatedPlayerId: incoming?.id || null,
+          relatedPlayerName: incoming?.name || '',
+          relatedShirtNumber: incoming?.number || '',
+          note: liveEventDraft.note.trim(),
+          createdAt: new Date().toISOString()
+        };
+        const nextEvents = editingLiveEventId
+          ? liveMatchEvents.map(item => item.id === editingLiveEventId ? { ...item, ...entry } : item)
+          : [...liveMatchEvents, entry];
+        setLiveMatchEvents(nextEvents);
+        if (type === 'Substitution') {
+          setPlayers(current => current.map(item => {
+            if (String(item.id) === String(player.id)) return { ...item, onPitch: false };
+            if (String(item.id) === String(incoming.id)) return { ...item, onPitch: true, x: player.x, y: player.y };
+            return item;
+          }));
+        }
+        syncCompletedLiveFixtureScore(liveMatchFixtureId, nextEvents);
+        setEditingLiveEventId('');
+        setLiveEventDraft({ type: 'Goal', side: 'Club', playerId: '', relatedPlayerId: '', opponentPlayer: '', minute: '', note: '' });
+      };
+      const editLiveMatchEvent = item => {
+        setEditingLiveEventId(item.id);
+        setLiveEventDraft({
+          type: item.type || 'Goal', side: item.side || 'Club',
+          playerId: item.playerId == null ? '' : String(item.playerId),
+          relatedPlayerId: item.relatedPlayerId == null ? '' : String(item.relatedPlayerId),
+          opponentPlayer: item.side === 'Opposition' ? (item.playerName || '') : '',
+          minute: String(item.minute == null ? '' : item.minute), note: item.note || ''
+        });
+      };
+      const deleteLiveMatchEvent = id => {
+        const nextEvents = liveMatchEvents.filter(item => item.id !== id);
+        setLiveMatchEvents(nextEvents);
+        syncCompletedLiveFixtureScore(liveMatchFixtureId, nextEvents);
+        if (editingLiveEventId === id) setEditingLiveEventId('');
+      };
+      const updateLiveMatchRating = (playerId, value) => {
+        const rating = Math.max(1, Math.min(10, Number(value) || 1));
+        updateLiveMatchSession({ ratings: { ...liveMatchRatings, [playerId]: rating } });
+      };
+      const printLiveMatchReport = () => {
+        if (!liveMatchFixture) { alert('Select a fixture before creating a match report.'); return; }
+        const safe = escapePitchPilotHTML;
+        const isAway = liveMatchFixture.homeAway === 'Away';
+        const clubGoals = liveMatchScore.clubGoals;
+        const oppositionGoals = liveMatchScore.oppositionGoals;
+        const timeline = liveMatchEventsForFixture.slice().sort((a,b) => a.minute - b.minute || String(a.createdAt).localeCompare(String(b.createdAt))).map(item =>
+          '<tr><td>' + safe(item.minute) + \"'\" + '</td><td>' + safe(item.type) + '</td><td>' + safe(item.side === 'Club' ? liveMatchClubName : liveMatchOpponentName) + '</td><td>' + safe(item.playerName || '—') + (item.relatedPlayerName ? ' → ' + safe(item.relatedPlayerName) : '') + '</td><td>' + safe(item.note || '—') + '</td></tr>'
+        ).join('');
+        const ratings = players.slice().filter(player => liveMatchRatings[player.id] != null).sort((a,b) => Number(liveMatchRatings[b.id]) - Number(liveMatchRatings[a.id])).map(player =>
+          '<tr><td>#' + safe(player.number) + ' ' + safe(player.name) + '</td><td>' + safe(liveMatchRatings[player.id]) + '/10</td></tr>'
+        ).join('');
+        const report = window.open('', '_blank');
+        if (!report) { alert('Allow pop-ups for PitchPilot to print the match report.'); return; }
+        report.document.write('<!doctype html><html><head><meta charset=\"utf-8\"><title>PitchPilot Match Report</title><style>body{font:12px Arial,sans-serif;color:#17212b;margin:28px}header{border-bottom:3px solid #087847;padding-bottom:14px;margin-bottom:18px}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:20px 0 8px}.muted{color:#637282}.score{font-size:28px;font-weight:800;margin:12px 0}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border-bottom:1px solid #dce4ea;padding:7px;text-align:left;font-size:11px}th{background:#eff5f2;text-transform:uppercase;font-size:9px}.note{white-space:pre-wrap}.notice{margin-top:18px;color:#637282;font-size:10px}@media print{body{margin:12mm}tr{break-inside:avoid}}</style></head><body><header><h1>' + safe(activeDeviceWorkspace?.clubName || 'Club') + ' · ' + safe(activeDeviceWorkspace?.teamName || 'Team') + '</h1><p class=\"muted\">' + safe(liveMatchFixture.competition || 'Competition') + ' · ' + safe(liveMatchFixture.date || '') + ' · ' + safe(liveMatchFixture.venue || 'Venue not recorded') + '</p><div class=\"score\">' + safe(isAway ? liveMatchOpponentName : liveMatchClubName) + ' ' + safe(isAway ? oppositionGoals : clubGoals) + ' — ' + safe(isAway ? clubGoals : oppositionGoals) + ' ' + safe(isAway ? liveMatchClubName : liveMatchOpponentName) + '</div><p class=\"muted\">Fixture status: ' + safe(liveMatchSession.status) + ' · Clock: ' + safe(liveMatchMinuteLabel) + \"' · Prepared locally in PitchPilot</p></header><h2>Match timeline</h2><table><thead><tr><th>Minute</th><th>Event</th><th>Team</th><th>Player / change</th><th>Note</th></tr></thead><tbody>' + (timeline || '<tr><td colspan=\"5\">No match events recorded.</td></tr>') + '</tbody></table><h2>Player ratings</h2><table><thead><tr><th>Player</th><th>Rating</th></tr></thead><tbody>' + (ratings || '<tr><td colspan=\"2\">No player ratings recorded.</td></tr>') + '</tbody></table><h2>Coach report</h2><p class=\"note\">' + safe(liveMatchSession.notes || 'No post-match notes recorded.') + '</p><p class=\"notice\">Club-entered match report. Events, scores and ratings should be checked by authorised club staff before external or official submission. PitchPilot does not verify match events or association records.</p><script>window.onload=function(){window.print();};<\\/script></body></html>');
+        report.document.close();
+      };
+
       const addScoutCandidate = (event) => {
         event.preventDefault();
         if (!scoutDraft.name.trim()) {
@@ -1965,6 +2186,41 @@
       const eventShotsOnTarget = matchIntelligence['Shot on target'] || 0;
       const eventShotAccuracy = eventShots ? Math.round((eventShotsOnTarget / eventShots) * 100) : 0;
       const eventGoalConversion = eventShots ? Math.round((eventGoals / eventShots) * 100) : 0;
+
+      const createEmptyLiveMatchSession = fixtureId => ({
+        fixtureId, status: 'not-started', period: 1, elapsedSeconds: 0, firstHalfSeconds: null,
+        clockStartedAt: null, startedAt: null, completedAt: null, ratings: {}, manOfTheMatchId: '', notes: ''
+      });
+      const liveMatchSession = liveMatchSessions[liveMatchFixtureId] || createEmptyLiveMatchSession(liveMatchFixtureId);
+      const liveMatchFixture = fixtures.find(fixture => fixture.id === liveMatchFixtureId) || null;
+      const liveMatchEventsForFixture = liveMatchEvents.filter(item => item.fixtureId === liveMatchFixtureId);
+      const getLiveMatchScore = eventList => {
+        const clubGoals = eventList.filter(item =>
+          ((item.type === 'Goal' || item.type === 'Penalty scored') && item.side === 'Club') ||
+          (item.type === 'Own goal' && item.side === 'Opposition')
+        ).length;
+        const oppositionGoals = eventList.filter(item =>
+          ((item.type === 'Goal' || item.type === 'Penalty scored') && item.side === 'Opposition') ||
+          (item.type === 'Own goal' && item.side === 'Club')
+        ).length;
+        return { clubGoals, oppositionGoals };
+      };
+      const liveMatchScore = getLiveMatchScore(liveMatchEventsForFixture);
+      const liveMatchElapsedSeconds = Math.max(0, Number(liveMatchSession.elapsedSeconds) || 0) +
+        (liveMatchSession.status === 'live' && liveMatchSession.clockStartedAt
+          ? Math.max(0, Math.floor((liveClockNow - new Date(liveMatchSession.clockStartedAt).getTime()) / 1000)) : 0);
+      const liveMatchMinute = liveMatchSession.period === 2
+        ? 45 + Math.floor(Math.max(0, liveMatchElapsedSeconds - (Number(liveMatchSession.firstHalfSeconds) || 2700)) / 60)
+        : Math.floor(liveMatchElapsedSeconds / 60);
+      const liveMatchMinuteLabel = liveMatchSession.period === 1 && liveMatchMinute >= 45
+        ? '45+' + Math.floor(Math.max(0, liveMatchElapsedSeconds - 2700) / 60)
+        : String(liveMatchMinute);
+      const liveMatchCount = (type, side) => liveMatchEventsForFixture.filter(item =>
+        item.type === type && (!side || item.side === side)
+      ).length;
+      const liveMatchClubName = activeDeviceWorkspace?.teamName || activeDeviceWorkspace?.clubName || 'Club';
+      const liveMatchOpponentName = liveMatchFixture?.opponent || 'Opposition';
+      const liveMatchRatings = liveMatchSession.ratings || {};
       const shortlistCount = scoutCandidates.filter(candidate => candidate.recommendation === 'Shortlist' || candidate.recommendation === 'Trial').length;
 
       const csvCell = value => {
@@ -3030,6 +3286,7 @@
                   ['attendance', 'Attendance'],
                   ['availability', 'Availability'],
                   ['matchday', 'Matchday'],
+                  ['live', 'Live Match'],
                   ['season', 'Season'],
                   ['analysis', 'Analysis'],
                   ['performance', 'Performance'],
@@ -3251,6 +3508,7 @@
                         </div>
                         <div className="intel-controls">
                           <button type="button" className="btn btn-blue" onClick={() => openFixtureInAnalysis(fixture)}>Open match analysis</button>
+                          <button type="button" className="btn btn-purple" onClick={() => { setLiveMatchFixtureId(fixture.id); setActiveWorkspaceTab('live'); }}>Live Match Centre</button>
                           <button type="button" className="btn btn-slfa" onClick={() => markFixturePlayed(fixture)}>Complete & record</button>
                           <button type="button" className="btn btn-text" onClick={() => deleteFixture(fixture.id)}>Delete fixture</button>
                         </div>
@@ -3374,7 +3632,7 @@
                   </div>
 
                   <section className="matchday-command" aria-label="Matchday command centre">
-                    <div className="matchday-command-head"><div><h3>Matchday Command Centre</h3><p>Operational readiness, officials and staff responsibilities for the selected fixture.</p></div><span className="matchday-readiness-score">{MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length}/{MATCHDAY_CHECKLIST_ITEMS.length} READY</span></div>
+                    <div className="matchday-command-head"><div><h3>Live Match Operations & Performance Centre</h3><p>Operational readiness, officials and staff responsibilities for the selected fixture.</p></div><span className="matchday-readiness-score">{MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length}/{MATCHDAY_CHECKLIST_ITEMS.length} READY</span></div>
                     <div className="matchday-progress"><span style={{width:((MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length/MATCHDAY_CHECKLIST_ITEMS.length)*100)+'%'}} /></div>
                     <div className="matchday-command-grid">
                       <div className="matchday-command-card"><h4>Match officials</h4><div className="elite-form-grid">
@@ -3402,8 +3660,101 @@
                       <span>{MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length === MATCHDAY_CHECKLIST_ITEMS.length ? 'All checklist items marked complete' : (MATCHDAY_CHECKLIST_ITEMS.length-MATCHDAY_CHECKLIST_ITEMS.filter(([key])=>matchdayChecklist[key]).length)+' checklist items outstanding'}</span>
                     </div>
                   </section>
-                  <button type="button" className="btn btn-blue elite-action-full" onClick={printMatchdaySheet}>Print club matchday team sheet</button>
+                  <div className="intel-controls"><button type="button" className="btn btn-purple" disabled={!matchdayConfig.fixtureId} onClick={() => { setLiveMatchFixtureId(matchdayConfig.fixtureId); setActiveWorkspaceTab('live'); }}>Open Live Match Centre</button><button type="button" className="btn btn-blue" onClick={printMatchdaySheet}>Print club matchday team sheet</button></div>
                   <p className="elite-help">Use the pitch board to arrange selected players tactically. A printed sheet is a club-generated document, not an official league registration or referee appointment.</p>
+                </section>
+              )}
+
+              {activeWorkspaceTab === 'live' && (
+                <section className="elite-panel" aria-label="Live match operations">
+                  <div className="elite-panel-head">
+                    <div><h3>Live Match Operations & Performance Centre</h3><p>Operate a fixture, record match events, manage substitutions, rate players and prepare a post-match report. All records remain in this club's local workspace.</p></div>
+                    <span className="elite-count">DEVICE ONLY</span>
+                  </div>
+                  <div className="elite-form-grid">
+                    <div className="input-group wide"><label>Fixture</label><select value={liveMatchFixtureId} onChange={e => { setLiveMatchFixtureId(e.target.value); setEditingLiveEventId(''); if (e.target.value) setMatchdayConfig(current => ({...current,fixtureId:e.target.value})); }}><option value="">Select a scheduled or played fixture</option>{fixtures.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(fixture => <option key={fixture.id} value={fixture.id}>{fixture.date} · {fixture.opponent} · {fixture.competition} · {fixture.status}</option>)}</select></div>
+                  </div>
+                  {liveMatchFixture ? (
+                    <>
+                      <div className="live-match-scoreboard">
+                        <div className="live-match-team"><span>{liveMatchFixture.homeAway === 'Away' ? liveMatchOpponentName : liveMatchClubName}</span><strong>{liveMatchFixture.homeAway === 'Away' ? liveMatchScore.oppositionGoals : liveMatchScore.clubGoals}</strong></div>
+                        <div className="live-match-centre"><span className={'live-match-status '+(liveMatchSession.status === 'live' ? 'is-live' : '')}>{liveMatchSession.status.replace('-', ' ').toUpperCase()}</span><strong>{liveMatchFixture.homeAway === 'Away' ? liveMatchClubName : liveMatchOpponentName}</strong><small>{liveMatchFixture.competition} · {liveMatchFixture.date}</small></div>
+                        <div className="live-match-team"><span>{liveMatchFixture.homeAway === 'Away' ? liveMatchClubName : liveMatchOpponentName}</span><strong>{liveMatchFixture.homeAway === 'Away' ? liveMatchScore.clubGoals : liveMatchScore.oppositionGoals}</strong></div>
+                      </div>
+                      <div className="live-match-clock-panel">
+                        <div><span className="live-match-phase">{liveMatchSession.period === 1 ? 'FIRST HALF' : 'SECOND HALF'}</span><strong>{liveMatchMinuteLabel}'</strong><small>{Math.floor(liveMatchElapsedSeconds / 60)}:{String(liveMatchElapsedSeconds % 60).padStart(2,'0')} elapsed</small></div>
+                        <div className="intel-controls">
+                          {liveMatchSession.status === 'live'
+                            ? <button type="button" className="btn btn-amber" onClick={pauseLiveMatch}>Pause clock</button>
+                            : <button type="button" className="btn btn-slfa" disabled={liveMatchSession.status === 'full-time'} onClick={startLiveMatch}>{liveMatchSession.status === 'half-time' ? 'Start second half' : liveMatchSession.status === 'paused' ? 'Resume match' : 'Start match'}</button>}
+                          <button type="button" className="btn btn-slate" disabled={liveMatchSession.period !== 1 || liveMatchSession.status === 'full-time' || liveMatchSession.status === 'not-started'} onClick={callLiveHalfTime}>Half-time</button>
+                          <button type="button" className="btn btn-red-pulse" disabled={liveMatchSession.status === 'full-time' || liveMatchSession.status === 'not-started'} onClick={completeLiveMatch}>Full-time & save result</button>
+                          <button type="button" className="btn btn-blue" onClick={printLiveMatchReport}>Print match report</button>
+                        </div>
+                      </div>
+                      <div className="live-match-stat-grid">
+                        {[
+                          ['Goal', 'Goals'],['Shot on target','Shots on target'],['Shot off target','Shots off target'],
+                          ['Corner','Corners'],['Foul','Fouls'],['Offside','Offsides'],['Save','Goalkeeper saves'],
+                          ['Yellow card','Yellow cards'],['Red card','Red cards'],['Substitution','Substitutions']
+                        ].map(([type,label]) => <div className="live-match-stat" key={type}><strong>{liveMatchCount(type,'Club')}</strong><span>{label}</span><small>Opposition: {liveMatchCount(type,'Opposition')}</small></div>)}
+                      </div>
+                      <div className="live-match-section">
+                        <div className="elite-panel-head"><div><h4>Record a live event</h4><p>Events are attached to this fixture and can be edited or removed. Goal totals are recalculated from the event log.</p></div><span className="elite-count">{liveMatchEventsForFixture.length} events</span></div>
+                        <form onSubmit={logLiveMatchEvent}>
+                          <div className="elite-form-grid">
+                            <div className="input-group"><label>Event</label><select value={liveEventDraft.type} onChange={e=>setLiveEventDraft(v=>({...v,type:e.target.value}))}>{['Goal','Own goal','Penalty scored','Penalty missed','Assist','Shot on target','Shot off target','Corner','Foul','Offside','Save','Yellow card','Red card','Substitution','Tactical change','Injury withdrawal','Other'].map(type=><option key={type}>{type}</option>)}</select></div>
+                            <div className="input-group"><label>Team</label><select value={liveEventDraft.side} onChange={e=>setLiveEventDraft(v=>({...v,side:e.target.value,playerId:'',relatedPlayerId:'',opponentPlayer:''}))}><option value="Club">{liveMatchClubName}</option><option value="Opposition">{liveMatchOpponentName}</option></select></div>
+                            {liveEventDraft.side === 'Club' && liveEventDraft.type === 'Substitution' ? (
+                              <>
+                                <div className="input-group"><label>Player leaving</label><select required value={liveEventDraft.playerId || ''} onChange={e=>setLiveEventDraft(v=>({...v,playerId:e.target.value}))}><option value="">Select outgoing player</option>{players.filter(player=>player.onPitch).map(player=><option key={player.id} value={player.id}>#{player.number} · {player.name}</option>)}</select></div>
+                                <div className="input-group"><label>Player entering</label><select required value={liveEventDraft.relatedPlayerId || ''} onChange={e=>setLiveEventDraft(v=>({...v,relatedPlayerId:e.target.value}))}><option value="">Select substitute</option>{players.filter(player=>!player.onPitch).map(player=><option key={player.id} value={player.id} disabled={(player.availabilityStatus || 'Available') !== 'Available'}>#{player.number} · {player.name} · {player.availabilityStatus || 'Available'}</option>)}</select></div>
+                              </>
+                            ) : liveEventDraft.side === 'Club' ? (
+                              <div className="input-group"><label>Club player</label><select required value={liveEventDraft.playerId || String(players.find(player=>player.onPitch)?.id || players[0]?.id || '')} onChange={e=>setLiveEventDraft(v=>({...v,playerId:e.target.value}))}><option value="">Select player</option>{players.map(player=><option key={player.id} value={player.id}>#{player.number} · {player.name}</option>)}</select></div>
+                            ) : (
+                              <div className="input-group"><label>Opposition player (optional)</label><input maxLength="80" value={liveEventDraft.opponentPlayer} onChange={e=>setLiveEventDraft(v=>({...v,opponentPlayer:e.target.value}))} placeholder="Player name / shirt number" /></div>
+                            )}
+                            <div className="input-group"><label>Match minute</label><input type="number" min="0" max="130" value={liveEventDraft.minute} onChange={e=>setLiveEventDraft(v=>({...v,minute:e.target.value}))} placeholder={'Auto: '+liveMatchMinuteLabel} /></div>
+                            <div className="input-group"><label>Event note</label><input maxLength="180" value={liveEventDraft.note} onChange={e=>setLiveEventDraft(v=>({...v,note:e.target.value}))} placeholder="Optional match context" /></div>
+                          </div>
+                          <div className="intel-controls">
+                            <button type="submit" className="btn btn-slfa" disabled={liveMatchSession.status === 'not-started' || liveMatchSession.status === 'full-time'}>{editingLiveEventId ? 'Save event correction' : 'Record match event'}</button>
+                            {editingLiveEventId && <button type="button" className="btn btn-slate" onClick={()=>{setEditingLiveEventId('');setLiveEventDraft({type:'Goal',side:'Club',playerId:'',relatedPlayerId:'',opponentPlayer:'',minute:'',note:''});}}>Cancel edit</button>}
+                          </div>
+                        </form>
+                        <h4 className="section-title" style={{marginTop:'.8rem'}}>Fixture event timeline</h4>
+                        <div className="live-match-event-list">
+                          {liveMatchEventsForFixture.length ? liveMatchEventsForFixture.slice().sort((a,b)=>b.minute-a.minute || String(b.createdAt).localeCompare(String(a.createdAt))).map(item=>(
+                            <div className="live-match-event" key={item.id}>
+                              <span className="live-match-event-minute">{item.minute}'</span>
+                              <div className="live-match-event-copy"><strong>{item.type} · {item.side === 'Club' ? liveMatchClubName : liveMatchOpponentName}</strong><span>{item.playerName || '—'}{item.relatedPlayerName ? ' → '+item.relatedPlayerName : ''}{item.note ? ' · '+item.note : ''}</span></div>
+                              <button type="button" className="btn btn-slate" onClick={()=>editLiveMatchEvent(item)}>Edit</button>
+                              <button type="button" className="intel-event-delete" onClick={()=>{if(window.confirm('Remove this match event?'))deleteLiveMatchEvent(item.id);}}>Remove</button>
+                            </div>
+                          )) : <div className="elite-empty">No events recorded for this fixture yet.</div>}
+                        </div>
+                      </div>
+                      <div className="live-match-section">
+                        <div className="elite-panel-head"><div><h4>Player performance ratings</h4><p>Rate players from 1 to 10. Ratings and the man-of-the-match selection are stored against this fixture only.</p></div></div>
+                        <div className="input-group"><label>Man of the match</label><select value={liveMatchSession.manOfTheMatchId || ''} onChange={e=>updateLiveMatchSession({manOfTheMatchId:e.target.value})}><option value="">Not selected</option>{players.map(player=><option key={player.id} value={String(player.id)}>#{player.number} · {player.name}</option>)}</select></div>
+                        <div className="live-match-rating-list">
+                          {players.slice().sort((a,b)=>Number(b.onPitch)-Number(a.onPitch) || Number(a.number)-Number(b.number)).map(player=>(
+                            <div className="live-match-rating" key={player.id}>
+                              <span>{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : '#'+player.number}</span>
+                              <strong>{player.name}</strong>
+                              <small>{player.onPitch ? 'On pitch' : 'Bench'}</small>
+                              <select aria-label={'Rating for '+player.name} value={liveMatchRatings[player.id] || ''} onChange={e=>updateLiveMatchRating(player.id,e.target.value)}><option value="">—</option>{[1,2,3,4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value}/10</option>)}</select>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="input-group" style={{marginTop:'.7rem'}}><label>Post-match technical report / coach notes</label><textarea rows="4" maxLength="3000" value={liveMatchSession.notes || ''} onChange={e=>updateLiveMatchSession({notes:e.target.value})} placeholder="Performance summary, tactical observations, turning points and priorities for the next training week…" /></div>
+                      <p className="elite-help">Full-time writes the event-derived club and opponent scores once to the fixture record. The season dashboard counts that fixture once. Correcting or removing a goal event after full-time recalculates the saved fixture score. Player names, events, ratings and statistics are entered by club staff and are not independently verified.</p>
+                    </>
+                  ) : (
+                    <div className="elite-empty">Add a fixture in Fixtures, then select it here to open its live match workspace. Each fixture keeps its own local clock, events, substitutions, ratings and report.</div>
+                  )}
                 </section>
               )}
 
