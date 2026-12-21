@@ -29,8 +29,12 @@ jobs:
           const fs = require('node:fs');
           const parser = require('@babel/parser');
           const html = fs.readFileSync('index.html', 'utf8');
-          const match = html.match(/<script\\b[^>]*type=["']text\\/babel["'][^>]*>([\\s\\S]*?)<\\/script>/i);
-          if (!match) throw new Error('Could not find the inline text/babel application script.');
-          parser.parse(match[1], { sourceType: 'script', plugins: ['jsx'] });
+          const typeIndex = html.indexOf('type="text/babel"');
+          if (typeIndex < 0) throw new Error('Could not find the inline text/babel application script.');
+          const tagStart = html.lastIndexOf('<script', typeIndex);
+          const sourceStart = html.indexOf('>', typeIndex) + 1;
+          const sourceEnd = html.indexOf('</script>', sourceStart);
+          if (tagStart < 0 || sourceStart <= 0 || sourceEnd < 0) throw new Error('The inline Babel script tag is incomplete.');
+          parser.parse(html.slice(sourceStart, sourceEnd), { sourceType: 'script', plugins: ['jsx'] });
           console.log('PitchPilot inline JavaScript and JSX parsed successfully.');
           NODE
