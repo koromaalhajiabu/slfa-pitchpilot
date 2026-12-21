@@ -222,6 +222,17 @@ create table klt_control.club_licences (
 );
 
 create index idx_club_admin_audit_club_created on public.club_admin_audit_log(club_id,created_at desc);
+create index idx_matches_club_kickoff on public.club_matches(club_id,kickoff_at);
+create index idx_media_club_player on public.club_media_metadata(club_id,player_id);
+create index idx_memberships_user_status on public.club_memberships(user_id,membership_status);
+create index idx_players_club_squad on public.club_players(club_id,squad_id);
+create index idx_squads_club on public.club_squads(club_id);
+create index idx_staff_club on public.club_staff(club_id);
+create index idx_sync_devices_club_user on public.club_sync_devices(club_id,user_id);
+create index idx_sync_events_club_created on public.club_sync_events(club_id,created_at desc);
+create index idx_tactics_club_updated on public.tactical_boards(club_id,updated_at desc);
+create index idx_attendance_club_session on public.training_attendance(club_id,session_id);
+create index idx_training_club_start on public.training_sessions(club_id,starts_at);
 
 create or replace function public.pitchpilot_set_updated_at()
 returns trigger language plpgsql set search_path=''
