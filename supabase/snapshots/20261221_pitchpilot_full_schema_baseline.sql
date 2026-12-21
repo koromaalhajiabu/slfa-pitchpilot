@@ -305,6 +305,9 @@ alter table public.club_sync_events enable row level security;
 alter table public.club_admin_audit_log enable row level security;
 alter table klt_control.club_licences enable row level security;
 
+revoke all on all tables in schema public from public,anon;
+revoke all on all tables in schema klt_control from public,anon,authenticated;
+
 grant select on public.club_workspaces,public.club_memberships,public.club_squads,public.club_players,public.club_staff,public.training_sessions,public.training_attendance,public.club_matches,public.tactical_boards,public.club_media_metadata,public.club_sync_devices,public.club_sync_events,public.club_admin_audit_log to authenticated;
 grant insert,update,delete on public.club_squads,public.club_players,public.club_staff,public.training_sessions,public.training_attendance,public.club_matches,public.tactical_boards,public.club_media_metadata to authenticated;
 grant insert,update on public.club_sync_devices to authenticated;
