@@ -3032,6 +3032,10 @@
           setCoachVoiceStatus('Recording coach voice. Speak the instruction for this frame.');
           coachVoiceMaxTimerRef.current = window.setTimeout(stopCoachVoiceRecording, 45000);
         } catch (error) {
+          coachVoiceStreamRef.current?.getTracks().forEach(track => track.stop());
+          coachVoiceStreamRef.current = null;
+          coachVoiceRecorderRef.current = null;
+          setIsCoachVoiceRecording(false);
           console.error('PitchPilot microphone permission failed:', error);
           setCoachVoiceStatus('Microphone permission was not granted.');
           alert('PitchPilot could not access the microphone. Allow microphone access for this website in Chrome settings, then try again.');
@@ -4390,7 +4394,6 @@
                         {isCoachVoiceRecording ? 'Stop coach voice' : 'Record coach voice'}
                       </button>
                       <button type="button" className="btn btn-slate" onClick={discardPendingCoachVoice} disabled={!pendingCoachVoice?.dataUrl || isCoachVoiceRecording}>Discard voice</button>
-                      <button type="button" className="btn btn-slfa" onClick={recordStep} disabled={!pendingCoachVoice?.dataUrl || isCoachVoiceRecording}>Save narrated frame</button>
                     </div>
                     <p className="coach-voice-status" aria-live="polite">{coachVoiceStatus}</p>
                     {pendingCoachVoice?.dataUrl && (
