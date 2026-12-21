@@ -1,0 +1,61 @@
+# Copy this file into the PRIVATE source repository as:
+# .github/workflows/deploy-production.yml
+#
+# Do not activate this workflow until the private-source import is complete
+# and the PITCHPILOT_PAGES_DEPLOY_TOKEN secret has been configured.
+name: Deploy PitchPilot private source to production Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pitchpilot-production-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Verify, compile and publish production bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out private canonical source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install build and parser dependencies
+        run: npm install --no-save --no-audit --no-fund @babel/core @babel/preset-react @babel/parser terser
+      - name: Validate inline application source
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const parser = require('@babel/parser');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const marker = 'type="text/babel"';
+          const markerIndex = html.indexOf(marker);
+          if (markerIndex < 0) throw new Error('Inline JSX application script was not found.');
+          const tagStart = html.lastIndexOf('<script', markerIndex);
+          const sourceStart = html.indexOf('>', markerIndex) + 1;
+          const sourceEnd = html.indexOf('</script>', sourceStart);
+          if (tagStart < 0 || sourceStart <= 0 || sourceEnd < 0) throw new Error('Inline JSX script boundaries are invalid.');
+          parser.parse(html.slice(sourceStart, sourceEnd), { sourceType: 'script', plugins: ['jsx'] });
+          console.log('Source JSX validation passed.');
+          NODE
+      - name: Scan for common exposed credentials
+        run: node .github/scripts/secret-scan.mjs
+      - name: Compile and minify the production app
+        run: node .github/scripts/build-production.mjs
+      - name: Publish only the production app files to the public Pages repository
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.PITCHPILOT_PAGES_DEPLOY_TOKEN }}
+          external_repository: koromaalhajiabu/slfa-pitchpilot
+          publish_branch: gh-pages
+          publish_dir: ./dist
+          force_orphan: true
+          commit_message: "Production release from private source: ${{ github.sha }}"

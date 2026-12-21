@@ -1,0 +1,40 @@
+name: PitchPilot production build check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "manifest.webmanifest"
+      - "service-worker.js"
+      - "icon-192.png"
+      - "icon-512.png"
+      - ".github/scripts/build-production.mjs"
+      - ".github/workflows/production-build-check.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "manifest.webmanifest"
+      - "service-worker.js"
+      - ".github/scripts/build-production.mjs"
+      - ".github/workflows/production-build-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-build:
+    name: Compile and verify production bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install build and parser dependencies
+        run: npm install --no-save --no-audit --no-fund @babel/core @babel/preset-react @babel/parser terser
+      - name: Build and verify compiled application
+        run: node .github/scripts/build-production.mjs

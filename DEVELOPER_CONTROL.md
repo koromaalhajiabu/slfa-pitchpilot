@@ -96,3 +96,12 @@ Before a production release:
 - Never use a software suspension to delete or hold a club's locally stored records hostage.
 - Never claim SLFA approval, endorsement or official status without written authorisation.
 - Never describe the public Pages source as confidential or inaccessible.
+
+
+## 8. Private canonical source and production deployment — staged 21 December 2026
+
+The private-source deployment package is prepared in [PRIVATE_SOURCE_MIGRATION.md](PRIVATE_SOURCE_MIGRATION.md). The production compiler is `.github/scripts/build-production.mjs`, the active public-source build check is `.github/workflows/production-build-check.yml`, and the private-repository workflow template is `.github/workflows/private-source-deploy.yml.template`.
+
+The migration is not active until the owner imports `slfa-pitchpilot-source` as a private repository, creates the least-privilege deployment token, stores it as `PITCHPILOT_PAGES_DEPLOY_TOKEN` in the private repository, runs the deployment, and changes the public Pages source to the verified `gh-pages` branch. Do not switch Pages to the new branch before the first successful deployment.
+
+A private source mirror does not make client-side logic secret. The production build compiles/minifies the browser app for reduced casual readability. The public distribution branch necessarily contains code required by browsers. The existing public repository's historical source remains accessible until a separately reviewed history cleanup is completed.

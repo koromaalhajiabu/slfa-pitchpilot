@@ -203,3 +203,10 @@ Open **Club & Device** to manage club identity and data protection. Create fixtu
 - Player photos are limited to 4 MB each in the current profile uploader.
 
 See [DEVICE_STORAGE.md](./DEVICE_STORAGE.md) for the storage and recovery guide.
+
+
+## 5.1 — Private source and controlled production deployment (staged)
+
+The production build and private-source migration plan are prepared in `PRIVATE_SOURCE_MIGRATION.md`. The production bundler compiles JSX and minifies browser code; the deployment workflow template publishes only allow-listed application files to the existing Pages repository's `gh-pages` branch.
+
+**Activation is pending owner actions:** create/import the private `slfa-pitchpilot-source` repository, add the `PITCHPILOT_PAGES_DEPLOY_TOKEN` Actions secret, run the deployment workflow and switch Pages to `gh-pages` only after the branch is verified. The current public repository remains the live host until those steps are complete.
