@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Club Edition 4.8",
+  "name": "PitchPilot Club Edition 4.9",
   "short_name": "PitchPilot",
-  "description": "Device-first football club workspace with fixture-linked live match operations, event timeline, substitutions, match clock, player ratings and post-match reports.",
+  "description": "Device-first football club workspace with dynamic tactical player movement, adjustable drill transitions, fixture-linked live match operations and encrypted local backups.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
