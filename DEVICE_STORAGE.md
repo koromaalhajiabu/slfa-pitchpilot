@@ -37,6 +37,7 @@ The live match event log is stored separately and linked to a fixture ID. Events
 At full-time, PitchPilot calculates the club and opposition score from the goal, penalty and own-goal events and saves that result to the existing fixture record. The season dashboard reads that one fixture result; it does not separately count each goal event as another result. If a goal event is corrected or removed after full-time, the associated fixture score is recalculated from the remaining event records.
 
 Player ratings, man-of-the-match selection and post-match notes are held against the fixture session. The print report is generated locally by the browser and includes fixture details, score, event timeline, player ratings and coaching notes.
+Goal and assist events from completed Live Match Centre fixtures are summarised in a separate season contribution list. These totals are not merged into the older Match Intelligence log; clubs should avoid recording the same action in both systems when comparing their separate figures.
 
 All live match data uses `readPitchPilotStorage` / `writePitchPilotStorage` and the same active workspace scope, IndexedDB persistence, AES-GCM workspace encryption and encrypted backup flow as the rest of PitchPilot. No Supabase, hosted database, external match feed or automatic cloud synchronisation is used.
 
