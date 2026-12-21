@@ -1,4 +1,4 @@
-# PitchPilot Club Edition 4.7 — device storage and club operations
+# PitchPilot Club Edition 4.8 — device storage and club operations
 
 PitchPilot is a device-first football club management workspace. It does not use Supabase, another hosted application database, or automatic cloud synchronisation.
 
@@ -27,6 +27,20 @@ Club data includes squads, player profiles and photographs, tactics, training se
 - Matchday team sheets are generated from the players selected on the pitch. They include player photographs, squad numbers, roles, captain and entered match staff.
 - The season dashboard calculates summaries from club-entered fixtures and events. It is not an official league table or live competition feed.
 
+
+## Live Match Operations & Performance Centre
+
+Live match sessions are stored as workspace-scoped records in the existing local storage layer. Each fixture has its own session, including clock state, first-half duration, starting XI snapshot, match status, player ratings, man-of-the-match selection and post-match notes. The session clock uses a locally stored start timestamp and elapsed time so a live session can resume after the page is reloaded.
+
+The live match event log is stored separately and linked to a fixture ID. Events include goals, own goals, penalty outcomes, shots, corners, fouls, offsides, saves, disciplinary cards, substitutions, tactical changes and coach-entered notes. Event minutes may be entered manually or taken from the local match clock. Substitutions are applied to a derived matchday lineup from the saved starting XI and event sequence; they do not overwrite the underlying squad player profile or original photograph.
+
+At full-time, PitchPilot calculates the club and opposition score from the goal, penalty and own-goal events and saves that result to the existing fixture record. The season dashboard reads that one fixture result; it does not separately count each goal event as another result. If a goal event is corrected or removed after full-time, the associated fixture score is recalculated from the remaining event records.
+
+Player ratings, man-of-the-match selection and post-match notes are held against the fixture session. The print report is generated locally by the browser and includes fixture details, score, event timeline, player ratings and coaching notes.
+
+All live match data uses `readPitchPilotStorage` / `writePitchPilotStorage` and the same active workspace scope, IndexedDB persistence, AES-GCM workspace encryption and encrypted backup flow as the rest of PitchPilot. No Supabase, hosted database, external match feed or automatic cloud synchronisation is used.
+
+The match clock and statistics are local recording aids. Statistics are based on events entered by club staff; the clock is not an official referee timekeeper, and match records are not checked against competition or association systems. Verify all information before submitting an official match report.
 
 ## Matchday Command Centre
 
