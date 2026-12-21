@@ -10,9 +10,9 @@ const outputDirectory = path.join(root, 'dist');
 const sourcePath = path.join(root, 'index.html');
 const sourceHtml = await fs.readFile(sourcePath, 'utf8');
 
-const babelScripts = [...sourceHtml.matchAll(/<script\\b(?=[^>]*\\btype=["']text\\/babel["'])[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const babelScripts = [...sourceHtml.matchAll(/<script\b(?=[^>]*\btype=["']text\/babel["'])[^>]*>([\s\S]*?)<\/script>/gi)];
 if (babelScripts.length !== 1) {
-  throw new Error(`Expected exactly one inline JSX script; found ${babelScripts.length}.`);
+  throw new Error('Expected exactly one inline JSX script; found ' + babelScripts.length + '.');
 }
 
 const babelScript = babelScripts[0];
@@ -26,7 +26,7 @@ const transformed = transformSync(jsxSource, {
   presets: [[presetReact, { runtime: 'classic', development: false }]]
 });
 
-if (!transformed?.code) throw new Error('Babel did not produce application JavaScript.');
+if (!transformed || !transformed.code) throw new Error('Babel did not produce application JavaScript.');
 
 const minified = await minify(transformed.code, {
   compress: { passes: 2, drop_debugger: true },
@@ -36,20 +36,20 @@ const minified = await minify(transformed.code, {
 if (!minified.code) throw new Error('Terser did not produce a production bundle.');
 
 // Escape any closing-script sequence so HTML raw-text parsing cannot terminate the bundle early.
-const safeBundle = minified.code.replace(/<\\/script/gi, '<\\\\/script');
+const safeBundle = minified.code.replace(/<\/script/gi, '<\\/script');
 parse(safeBundle, { sourceType: 'script' });
 
 let productionHtml =
   sourceHtml.slice(0, babelScript.index) +
-  `<script>\\n${safeBundle}\\n</script>` +
+  '<script>\n' + safeBundle + '\n</script>' +
   sourceHtml.slice(babelScript.index + babelScript[0].length);
 
-const babelRuntimeTag = /\\s*<script\\s+crossorigin\\s+src=["']https:\\/\\/unpkg\\.com\\/@babel\\/standalone\\/babel\\.min\\.js["']><\\/script>\\s*/i;
+const babelRuntimeTag = /\s*<script\s+crossorigin\s+src=["']https:\/\/unpkg\.com\/@babel\/standalone\/babel\.min\.js["']><\/script>\s*/i;
 if (!babelRuntimeTag.test(productionHtml)) {
   throw new Error('Could not locate the Babel Standalone CDN tag for removal.');
 }
-productionHtml = productionHtml.replace(babelRuntimeTag, '\\n');
-if (/type=["']text\\/babel["']|@babel\\/standalone\\/babel\\.min\\.js/i.test(productionHtml)) {
+productionHtml = productionHtml.replace(babelRuntimeTag, '\n');
+if (/type=["']text\/babel["']|@babel\/standalone\/babel\.min\.js/i.test(productionHtml)) {
   throw new Error('Production HTML still contains a runtime Babel dependency.');
 }
 
@@ -74,7 +74,7 @@ for (const asset of ['index.html', ...assets, '.nojekyll']) {
 const originalBytes = Buffer.byteLength(sourceHtml);
 const productionBytes = Buffer.byteLength(productionHtml);
 console.log('PitchPilot production build passed.');
-console.log(`Inline JSX compiled and minified: ${originalBytes.toLocaleString()} → ${productionBytes.toLocaleString()} HTML bytes.`);
+console.log('Inline JSX compiled and minified: ' + originalBytes.toLocaleString() + ' → ' + productionBytes.toLocaleString() + ' HTML bytes.');
 console.log('Babel Standalone was removed from the production page.');
 console.log('Published allow-list: index.html, manifest.webmanifest, service-worker.js, icon-192.png, icon-512.png, .nojekyll.');
 console.log('Note: minification reduces source readability; client-side application logic remains inspectable in a browser.');
