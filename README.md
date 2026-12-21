@@ -1,6 +1,19 @@
-# PitchPilot Club Edition 4.8
+# PitchPilot Club Edition 4.9
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
+
+## 4.9 — Dynamic tactical movement
+
+The tactical board now interpolates player and opponent positions between saved drill frames instead of snapping instantly to each saved coordinate.
+
+- **Broadcast smooth:** a fluid, broadcast-style movement curve for general tactical demonstrations.
+- **Tactical deliberate:** a slower transition profile for reviewing shape changes and coordinated movements.
+- **Quick transitions:** a shorter movement profile for faster drill playback.
+- **Coordinated team movement:** small per-player stagger offsets add visual separation when a full unit changes shape.
+- **Ball movement:** the ball travels smoothly between recorded positions.
+- **Drag-first controls:** moving a player or the ball by hand temporarily disables transitions and pauses drill playback so the board stays responsive.
+- **Local preference:** the selected movement style is saved with the active device workspace. No cloud database or synchronisation is used.
+- **Accessibility:** reduced-motion device settings disable positional transition effects.
 
 ## 4.2 — Club operations, season planning and player identity
 
