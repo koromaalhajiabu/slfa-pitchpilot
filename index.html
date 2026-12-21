@@ -2966,6 +2966,10 @@
         setIsDrawing(tool !== 'select');
         setCurrentLine(null);
         setIsPlaying(false);
+        if (tool === 'dribble' && selectedTeamPlayer) {
+          setBallCarrierId(String(selectedTeamPlayer.id));
+          setBallPos(getPlayerBallPosition(selectedTeamPlayer));
+        }
       };
       const assignBallToSelectedPlayer = () => {
         if (!selectedTeamPlayer) {
@@ -3255,7 +3259,7 @@
               <span className="coach-tools-hint">
                 {coachTool === 'select' ? 'Drag players and the ball.' :
                   coachTool === 'player-run' ? 'Select a player, then drag a route to move them.' :
-                  coachTool === 'dribble' ? 'Select a player, then draw their run with the ball.' :
+                  coachTool === 'dribble' ? 'Select a player first. This tool gives them possession and moves them with the ball.' :
                   coachTool === 'pass' ? 'Drag from the ball to show the pass. Select a receiver first to complete the pass to them.' :
                   'Drag across the pitch to draw a coach direction arrow.'}
               </span>
