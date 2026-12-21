@@ -2043,8 +2043,8 @@
       const logLiveMatchEvent = event => {
         event.preventDefault();
         if (!liveMatchFixture) { alert('Select a fixture before recording an event.'); return; }
-        if (liveMatchSession.status === 'not-started' || liveMatchSession.status === 'full-time') {
-          alert('Start the live match before adding events. You can still edit or remove existing events after full-time.');
+        if (liveMatchSession.status === 'not-started' || (liveMatchSession.status === 'full-time' && !editingLiveEventId)) {
+          alert('Start the live match before adding events. Existing events can still be corrected after full-time.');
           return;
         }
         const type = liveEventDraft.type;
@@ -3735,7 +3735,7 @@
                             <div className="input-group"><label>Event note</label><input maxLength="180" value={liveEventDraft.note} onChange={e=>setLiveEventDraft(v=>({...v,note:e.target.value}))} placeholder="Optional match context" /></div>
                           </div>
                           <div className="intel-controls">
-                            <button type="submit" className="btn btn-slfa" disabled={liveMatchSession.status === 'not-started' || liveMatchSession.status === 'full-time'}>{editingLiveEventId ? 'Save event correction' : 'Record match event'}</button>
+                            <button type="submit" className="btn btn-slfa" disabled={liveMatchSession.status === 'not-started' || (liveMatchSession.status === 'full-time' && !editingLiveEventId)}>{editingLiveEventId ? 'Save event correction' : 'Record match event'}</button>
                             {editingLiveEventId && <button type="button" className="btn btn-slate" onClick={()=>{setEditingLiveEventId('');setLiveEventDraft({type:'Goal',side:'Club',playerId:'',relatedPlayerId:'',opponentPlayer:'',minute:'',note:''});}}>Cancel edit</button>}
                           </div>
                         </form>
