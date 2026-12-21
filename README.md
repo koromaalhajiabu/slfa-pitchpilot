@@ -30,6 +30,7 @@ Use photographs only where the club has the appropriate permission. Images remai
 - Live score and event totals are calculated from the fixture's event timeline. At full-time, the event-derived result is saved once to the existing fixture record using the club's perspective (club goals / opponent goals).
 - The season dashboard continues to count the fixture record once. Goal events do not create an additional played fixture or independently increment the season result.
 - Player ratings (1–10), man-of-the-match selection and post-match coaching notes are saved separately for each fixture.
+- Goal and assist events from completed Live Match Centre fixtures appear in a separate season contribution list. They remain distinct from the legacy Match Intelligence event log rather than being silently merged.
 - A print-ready post-match report combines the score, fixture details, event timeline, player ratings and coach notes. Events can be corrected or removed after full-time; the saved fixture score is recalculated from the remaining goal events.
 - All live match sessions, events, ratings and notes use the active encrypted device workspace. No Supabase, hosted database or automatic cross-device sync is introduced.
 
