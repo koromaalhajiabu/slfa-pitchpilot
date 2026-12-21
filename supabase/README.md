@@ -1,34 +1,35 @@
 # PitchPilot Supabase backend
 
-Project: `pitchpilot-club-platform`  
+Production project: `pitchpilot-club-platform`  
+Project ref: `bqgpdtxtgfvovsaizblp`  
 Region: `eu-west-1`  
-Project ref: `bqgpdtxtgfvovsaizblp`
+API URL: `https://bqgpdtxtgfvovsaizblp.supabase.co`
 
-This directory contains the deployed club-management Edge Function source. The function requires a valid Supabase Auth user JWT and uses the server-provided privileged client only inside the Edge Function.
+## Source layout
 
-## Club management actions
+- `functions/pitchpilot-club-management/index.ts`: deployed club provisioning and membership-management function.
+- `snapshots/20261221_pitchpilot_full_schema_baseline.sql`: point-in-time schema reconstruction captured from the hosted project on 2026-12-21.
+- `AUTH_VALIDATION.md`: steps for live registration, email, invitation, recovery and browser-function validation.
+- `SECURITY_TESTS.md`: recorded simulated RLS test outcomes and limitations.
 
-- `provision_club`: creates a club workspace and its first owner membership in one database transaction.
-- `invite_member`: sends an Auth invitation and creates a pending club membership. Supported invite roles: `club_admin`, `coach`, `analyst`, `viewer`. Only the club owner can invite another administrator.
-- `accept_invitation`: activates the authenticated invitee's pending membership.
-- `revoke_member`: revokes a non-owner membership. Only the owner can revoke another administrator.
+## Baseline snapshot warning
 
-## Security
+The original 13-table foundation was provisioned before its initial SQL migration was recorded in Supabase migration history. The hosted project currently records seven subsequent migrations. The SQL snapshot reconstructs the current table, constraint, index, trigger, helper-function, grant and RLS-policy structure. It is intended for a new/empty Supabase project and must NOT be run against the existing production database.
 
-- Never place Supabase secret/service-role keys in browser code.
-- Public tables use RLS; club membership checks are performed through narrow private-schema helper functions.
-- Club records are isolated by `club_id` and composite foreign keys.
-- Licence records live in the separate `klt_control` schema.
-- The function's allowed browser origins currently include the PitchPilot GitHub Pages origin and localhost development origins.
+The snapshot is a recovery artifact, not proof that a clean second Supabase project has been rebuilt and tested. The repository does not yet contain the original CLI-generated migration chain. Use Supabase CLI in a controlled local environment to validate the snapshot against a disposable project before production use.
 
-## Database migrations applied to the hosted project
+## Migration-history reconciliation
 
-- `pitchpilot_auth_provisioning_and_access_hardening`
-- `pitchpilot_club_admin_audit_log`
-- `pitchpilot_secure_club_provisioning_rpc`
-- `pitchpilot_rls_membership_helper_hardening`
-- `pitchpilot_invitation_acceptance_audit_event`
-- `pitchpilot_sync_event_workspace_guard`
-- `pitchpilot_rls_policy_performance_cleanup`
+After checking out this repository and linking the intended project, use the Supabase CLI migration commands to reconcile the baseline snapshot with the hosted project's already-existing migration history. Do not run the baseline SQL against production. First inspect `supabase migration list`; then, only after reviewing the snapshot and migration versions, use `supabase migration repair` to mark the snapshot version as already applied where appropriate. The seven later migration versions are already recorded by the hosted project and must not be re-applied blindly.
 
-The hosted database currently has 14 application tables across `public` and `klt_control`. Keep the migration SQL in version control before promoting this backend to a production integration. Do not connect the PitchPilot UI or upload local club/player data until the integration and migration review is complete.
+## Security rules
+
+- Never put a Supabase secret/service-role key in browser code, GitHub Pages, or client-side environment variables.
+- Browser clients may use only the publishable/anon key with RLS enabled.
+- Keep KLT licence data in `klt_control`; do not expose it through the browser Data API.
+- Do not upload local club/player records or media until the owner explicitly approves the cloud transfer.
+- Club data remains club-owned; Koroma Leone Tech owns the PitchPilot software and controls licensing/infrastructure.
+
+## Current validation status
+
+The hosted database was structurally inspected and the simulated two-club RLS tests are recorded in `SECURITY_TESTS.md`. Live email delivery, real-account invitation acceptance, password recovery and an authenticated browser invocation remain unverified. Do not describe these as passed.
