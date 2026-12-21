@@ -2237,6 +2237,14 @@
         return active;
       };
       const liveActivePlayerIds = getLiveActiveIds(liveMatchSession.startingXIPlayerIds, liveMatchEventsForFixture);
+      const completedLiveFixtureIds = new Set(fixtures.filter(fixture => fixture.status === 'Played').map(fixture => fixture.id));
+      const liveSeasonContributions = players.map(player => {
+        const playerEvents = liveMatchEvents.filter(item => item.side === 'Club' && String(item.playerId) === String(player.id) && completedLiveFixtureIds.has(item.fixtureId));
+        const goals = playerEvents.filter(item => item.type === 'Goal' || item.type === 'Penalty scored').length;
+        const assists = playerEvents.filter(item => item.type === 'Assist').length;
+        return { ...player, liveGoals: goals, liveAssists: assists };
+      }).filter(player => player.liveGoals || player.liveAssists)
+        .sort((a,b) => (b.liveGoals - a.liveGoals) || (b.liveAssists - a.liveAssists));
       const shortlistCount = scoutCandidates.filter(candidate => candidate.recommendation === 'Shortlist' || candidate.recommendation === 'Trial').length;
 
       const csvCell = value => {
@@ -3710,10 +3718,10 @@
                       </div>
                       <div className="live-match-stat-grid">
                         {[
-                          ['Goal', 'Goals'],['Shot on target','Shots on target'],['Shot off target','Shots off target'],
+                          ['clubScore', 'Goals'],['Shot on target','Shots on target'],['Shot off target','Shots off target'],
                           ['Corner','Corners'],['Foul','Fouls'],['Offside','Offsides'],['Save','Goalkeeper saves'],
                           ['Yellow card','Yellow cards'],['Red card','Red cards'],['Substitution','Substitutions']
-                        ].map(([type,label]) => <div className="live-match-stat" key={type}><strong>{liveMatchCount(type,'Club')}</strong><span>{label}</span><small>Opposition: {liveMatchCount(type,'Opposition')}</small></div>)}
+                        ].map(([type,label]) => <div className="live-match-stat" key={type}><strong>{type === 'clubScore' ? liveMatchScore.clubGoals : liveMatchCount(type,'Club')}</strong><span>{label}</span><small>Opposition: {type === 'clubScore' ? liveMatchScore.oppositionGoals : liveMatchCount(type,'Opposition')}</small></div>)}
                       </div>
                       <div className="live-match-section">
                         <div className="elite-panel-head"><div><h4>Record a live event</h4><p>Events are attached to this fixture and can be edited or removed. Goal totals are recalculated from the event log.</p></div><span className="elite-count">{liveMatchEventsForFixture.length} events</span></div>
@@ -3800,7 +3808,18 @@
                     ))}
                     {!players.length && <div className="elite-empty">Add players to your squad to see season contributors.</div>}
                   </div>
-                  <p className="elite-help">League standings and season statistics are calculated from fixtures and events entered by this club. They are not fetched from an official competition database.</p>
+                  <h4 className="section-title" style={{marginTop:'.85rem'}}>Live-match goal contributions · completed fixtures</h4>
+                  <div className="elite-frame-list">
+                    {liveSeasonContributions.length ? liveSeasonContributions.slice(0,8).map(player=>(
+                      <div className="elite-frame" key={'live-season-'+player.id}>
+                        <span className="elite-frame-index">{isSafePitchPilotPhoto(player.photoDataUrl) ? <img src={player.photoDataUrl} alt="" /> : player.number}</span>
+                        <div className="elite-frame-main"><strong>{player.name}</strong><span>#{player.number} · {player.liveGoals} live goals · {player.liveAssists} live assists</span></div>
+                        <strong>{player.liveGoals + player.liveAssists}</strong>
+                      </div>
+                    )) : <div className="elite-empty">No player goal or assist events have been recorded in completed Live Match Centre fixtures yet.</div>}
+                  </div>
+                  <p className="elite-help">These contribution totals come only from completed fixture-linked Live Match Centre events. They are displayed separately from the older Match Intelligence log to avoid silently merging two independent event records.</p>
+<p className="elite-help">League standings and season statistics are calculated from fixtures and events entered by this club. They are not fetched from an official competition database.</p>
                 </section>
               )}
 
