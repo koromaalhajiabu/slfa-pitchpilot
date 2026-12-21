@@ -4,13 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#087847">
+  <meta name="author" content="Koroma Leone Tech">
+  <meta name="copyright" content="Copyright © 2026 Koroma Leone Tech. All rights reserved.">
+  <meta name="description" content="PitchPilot Club Edition is an independent football club management, tactical coaching and player development platform. Club records are stored locally on each club's devices.">
+  <!-- Proprietary software notice: Copyright © 2026 Koroma Leone Tech. All rights reserved. No open-source licence is granted. -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PitchPilot Elite">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>PitchPilot Club Edition 4.14 - Player Performance & Development</title>
+  <title>PitchPilot Club Edition 5.0 - Ownership & Release Governance</title>
 
   <!-- React & ReactDOM CDNs -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -230,6 +234,7 @@
     }
     .footer-note .credit-label { display: block; margin-bottom: 0.28rem; color: #64748b; font-size: 0.54rem; letter-spacing: 0.24em; }
     .footer-note .credit-name { display: block; color: #e2e8f0; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; text-transform: none; }
+    .footer-note .ownership-note { display: block; margin-top: .28rem; color: #8da2b5; font-size: .52rem; font-weight: 600; letter-spacing: .02em; line-height: 1.45; text-transform: none; }
     .footer-note .credit-accent { color: #4ade80; }
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
@@ -5543,8 +5548,11 @@
 
             <footer className="footer-note" aria-label="Designer credit">
               <span className="brand-mark">PP</span>
-              <span className="credit-label">PitchPilot · Club Edition 4.14</span>
-              <span className="credit-name">Designed by <span className="credit-accent">"Alhaji Abu Koroma"</span></span>
+              <span className="credit-label">PitchPilot · Club Edition 5.0</span>
+              <span className="credit-name">Owned and developed by <span className="credit-accent">Koroma Leone Tech</span></span>
+              <span className="ownership-note">© 2026 Koroma Leone Tech. All rights reserved. Developed by Alhaji Abu Koroma.</span>
+              <span className="ownership-note">Independent software product. No SLFA endorsement or affiliation is implied without written authorisation.</span>
+              <span className="ownership-note">Club records remain under club control and are stored on the club's device.</span>
             </footer>
           </div>
         </div>
@@ -5554,7 +5562,7 @@
     const INITIAL_DEVICE_WORKSPACES = ensureDeviceWorkspaceSetup();
     (async function bootPitchPilot() {
       const root = document.getElementById('root');
-      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 4.5</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
+      root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#07111d;color:#e2e8f0;font:14px system-ui,sans-serif"><div style="text-align:center"><strong>PitchPilot Club Edition 5.0</strong><p style="color:#91a4b8;margin-top:8px">Preparing secure on-device storage…</p></div></main>';
       const result = await preparePitchPilotStorage();
       const activeId = getActiveDeviceWorkspaceId();
       const activeWorkspace = INITIAL_DEVICE_WORKSPACES.find(workspace => workspace.id === activeId) || INITIAL_DEVICE_WORKSPACES[0];

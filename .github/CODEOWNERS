@@ -1,0 +1,4 @@
+# Route all proposed changes to the product owner for review.
+# This file requests review; repository branch rules must enforce it.
+* @koromaalhajiabu
+/.github/ @koromaalhajiabu

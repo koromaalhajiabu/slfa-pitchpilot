@@ -1,4 +1,16 @@
-# PitchPilot Club Edition 4.14
+# PitchPilot Club Edition 5.0 — Ownership, Security & Release Governance
+
+
+## 5.0 — Ownership, security & release governance
+
+PitchPilot is proprietary software owned and controlled by **Koroma Leone Tech**. The SLFA may be authorised as an institutional partner under a separate written agreement; that relationship does not transfer source-code ownership. Participating clubs operate their own workspaces, coaches receive club-assigned access, and each club retains control of its locally stored records.
+
+This milestone adds ownership notices, a proprietary-use statement, a security reporting policy, repository owner-review routing and an automated scan for common exposed-secret patterns. It does **not** add a remote licence server, central SLFA portal, remote device suspension, private source mirror or cloud storage for club records.
+
+**Repository and hosting disclosure:** the GitHub repository that currently publishes the live GitHub Pages application remains public so the hosted application is not disrupted. Its source can be viewed and forked. The public repository is not an open-source licence, but the code delivered to browsers remains inspectable. A separate private canonical development repository and a controlled public deployment pipeline are still required for stronger source-history protection.
+
+See [COPYRIGHT.md](COPYRIGHT.md), [SECURITY.md](SECURITY.md) and [DEVELOPER_CONTROL.md](DEVELOPER_CONTROL.md) for the ownership notice, reporting process, current limitations and required administrative setup.
+
 
 PitchPilot is a **device-first football club management workspace**. Each club keeps its records on its own device. It does not use Supabase, a hosted club database or automatic cloud synchronisation.
 
