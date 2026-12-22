@@ -26,6 +26,9 @@
   <!-- Babel Standalone -->
   <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
+  <!-- Supabase client (used only for the optional Cloud Account feature; the app remains fully usable without it) -->
+  <script crossorigin src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { min-height: 100%; }
@@ -1066,7 +1069,7 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useRef, useEffect } = React;
+    const { useState, useRef, useEffect, useCallback } = React;
     const { motion, AnimatePresence } = window.Motion;
 
     const TACTICAL_MOTION_PROFILES = {
@@ -1212,6 +1215,43 @@
       halfpitch: { class: 'pitch-halfpitch', name: 'Training Half-Pitch' }
     };
 
+
+    /* ---------------------------------------------------------------------
+     * Optional Cloud Account (Supabase) — multi-device sync & staff roles.
+     * This is purely additive: with no cloud session, PitchPilot behaves
+     * exactly as before (device-only). Nothing here runs unless the user
+     * explicitly signs in or creates a cloud account from the Club &
+     * Device tab.
+     * ------------------------------------------------------------------- */
+    const PITCHPILOT_CLOUD_URL = 'https://bqgpdtxtgfvovsaizblp.supabase.co';
+    const PITCHPILOT_CLOUD_ANON_KEY = 'sb_publishable_xIAQAEkN-QXpKLu9eGNAQg_7j4IdSls';
+    const PITCHPILOT_CLOUD_FUNCTION_URL = PITCHPILOT_CLOUD_URL + '/functions/v1/pitchpilot-club-management';
+
+    const pitchpilotCloud = (typeof window !== 'undefined' && window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(PITCHPILOT_CLOUD_URL, PITCHPILOT_CLOUD_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, storageKey: 'pitchpilot_cloud_auth_v1' }
+        })
+      : null;
+
+    async function pitchpilotCloudCall(action, payload) {
+      if (!pitchpilotCloud) throw new Error('Cloud services are unavailable in this browser.');
+      const { data: sessionData } = await pitchpilotCloud.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (!token) throw new Error('You need to sign in to your cloud account first.');
+      const response = await fetch(PITCHPILOT_CLOUD_FUNCTION_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token,
+          'apikey': PITCHPILOT_CLOUD_ANON_KEY
+        },
+        body: JSON.stringify({ action, ...payload })
+      });
+      let body = null;
+      try { body = await response.json(); } catch (error) { /* non-JSON error body */ }
+      if (!response.ok) throw new Error((body && body.error) || 'Cloud request failed (' + response.status + ').');
+      return body;
+    }
 
     const DEVICE_WORKSPACES_KEY = 'pitchpilot_device_workspaces_v1';
     const ACTIVE_DEVICE_WORKSPACE_KEY = 'pitchpilot_active_device_workspace_v1';
@@ -1705,6 +1745,129 @@
       const [securityBusy, setSecurityBusy] = useState(false);
       const [snapshots, setSnapshots] = useState([]);
       const [storageHealth, setStorageHealth] = useState({ usage: null, quota: null, persistent: null });
+
+      // --- Optional Cloud Account state (multi-device sync, staff roles) ---
+      const [cloudSession, setCloudSession] = useState(null);
+      const [cloudMemberships, setCloudMemberships] = useState([]);
+      const [cloudActiveClubId, setCloudActiveClubId] = useState('');
+      const [cloudAuthForm, setCloudAuthForm] = useState({ mode: 'signin', email: '', password: '' });
+      const [cloudBusy, setCloudBusy] = useState(false);
+      const [cloudMessage, setCloudMessage] = useState(null); // { type: 'error'|'info', text }
+      const [cloudNewClubName, setCloudNewClubName] = useState('');
+      const [cloudInviteForm, setCloudInviteForm] = useState({ email: '', role: 'coach' });
+
+      const refreshCloudMemberships = useCallback(async () => {
+        if (!pitchpilotCloud) return;
+        const { data: sessionData } = await pitchpilotCloud.auth.getSession();
+        const user = sessionData?.session?.user;
+        if (!user) { setCloudMemberships([]); return; }
+        const { data, error } = await pitchpilotCloud
+          .from('club_memberships')
+          .select('id, role, membership_status, club_id, club_workspaces ( id, club_name )')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: true });
+        if (error) { setCloudMessage({ type: 'error', text: error.message }); return; }
+        const rows = data || [];
+        setCloudMemberships(rows);
+        const activeRows = rows.filter(row => row.membership_status === 'active');
+        setCloudActiveClubId(prev => prev && activeRows.some(row => row.club_id === prev) ? prev : (activeRows[0]?.club_id || ''));
+      }, []);
+
+      useEffect(() => {
+        if (!pitchpilotCloud) return;
+        pitchpilotCloud.auth.getSession().then(({ data }) => {
+          setCloudSession(data?.session || null);
+          if (data?.session) refreshCloudMemberships();
+        });
+        const { data: subscription } = pitchpilotCloud.auth.onAuthStateChange((_event, session) => {
+          setCloudSession(session);
+          if (session) refreshCloudMemberships(); else setCloudMemberships([]);
+        });
+        return () => subscription?.subscription?.unsubscribe();
+      }, [refreshCloudMemberships]);
+
+      async function handleCloudAuthSubmit(e) {
+        e.preventDefault();
+        if (!pitchpilotCloud) { setCloudMessage({ type: 'error', text: 'Cloud services could not load in this browser.' }); return; }
+        const { mode, email, password } = cloudAuthForm;
+        if (!email || !password || password.length < 8) {
+          setCloudMessage({ type: 'error', text: 'Enter an email and a password of at least 8 characters.' });
+          return;
+        }
+        setCloudBusy(true); setCloudMessage(null);
+        try {
+          if (mode === 'signup') {
+            const { error } = await pitchpilotCloud.auth.signUp({ email, password });
+            if (error) throw error;
+            setCloudMessage({ type: 'info', text: 'Account created. Check your email to confirm it, then sign in.' });
+            setCloudAuthForm({ mode: 'signin', email, password: '' });
+          } else {
+            const { error } = await pitchpilotCloud.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            setCloudMessage(null);
+          }
+        } catch (error) {
+          setCloudMessage({ type: 'error', text: error.message || 'Could not complete that request.' });
+        } finally {
+          setCloudBusy(false);
+        }
+      }
+
+      async function handleCloudSignOut() {
+        if (!pitchpilotCloud) return;
+        await pitchpilotCloud.auth.signOut();
+        setCloudMemberships([]);
+        setCloudActiveClubId('');
+      }
+
+      async function handleCreateCloudClub(e) {
+        e.preventDefault();
+        const clubName = cloudNewClubName.trim();
+        if (clubName.length < 2) { setCloudMessage({ type: 'error', text: 'Enter a club name of at least 2 characters.' }); return; }
+        setCloudBusy(true); setCloudMessage(null);
+        try {
+          await pitchpilotCloudCall('provision_club', { club_name: clubName });
+          setCloudNewClubName('');
+          await refreshCloudMemberships();
+          setCloudMessage({ type: 'info', text: 'Cloud club workspace created.' });
+        } catch (error) {
+          setCloudMessage({ type: 'error', text: error.message });
+        } finally {
+          setCloudBusy(false);
+        }
+      }
+
+      async function handleAcceptCloudInvitation(clubId) {
+        setCloudBusy(true); setCloudMessage(null);
+        try {
+          await pitchpilotCloudCall('accept_invitation', { club_id: clubId });
+          await refreshCloudMemberships();
+          setCloudMessage({ type: 'info', text: 'Invitation accepted.' });
+        } catch (error) {
+          setCloudMessage({ type: 'error', text: error.message });
+        } finally {
+          setCloudBusy(false);
+        }
+      }
+
+      async function handleCloudInvite(e) {
+        e.preventDefault();
+        if (!cloudActiveClubId) return;
+        const email = cloudInviteForm.email.trim();
+        setCloudBusy(true); setCloudMessage(null);
+        try {
+          await pitchpilotCloudCall('invite_member', { club_id: cloudActiveClubId, email, role: cloudInviteForm.role });
+          setCloudInviteForm({ email: '', role: 'coach' });
+          setCloudMessage({ type: 'info', text: 'Invitation sent to ' + email + '.' });
+        } catch (error) {
+          setCloudMessage({ type: 'error', text: error.message });
+        } finally {
+          setCloudBusy(false);
+        }
+      }
+
+      const activeCloudMembership = cloudMemberships.find(row => row.club_id === cloudActiveClubId) || null;
+      const cloudCanManageStaff = activeCloudMembership && ['club_owner', 'club_admin'].includes(activeCloudMembership.role);
       const [fixtures, setFixtures] = useState(() => readPitchPilotStorage('pitchpilot_ops_fixtures', []));
       const [trainingSessions, setTrainingSessions] = useState(() => readPitchPilotStorage('pitchpilot_ops_training_sessions', []));
       const [attendanceRecords, setAttendanceRecords] = useState(() => readPitchPilotStorage('pitchpilot_ops_attendance', []));
@@ -4820,6 +4983,111 @@
                     <strong>Privacy and recovery limits</strong><br />
                     Records are stored on this device only. There is no Supabase, hosted database or automatic cloud sync. Encryption protects an encrypted workspace while stored in IndexedDB; workspace names and basic selectors remain visible in browser storage. Clearing site data, losing the device or forgetting a passphrase can still make records unrecoverable. Keep encrypted backups in a separate secure location.
                   </div>
+
+                  <h4 className="section-title" style={{marginTop:'1.1rem'}}>Cloud account & multi-device sync (optional)</h4>
+                  <div className="elite-report-preview">
+                    <strong>Nothing above changes.</strong><br />
+                    This is a separate, opt-in feature. Your device workspace above stays local unless you choose to sign in and use it. No local data is uploaded automatically.
+                  </div>
+
+                  {!pitchpilotCloud && (
+                    <div className="elite-empty" style={{marginTop:'.6rem'}}>Cloud services could not load (no internet connection, or this browser blocked the script). The rest of PitchPilot works normally offline.</div>
+                  )}
+
+                  {pitchpilotCloud && !cloudSession && (
+                    <form onSubmit={handleCloudAuthSubmit} style={{marginTop:'.6rem'}}>
+                      <div className="elite-tabs" role="tablist" aria-label="Cloud account mode" style={{marginBottom:'.5rem'}}>
+                        <button type="button" role="tab" aria-selected={cloudAuthForm.mode === 'signin'}
+                          className={`elite-tab ${cloudAuthForm.mode === 'signin' ? 'active' : ''}`}
+                          onClick={() => setCloudAuthForm(f => ({ ...f, mode: 'signin' }))}>Sign in</button>
+                        <button type="button" role="tab" aria-selected={cloudAuthForm.mode === 'signup'}
+                          className={`elite-tab ${cloudAuthForm.mode === 'signup' ? 'active' : ''}`}
+                          onClick={() => setCloudAuthForm(f => ({ ...f, mode: 'signup' }))}>Create account</button>
+                      </div>
+                      <div className="elite-form-grid">
+                        <div className="input-group"><label>Email</label>
+                          <input type="email" required value={cloudAuthForm.email}
+                            onChange={e => setCloudAuthForm(f => ({ ...f, email: e.target.value }))} />
+                        </div>
+                        <div className="input-group"><label>Password</label>
+                          <input type="password" required minLength={8} value={cloudAuthForm.password}
+                            onChange={e => setCloudAuthForm(f => ({ ...f, password: e.target.value }))} />
+                        </div>
+                      </div>
+                      <button type="submit" className="btn btn-slfa elite-action-full" disabled={cloudBusy} style={{marginTop:'.5rem'}}>
+                        {cloudBusy ? 'Please wait…' : (cloudAuthForm.mode === 'signup' ? 'Create cloud account' : 'Sign in')}
+                      </button>
+                    </form>
+                  )}
+
+                  {pitchpilotCloud && cloudSession && (
+                    <div style={{marginTop:'.6rem'}}>
+                      <div className="elite-report-preview">
+                        <strong>Signed in as {cloudSession.user.email}</strong>
+                        <button type="button" className="btn-text" style={{marginLeft:'.6rem'}} onClick={handleCloudSignOut}>Sign out</button>
+                      </div>
+
+                      {cloudMemberships.some(row => row.membership_status === 'invited') && (
+                        <div className="elite-frame-list" style={{marginTop:'.6rem'}}>
+                          {cloudMemberships.filter(row => row.membership_status === 'invited').map(row => (
+                            <div className="elite-frame" key={row.club_id}>
+                              <span className="elite-frame-index">✉</span>
+                              <div className="elite-frame-main"><strong>{row.club_workspaces?.club_name || 'Unnamed club'}</strong><span>Pending invitation · role: {row.role}</span></div>
+                              <button type="button" className="elite-remove" disabled={cloudBusy} onClick={() => handleAcceptCloudInvitation(row.club_id)}>Accept</button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {cloudMemberships.some(row => row.membership_status === 'active') && (
+                        <div className="input-group" style={{marginTop:'.6rem'}}>
+                          <label>Active cloud club</label>
+                          <select value={cloudActiveClubId} onChange={e => setCloudActiveClubId(e.target.value)}>
+                            {cloudMemberships.filter(row => row.membership_status === 'active').map(row => (
+                              <option key={row.club_id} value={row.club_id}>
+                                {(row.club_workspaces?.club_name || 'Unnamed club')} — {row.role}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      <form onSubmit={handleCreateCloudClub} style={{marginTop:'.6rem', display:'flex', gap:'.5rem'}}>
+                        <input placeholder="New cloud club name" value={cloudNewClubName}
+                          onChange={e => setCloudNewClubName(e.target.value)} style={{flex:1}} />
+                        <button type="submit" className="btn btn-blue" disabled={cloudBusy}>Create cloud club</button>
+                      </form>
+
+                      {cloudCanManageStaff && (
+                        <form onSubmit={handleCloudInvite} style={{marginTop:'.6rem'}}>
+                          <h4 className="section-title">Invite staff to this cloud club</h4>
+                          <div className="elite-form-grid">
+                            <div className="input-group"><label>Email</label>
+                              <input type="email" required value={cloudInviteForm.email}
+                                onChange={e => setCloudInviteForm(f => ({ ...f, email: e.target.value }))} />
+                            </div>
+                            <div className="input-group"><label>Role</label>
+                              <select value={cloudInviteForm.role} onChange={e => setCloudInviteForm(f => ({ ...f, role: e.target.value }))}>
+                                <option value="club_admin">Club admin</option>
+                                <option value="coach">Coach</option>
+                                <option value="analyst">Analyst</option>
+                                <option value="viewer">Viewer</option>
+                              </select>
+                            </div>
+                          </div>
+                          <button type="submit" className="btn btn-slfa elite-action-full" disabled={cloudBusy} style={{marginTop:'.4rem'}}>
+                            {cloudBusy ? 'Please wait…' : 'Send invitation'}
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  )}
+
+                  {cloudMessage && (
+                    <div className={`elite-report-preview ${cloudMessage.type === 'error' ? 'elite-report-error' : ''}`} style={{marginTop:'.6rem'}}>
+                      {cloudMessage.text}
+                    </div>
+                  )}
                 </section>
               )}
 
