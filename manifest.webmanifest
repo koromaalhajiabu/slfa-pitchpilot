@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "PitchPilot Club Edition 5.0",
+  "name": "PitchPilot | Football Club Management & Intelligence Platform",
   "short_name": "PitchPilot",
-  "description": "Independent football club management and tactical coaching platform. Club records remain on the club device. Copyright © 2026 Koroma Leone Tech.",
+  "description": "Football Club Management & Intelligence Platform for club operations, player development, coaching, tactical planning, match simulation and performance analytics. Club workspaces remain on their own devices. Copyright © 2026 Koroma Leone Tech.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
