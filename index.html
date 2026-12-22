@@ -1952,6 +1952,37 @@
         }
       }
 
+      // --- Phase 4: audit log viewer (admins/owners only) ---
+      const [cloudAuditLog, setCloudAuditLog] = useState([]);
+      const [cloudAuditLoading, setCloudAuditLoading] = useState(false);
+      const [cloudAuditOpen, setCloudAuditOpen] = useState(false);
+
+      async function loadCloudAuditLog(clubId) {
+        if (!clubId || !pitchpilotCloud) return;
+        setCloudAuditLoading(true);
+        try {
+          const { data, error } = await pitchpilotCloud
+            .from('club_admin_audit_log')
+            .select('id, event_type, details, created_at, actor_user_id, subject_user_id')
+            .eq('club_id', clubId)
+            .order('created_at', { ascending: false })
+            .limit(50);
+          if (error) throw error;
+          setCloudAuditLog(data || []);
+        } catch (error) {
+          setCloudMessage({ type: 'error', text: 'Could not load the audit log: ' + error.message });
+        } finally {
+          setCloudAuditLoading(false);
+        }
+      }
+
+      const PITCHPILOT_AUDIT_LABELS = {
+        member_invited: 'Invited a staff member',
+        member_activated: 'Accepted an invitation',
+        member_revoked: 'Revoked a staff member\u2019s access',
+        member_role_changed: 'Changed a staff member\u2019s role'
+      };
+
       // --- Phase 3: role-based permissions for the active cloud club ---
       // These restrictions only apply while signed into a cloud account with an
       // active cloud club selected. A fully local/device-only workspace (no
@@ -4731,7 +4762,13 @@
               </div>
               <div className="workspace-meta">
                 <span className="workspace-pill"><span className="status-dot" /> SAVED ON DEVICE</span>
-                <span className="workspace-pill">NO CLOUD SYNC</span>
+                {cloudSession && cloudActiveClubId && cloudSyncEnabled ? (
+                  <span className="workspace-pill">☁ {(activeCloudMembership?.club_workspaces?.club_name || 'CLOUD CLUB').toUpperCase()} · {(activeCloudMembership?.role || '').toUpperCase()}</span>
+                ) : cloudSession ? (
+                  <span className="workspace-pill">CLOUD SIGNED IN · SYNC OFF</span>
+                ) : (
+                  <span className="workspace-pill">NO CLOUD SYNC</span>
+                )}
               </div>
             </div>
 
@@ -5265,6 +5302,13 @@
                         <button type="button" className="btn-text" style={{marginLeft:'.6rem'}} onClick={handleCloudSignOut}>Sign out</button>
                       </div>
 
+                      {cloudMemberships.length === 0 && (
+                        <div className="elite-report-preview" style={{marginTop:'.6rem'}}>
+                          <strong>Get started</strong><br />
+                          You're signed in but not yet part of a cloud club. Create one below to start inviting staff and syncing data across devices, or wait for a club admin to invite your email address.
+                        </div>
+                      )}
+
                       {cloudMemberships.some(row => row.membership_status === 'invited') && (
                         <div className="elite-frame-list" style={{marginTop:'.6rem'}}>
                           {cloudMemberships.filter(row => row.membership_status === 'invited').map(row => (
@@ -5377,6 +5421,31 @@
                                 </div>
                               ))}
                             </div>
+                          )}
+
+                          <button type="button" className="btn-text" style={{marginTop:'.6rem'}}
+                            onClick={() => { const next = !cloudAuditOpen; setCloudAuditOpen(next); if (next) loadCloudAuditLog(cloudActiveClubId); }}>
+                            {cloudAuditOpen ? 'Hide activity log' : 'View activity log'}
+                          </button>
+
+                          {cloudAuditOpen && (
+                            cloudAuditLoading ? (
+                              <div className="elite-empty" style={{marginTop:'.4rem'}}>Loading activity…</div>
+                            ) : cloudAuditLog.length === 0 ? (
+                              <div className="elite-empty" style={{marginTop:'.4rem'}}>No recorded activity yet.</div>
+                            ) : (
+                              <div className="elite-frame-list" style={{marginTop:'.4rem'}}>
+                                {cloudAuditLog.map(entry => (
+                                  <div className="elite-frame" key={entry.id}>
+                                    <span className="elite-frame-index">▤</span>
+                                    <div className="elite-frame-main">
+                                      <strong>{PITCHPILOT_AUDIT_LABELS[entry.event_type] || entry.event_type}</strong>
+                                      <span>{new Date(entry.created_at).toLocaleString()}{entry.details?.role ? ' · role: ' + entry.details.role : ''}{entry.details?.new_role ? ' → ' + entry.details.new_role : ''}</span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )
                           )}
                         </div>
                       )}
