@@ -1233,6 +1233,38 @@
         })
       : null;
 
+    /* ---------------------------------------------------------------------
+     * Hybrid sync engine (Phase 2): a club's local collections (squad,
+     * fixtures, training sessions, attendance, custom formations) can be
+     * synced through club_sync_events, an append-only per-club change log.
+     * Conflict rule: last-write-wins per whole collection, decided by
+     * comparing the collection's content hash against what this device last
+     * synced (so a clean pull never clobbers edits this device hasn't
+     * pushed yet) and, only when both sides changed since the last sync,
+     * by comparing timestamps.
+     * ------------------------------------------------------------------- */
+    async function pitchpilotDigestHex(text) {
+      const bytes = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function pitchpilotDeterministicUuid(seed) {
+      const hex = await pitchpilotDigestHex(seed);
+      return (
+        hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-4' + hex.slice(13, 16) + '-' +
+        (['8', '9', 'a', 'b'][parseInt(hex[16], 16) % 4]) + hex.slice(17, 20) + '-' + hex.slice(20, 32)
+      );
+    }
+
+    const PITCHPILOT_SYNC_COLLECTIONS = [
+      { key: 'players', storageKey: 'pitchpilot_premium_players', label: 'Squad' },
+      { key: 'fixtures', storageKey: 'pitchpilot_ops_fixtures', label: 'Fixtures' },
+      { key: 'trainingSessions', storageKey: 'pitchpilot_ops_training_sessions', label: 'Training sessions' },
+      { key: 'attendanceRecords', storageKey: 'pitchpilot_ops_attendance', label: 'Attendance' },
+      { key: 'customFormations', storageKey: 'pitchpilot_custom_formations', label: 'Custom formations' }
+    ];
+
     async function pitchpilotCloudCall(action, payload) {
       if (!pitchpilotCloud) throw new Error('Cloud services are unavailable in this browser.');
       const { data: sessionData } = await pitchpilotCloud.auth.getSession();
@@ -1917,6 +1949,137 @@
       const [selectedPlayer, setSelectedPlayer] = useState(null);
       const [pitchStyle, setPitchStyle] = useState('classic');
       const [customFormations, setCustomFormations] = useState(() => readPitchPilotStorage('pitchpilot_custom_formations', []));
+
+      // --- Phase 2: hybrid local/cloud sync for the active cloud club ---
+      const [cloudSyncEnabled, setCloudSyncEnabled] = useState(() => readPitchPilotStorage('pitchpilot_cloud_sync_enabled_v1', false));
+      const [cloudSyncDeviceIds, setCloudSyncDeviceIds] = useState(() => readPitchPilotStorage('pitchpilot_cloud_sync_device_ids_v1', {}));
+      const [cloudSyncVersions, setCloudSyncVersions] = useState(() => readPitchPilotStorage('pitchpilot_cloud_sync_versions_v1', {}));
+      const [cloudSyncBusy, setCloudSyncBusy] = useState(false);
+      const [cloudSyncLog, setCloudSyncLog] = useState([]);
+      const [cloudSyncLastAt, setCloudSyncLastAt] = useState(() => readPitchPilotStorage('pitchpilot_cloud_sync_last_at_v1', null));
+
+      const pitchpilotSyncCollectionState = {
+        players: [players, setPlayers],
+        fixtures: [fixtures, setFixtures],
+        trainingSessions: [trainingSessions, setTrainingSessions],
+        attendanceRecords: [attendanceRecords, setAttendanceRecords],
+        customFormations: [customFormations, setCustomFormations]
+      };
+
+      useEffect(() => { writePitchPilotStorage('pitchpilot_cloud_sync_enabled_v1', cloudSyncEnabled); }, [cloudSyncEnabled]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_cloud_sync_device_ids_v1', cloudSyncDeviceIds); }, [cloudSyncDeviceIds]);
+      useEffect(() => { writePitchPilotStorage('pitchpilot_cloud_sync_versions_v1', cloudSyncVersions); }, [cloudSyncVersions]);
+
+      async function ensureCloudSyncDevice(clubId) {
+        const existingId = cloudSyncDeviceIds[clubId];
+        if (existingId) {
+          await pitchpilotCloud.from('club_sync_devices').update({ last_seen_at: new Date().toISOString() }).eq('id', existingId);
+          return existingId;
+        }
+        const { data: sessionData } = await pitchpilotCloud.auth.getSession();
+        const user = sessionData?.session?.user;
+        const { data, error } = await pitchpilotCloud.from('club_sync_devices').insert({
+          club_id: clubId,
+          user_id: user.id,
+          device_label: (activeDeviceWorkspace?.clubName || 'PitchPilot device') + ' · ' + (navigator.platform || navigator.userAgent || 'device').slice(0, 40),
+          last_seen_at: new Date().toISOString()
+        }).select('id').single();
+        if (error) throw error;
+        setCloudSyncDeviceIds(prev => ({ ...prev, [clubId]: data.id }));
+        return data.id;
+      }
+
+      async function runCloudSync(clubId) {
+        if (!pitchpilotCloud || !clubId) return;
+        setCloudSyncBusy(true);
+        const log = [];
+        try {
+          const deviceId = await ensureCloudSyncDevice(clubId);
+          const clubVersions = cloudSyncVersions[clubId] || {};
+          const nextClubVersions = { ...clubVersions };
+
+          for (const collection of PITCHPILOT_SYNC_COLLECTIONS) {
+            const [localData, setLocalData] = pitchpilotSyncCollectionState[collection.key];
+            const entityTable = 'local_' + collection.key;
+            const entityId = await pitchpilotDeterministicUuid('pitchpilot:' + clubId + ':' + collection.key);
+            const known = clubVersions[collection.key] || { version: 0, hash: null };
+            const localHash = await pitchpilotDigestHex(JSON.stringify(localData));
+            const localDirty = localHash !== known.hash;
+
+            const { data: remoteRows, error: fetchError } = await pitchpilotCloud
+              .from('club_sync_events')
+              .select('resulting_version, event_payload, created_at')
+              .eq('club_id', clubId)
+              .eq('entity_table', entityTable)
+              .eq('entity_id', entityId)
+              .order('resulting_version', { ascending: false })
+              .limit(1);
+            if (fetchError) throw fetchError;
+            const remote = remoteRows && remoteRows[0];
+
+            const remoteIsNewer = remote && remote.resulting_version > known.version;
+
+            if (remoteIsNewer && !localDirty) {
+              // Clean pull: nothing unsynced on this device, remote wins.
+              setLocalData(remote.event_payload.data);
+              nextClubVersions[collection.key] = { version: remote.resulting_version, hash: await pitchpilotDigestHex(JSON.stringify(remote.event_payload.data)) };
+              log.push(collection.label + ': pulled changes from another device.');
+            } else if (remoteIsNewer && localDirty) {
+              // Both sides changed since last sync: last-write-wins by timestamp.
+              const remoteAt = new Date(remote.created_at).getTime();
+              const localAt = known.updatedAt ? new Date(known.updatedAt).getTime() : 0;
+              if (remoteAt >= localAt) {
+                setLocalData(remote.event_payload.data);
+                nextClubVersions[collection.key] = { version: remote.resulting_version, hash: await pitchpilotDigestHex(JSON.stringify(remote.event_payload.data)) };
+                log.push(collection.label + ': conflicting edits on two devices — kept the most recent (from another device).');
+              } else {
+                const nextVersion = remote.resulting_version + 1;
+                const { error: insertError } = await pitchpilotCloud.from('club_sync_events').insert({
+                  club_id: clubId, entity_table: entityTable, entity_id: entityId, operation: 'upsert',
+                  base_version: remote.resulting_version, resulting_version: nextVersion,
+                  device_id: deviceId, event_payload: { data: localData }
+                });
+                if (insertError) throw insertError;
+                nextClubVersions[collection.key] = { version: nextVersion, hash: localHash, updatedAt: new Date().toISOString() };
+                log.push(collection.label + ': conflicting edits on two devices — kept the most recent (this device).');
+              }
+            } else if (localDirty) {
+              // Normal case: only this device changed; push it.
+              const nextVersion = (remote ? remote.resulting_version : known.version) + 1;
+              const { error: insertError } = await pitchpilotCloud.from('club_sync_events').insert({
+                club_id: clubId, entity_table: entityTable, entity_id: entityId, operation: 'upsert',
+                base_version: remote ? remote.resulting_version : known.version, resulting_version: nextVersion,
+                device_id: deviceId, event_payload: { data: localData }
+              });
+              if (insertError) throw insertError;
+              nextClubVersions[collection.key] = { version: nextVersion, hash: localHash, updatedAt: new Date().toISOString() };
+              log.push(collection.label + ': uploaded local changes.');
+            } else {
+              log.push(collection.label + ': already up to date.');
+            }
+          }
+
+          setCloudSyncVersions(prev => ({ ...prev, [clubId]: nextClubVersions }));
+          const now = new Date().toISOString();
+          setCloudSyncLastAt(now);
+          writePitchPilotStorage('pitchpilot_cloud_sync_last_at_v1', now);
+          setCloudSyncLog(log);
+          setCloudMessage({ type: 'info', text: 'Sync complete.' });
+        } catch (error) {
+          setCloudSyncLog(log);
+          setCloudMessage({ type: 'error', text: 'Sync failed: ' + error.message });
+        } finally {
+          setCloudSyncBusy(false);
+        }
+      }
+
+      useEffect(() => {
+        if (!cloudSyncEnabled || !cloudSession || !cloudActiveClubId) return;
+        runCloudSync(cloudActiveClubId);
+        const interval = setInterval(() => runCloudSync(cloudActiveClubId), 60000);
+        return () => clearInterval(interval);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [cloudSyncEnabled, cloudSession, cloudActiveClubId]);
       const [selectedFormationName, setSelectedFormationName] = useState(() => readPitchPilotStorage('pitchpilot_active_formation', '4-3-3'));
       const [showFormationGuide, setShowFormationGuide] = useState(false);
       const [showTacticalStudio, setShowTacticalStudio] = useState(false);
@@ -5049,6 +5212,28 @@
                               </option>
                             ))}
                           </select>
+                        </div>
+                      )}
+
+                      {cloudActiveClubId && (
+                        <div className="elite-report-preview" style={{marginTop:'.6rem'}}>
+                          <strong>Multi-device sync for this device workspace</strong>
+                          <label style={{display:'flex', alignItems:'center', gap:'.5rem', marginTop:'.4rem', cursor:'pointer'}}>
+                            <input type="checkbox" checked={cloudSyncEnabled}
+                              onChange={e => setCloudSyncEnabled(e.target.checked)} />
+                            Sync squad, fixtures, training, attendance and formations with the active cloud club
+                          </label>
+                          <p className="elite-help">Off by default. When on, this device's records for the selected cloud club are uploaded and any newer records from other signed-in devices are pulled down. If two devices edit the same thing before syncing, the most recent one wins.</p>
+                          <button type="button" className="btn btn-slate" disabled={cloudSyncBusy || !cloudSyncEnabled}
+                            onClick={() => runCloudSync(cloudActiveClubId)}>
+                            {cloudSyncBusy ? 'Syncing…' : 'Sync now'}
+                          </button>
+                          {cloudSyncLastAt && <span style={{marginLeft:'.6rem', fontSize:'.8rem'}}>Last synced {new Date(cloudSyncLastAt).toLocaleString()}</span>}
+                          {cloudSyncLog.length > 0 && (
+                            <ul style={{marginTop:'.5rem', paddingLeft:'1.1rem', fontSize:'.82rem'}}>
+                              {cloudSyncLog.map((line, idx) => <li key={idx}>{line}</li>)}
+                            </ul>
+                          )}
                         </div>
                       )}
 
