@@ -654,6 +654,8 @@
       background: rgba(3,12,22,.72);
     }
     .elite-tab { flex: 1 0 auto; min-width: 4.6rem; }
+    .pitchpilot-readonly-lock { pointer-events: none; user-select: none; opacity: .6; filter: grayscale(.2); }
+    .pitchpilot-readonly-banner { margin: 0 0 .6rem; padding: .55rem .75rem; border-radius: .6rem; border: 1px solid rgba(250,204,21,.4); background: rgba(250,204,21,.08); color: #fde68a; font-size: .85rem; font-weight: 600; }
     .player-photo-editor { display:flex; align-items:center; gap:.75rem; padding:.65rem; border:1px solid rgba(148,163,184,.17); border-radius:.8rem; background:rgba(8,22,34,.8); }
     .player-photo-preview { width:5.3rem; height:5.3rem; flex:0 0 5.3rem; overflow:hidden; display:grid; place-items:center; border-radius:50%; border:2px solid rgba(60,215,145,.55); background:linear-gradient(145deg,#173e36,#102337); color:#9be8c0; font-size:1.3rem; font-weight:900; }
     .player-photo-preview img { width:100%; height:100%; object-fit:cover; }
@@ -1900,6 +1902,71 @@
 
       const activeCloudMembership = cloudMemberships.find(row => row.club_id === cloudActiveClubId) || null;
       const cloudCanManageStaff = activeCloudMembership && ['club_owner', 'club_admin'].includes(activeCloudMembership.role);
+
+      const [cloudStaffList, setCloudStaffList] = useState([]);
+      const [cloudStaffLoading, setCloudStaffLoading] = useState(false);
+
+      const loadCloudStaffList = useCallback(async (clubId) => {
+        if (!clubId) return;
+        setCloudStaffLoading(true);
+        try {
+          const result = await pitchpilotCloudCall('list_members', { club_id: clubId });
+          setCloudStaffList(result.members || []);
+        } catch (error) {
+          setCloudMessage({ type: 'error', text: error.message });
+        } finally {
+          setCloudStaffLoading(false);
+        }
+      }, []);
+
+      useEffect(() => {
+        if (cloudCanManageStaff && cloudActiveClubId) loadCloudStaffList(cloudActiveClubId);
+        else setCloudStaffList([]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [cloudCanManageStaff, cloudActiveClubId]);
+
+      async function handleCloudRoleChange(userId, nextRole) {
+        setCloudBusy(true); setCloudMessage(null);
+        try {
+          await pitchpilotCloudCall('update_role', { club_id: cloudActiveClubId, user_id: userId, role: nextRole });
+          await loadCloudStaffList(cloudActiveClubId);
+          setCloudMessage({ type: 'info', text: 'Role updated.' });
+        } catch (error) {
+          setCloudMessage({ type: 'error', text: error.message });
+        } finally {
+          setCloudBusy(false);
+        }
+      }
+
+      async function handleCloudRevoke(userId) {
+        if (!confirm('Revoke this person\'s access to this club?')) return;
+        setCloudBusy(true); setCloudMessage(null);
+        try {
+          await pitchpilotCloudCall('revoke_member', { club_id: cloudActiveClubId, user_id: userId });
+          await loadCloudStaffList(cloudActiveClubId);
+          setCloudMessage({ type: 'info', text: 'Access revoked.' });
+        } catch (error) {
+          setCloudMessage({ type: 'error', text: error.message });
+        } finally {
+          setCloudBusy(false);
+        }
+      }
+
+      // --- Phase 3: role-based permissions for the active cloud club ---
+      // These restrictions only apply while signed into a cloud account with an
+      // active cloud club selected. A fully local/device-only workspace (no
+      // cloud session, or no cloud club selected) is never restricted.
+      const PITCHPILOT_ANALYST_TABS = ['analysis', 'performance', 'scouting', 'development', 'footage', 'reports'];
+      function pitchpilotIsTabReadOnlyForRole(tab) {
+        if (tab === 'club') return false; // account/device management is never locked
+        if (!cloudSession || !cloudActiveClubId || !activeCloudMembership) return false;
+        if (activeCloudMembership.membership_status !== 'active') return false;
+        const role = activeCloudMembership.role;
+        if (role === 'club_owner' || role === 'club_admin' || role === 'coach') return false;
+        if (role === 'analyst') return !PITCHPILOT_ANALYST_TABS.includes(tab);
+        if (role === 'viewer') return true;
+        return false;
+      }
       const [fixtures, setFixtures] = useState(() => readPitchPilotStorage('pitchpilot_ops_fixtures', []));
       const [trainingSessions, setTrainingSessions] = useState(() => readPitchPilotStorage('pitchpilot_ops_training_sessions', []));
       const [attendanceRecords, setAttendanceRecords] = useState(() => readPitchPilotStorage('pitchpilot_ops_attendance', []));
@@ -2136,6 +2203,7 @@
       const [frameNote, setFrameNote] = useState('');
 
       const [activeWorkspaceTab, setActiveWorkspaceTab] = useState('squad');
+      const cloudActiveTabReadOnly = pitchpilotIsTabReadOnlyForRole(activeWorkspaceTab);
       const [playerDraft, setPlayerDraft] = useState({ name: '', number: '', role: 'Midfielder' });
       const [matchInfo, setMatchInfo] = useState(() => readPitchPilotStorage('pitchpilot_elite_match_info', {
         homeTeam: 'Home Team', awayTeam: 'Opposition', competition: 'Friendly', date: new Date().toISOString().slice(0, 10),
@@ -5056,6 +5124,13 @@
                 ))}
               </div>
 
+              {cloudActiveTabReadOnly && (
+                <div className="pitchpilot-readonly-banner" role="status">
+                  View-only — your role ({activeCloudMembership?.role}) on {activeCloudMembership?.club_workspaces?.club_name || 'this cloud club'} does not allow editing this section.
+                </div>
+              )}
+
+              <div className={cloudActiveTabReadOnly ? 'pitchpilot-readonly-lock' : ''} aria-disabled={cloudActiveTabReadOnly || undefined}>
 
               {activeWorkspaceTab === 'club' && (
                 <section className="elite-panel" aria-label="Club workspace and device storage">
@@ -5264,6 +5339,46 @@
                             {cloudBusy ? 'Please wait…' : 'Send invitation'}
                           </button>
                         </form>
+                      )}
+
+                      {cloudCanManageStaff && (
+                        <div style={{marginTop:'.8rem'}}>
+                          <h4 className="section-title">Staff & access</h4>
+                          {cloudStaffLoading ? (
+                            <div className="elite-empty">Loading staff…</div>
+                          ) : cloudStaffList.length === 0 ? (
+                            <div className="elite-empty">No staff yet besides you.</div>
+                          ) : (
+                            <div className="elite-frame-list">
+                              {cloudStaffList.map(member => (
+                                <div className="elite-frame" key={member.user_id}>
+                                  <div className="elite-frame-main">
+                                    <strong>{member.email || member.user_id}{member.is_self ? ' (you)' : ''}</strong>
+                                    <span>{member.membership_status}{member.role === 'club_owner' ? ' · club owner' : ''}</span>
+                                  </div>
+                                  {member.role === 'club_owner' ? (
+                                    <span className="elite-count">OWNER</span>
+                                  ) : member.is_self ? (
+                                    <span className="elite-count">{member.role.toUpperCase()}</span>
+                                  ) : (
+                                    <>
+                                      <select value={member.role} disabled={cloudBusy}
+                                        onChange={e => handleCloudRoleChange(member.user_id, e.target.value)}
+                                        style={{marginRight:'.4rem'}}>
+                                        <option value="club_admin">Club admin</option>
+                                        <option value="coach">Coach</option>
+                                        <option value="analyst">Analyst</option>
+                                        <option value="viewer">Viewer</option>
+                                      </select>
+                                      <button type="button" className="elite-remove" disabled={cloudBusy}
+                                        onClick={() => handleCloudRevoke(member.user_id)}>Revoke</button>
+                                    </>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
                   )}
@@ -5996,6 +6111,8 @@
                   <p className="elite-help">The report opens your browser's print dialog. Choose “Save as PDF”. PNG exports the current pitch, while JSON preserves editable tactical data for later import.</p>
                 </section>
               )}
+
+              </div>
 
             </div>
 
