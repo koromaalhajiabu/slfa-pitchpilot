@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slfa-pitchpilot-club-edition-v31';
+const CACHE_NAME = 'slfa-pitchpilot-club-edition-v32';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const CDN_SCRIPTS = [
   'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
   'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
   'https://unpkg.com/framer-motion@11.11.9/dist/framer-motion.js',
+  'https://unpkg.com/three@0.160.0/build/three.min.js',
   'https://unpkg.com/@babel/standalone/babel.min.js'
 ];
 
