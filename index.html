@@ -5339,7 +5339,19 @@
                           <strong>Multi-device sync for this device workspace</strong>
                           <label style={{display:'flex', alignItems:'center', gap:'.5rem', marginTop:'.4rem', cursor:'pointer'}}>
                             <input type="checkbox" checked={cloudSyncEnabled}
-                              onChange={e => setCloudSyncEnabled(e.target.checked)} />
+                              onChange={e => {
+                                if (e.target.checked && !cloudSyncEnabled) {
+                                  const confirmed = confirm(
+                                    'Turn on cloud sync for this device workspace?\n\n' +
+                                    'This device\'s squad, fixtures, training, attendance and formations for "' +
+                                    (activeCloudMembership?.club_workspaces?.club_name || 'this cloud club') +
+                                    '" will be uploaded, and the latest copies from any other signed-in devices will be pulled down.\n\n' +
+                                    'Club records remain club-owned. You can turn this off again at any time; turning it off does not delete anything already synced.'
+                                  );
+                                  if (!confirmed) return;
+                                }
+                                setCloudSyncEnabled(e.target.checked);
+                              }} />
                             Sync squad, fixtures, training, attendance and formations with the active cloud club
                           </label>
                           <p className="elite-help">Off by default. When on, this device's records for the selected cloud club are uploaded and any newer records from other signed-in devices are pulled down. If two devices edit the same thing before syncing, the most recent one wins.</p>

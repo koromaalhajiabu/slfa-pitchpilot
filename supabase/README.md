@@ -11,6 +11,8 @@ API URL: `https://bqgpdtxtgfvovsaizblp.supabase.co`
 - `snapshots/20261221_pitchpilot_full_schema_baseline.sql`: point-in-time schema reconstruction captured from the hosted project on 2026-12-21.
 - `AUTH_VALIDATION.md`: steps for live registration, email, invitation, recovery and browser-function validation.
 - `SECURITY_TESTS.md`: recorded simulated RLS test outcomes and limitations.
+- `MANUAL_TEST_CHECKLIST.md`: the human-required end-to-end checks (real emails, two real
+  devices) for the cloud account, sync and role features now wired into `index.html`.
 
 ## Baseline snapshot warning
 
@@ -33,3 +35,5 @@ After checking out this repository and linking the intended project, use the Sup
 ## Current validation status
 
 The hosted database was structurally inspected and the simulated two-club RLS tests are recorded in `SECURITY_TESTS.md`. Live email delivery, real-account invitation acceptance, password recovery and an authenticated browser invocation remain unverified. Do not describe these as passed.
+
+As of 2026-12-23, `index.html` actually calls this backend (Supabase Auth, `pitchpilot-club-management` v3, direct RLS-protected table access for sync and staff data). See the "2026-12-23 update" section at the bottom of `SECURITY_TESTS.md` for what that unlocked us to re-verify automatically, and `MANUAL_TEST_CHECKLIST.md` for what still needs a human with two real accounts.
