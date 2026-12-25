@@ -457,7 +457,63 @@
       background: linear-gradient(145deg, #2676b8, #124b7e);
       box-shadow: 0 5px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.22);
       font-size: .72rem;
+      position: relative;
     }
+    .player-badge::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -.38rem;
+      width: 1.55rem;
+      height: .42rem;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, rgba(0,0,0,.52), transparent 72%);
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    /* Broadcast-grade turf: floodlight falloff, ground shadow vignette, fine grain */
+    .pitch::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(120% 65% at 50% -8%, rgba(255,255,255,.16), transparent 56%),
+        radial-gradient(140% 85% at 50% 108%, rgba(0,0,0,.32), transparent 62%),
+        radial-gradient(95% 70% at 50% 50%, transparent 58%, rgba(0,0,0,.2) 100%),
+        radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 3px 3px;
+      pointer-events: none;
+    }
+
+    /* Real field markings: corner arcs, six-yard boxes, penalty arcs/spots, goal mouths */
+    .field-markings-extra { opacity: .92; }
+    .field-markings-extra .fm-line { fill: none; stroke: rgba(255,255,255,.55); stroke-width: .38; }
+    .field-markings-extra .fm-spot { fill: rgba(255,255,255,.68); }
+    .field-markings-extra .fm-goal { stroke: rgba(255,255,255,.72); stroke-width: .42; fill: url(#pitchpilot-net); }
+    .pitch-chalkboard .field-markings-extra .fm-line { stroke: #42566b; }
+    .pitch-chalkboard .field-markings-extra .fm-spot { fill: #42566b; }
+    .pitch-chalkboard .field-markings-extra .fm-goal { stroke: #42566b; }
+
+    /* Goal frame posts, set just inside the goal line so they read without
+       escaping the pitch's own clipped bounds */
+    .goal-frame { position: absolute; left: 50%; width: 13%; height: 1.5rem; transform: translateX(-50%); pointer-events: none; z-index: 2; }
+    .goal-frame-top { top: 0; }
+    .goal-frame-bottom { bottom: 0; }
+    .goal-post-bar { position: absolute; left: 0; right: 0; height: .3rem; border-radius: .15rem; background: linear-gradient(180deg, #fdfefe, #c9d8e2); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+    .goal-frame-top .goal-post-bar { top: 0; }
+    .goal-frame-bottom .goal-post-bar { bottom: 0; }
+    .goal-post-upright { position: absolute; top: 0; bottom: 0; width: .28rem; border-radius: .14rem; background: linear-gradient(180deg, #fdfefe, #c9d8e2); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+    .goal-post-upright.left { left: 0; }
+    .goal-post-upright.right { right: 0; }
+    .goal-net {
+      position: absolute; inset: .3rem .28rem 0 .28rem;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.3) 0, rgba(255,255,255,.3) 1px, transparent 1px, transparent 5px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,.3) 0, rgba(255,255,255,.3) 1px, transparent 1px, transparent 5px);
+      opacity: .55;
+    }
+    .goal-frame-top .goal-net { background: linear-gradient(180deg, rgba(0,0,0,.08), transparent), repeating-linear-gradient(45deg, rgba(255,255,255,.3) 0, rgba(255,255,255,.3) 1px, transparent 1px, transparent 5px), repeating-linear-gradient(-45deg, rgba(255,255,255,.3) 0, rgba(255,255,255,.3) 1px, transparent 1px, transparent 5px); }
     .player-badge.opponent { background: linear-gradient(145deg, #dc5656, #9d292e); }
     .player-badge.selected {
       background: linear-gradient(145deg, #55e59b, #16a66a);
@@ -4887,6 +4943,19 @@
               <div className="penalty-box-top" />
               <div className="penalty-box-bottom" />
 
+              <div className="goal-frame goal-frame-top" aria-hidden="true">
+                <div className="goal-post-bar" />
+                <div className="goal-post-upright left" />
+                <div className="goal-post-upright right" />
+                <div className="goal-net" />
+              </div>
+              <div className="goal-frame goal-frame-bottom" aria-hidden="true">
+                <div className="goal-post-bar" />
+                <div className="goal-post-upright left" />
+                <div className="goal-post-upright right" />
+                <div className="goal-net" />
+              </div>
+
               {showHeatmap && (
                 <div className="heatmap-overlay">
                   <div className="heatmap-third" title="Attacking Third" />
@@ -4901,7 +4970,32 @@
                   <marker id="pitchpilot-player-run-arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="#60a5fa" /></marker>
                   <marker id="pitchpilot-dribble-arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="#a3e635" /></marker>
                   <marker id="pitchpilot-pass-arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="#fbbf24" /></marker>
+                  <pattern id="pitchpilot-net" width="1.4" height="1.4" patternUnits="userSpaceOnUse">
+                    <path d="M0,1.4 L1.4,0" stroke="rgba(255,255,255,.4)" strokeWidth=".12" />
+                    <path d="M-0.35,0.35 L0.35,-0.35" stroke="rgba(255,255,255,.4)" strokeWidth=".12" />
+                    <path d="M1.05,1.75 L1.75,1.05" stroke="rgba(255,255,255,.4)" strokeWidth=".12" />
+                  </pattern>
                 </defs>
+
+                <g className="field-markings-extra">
+                  <path className="fm-line" d="M 0,3.2 A 3.2,3.2 0 0 0 3.2,0" />
+                  <path className="fm-line" d="M 96.8,0 A 3.2,3.2 0 0 0 100,3.2" />
+                  <path className="fm-line" d="M 100,96.8 A 3.2,3.2 0 0 0 96.8,100" />
+                  <path className="fm-line" d="M 3.2,100 A 3.2,3.2 0 0 0 0,96.8" />
+
+                  <rect className="fm-line" x="36.5" y="0" width="27" height="6" />
+                  <rect className="fm-line" x="36.5" y="94" width="27" height="6" />
+
+                  <path className="fm-line" d="M 38.5,15 A 11,11 0 0 0 61.5,15" />
+                  <path className="fm-line" d="M 61.5,85 A 11,11 0 0 0 38.5,85" />
+
+                  <circle className="fm-spot" cx="50" cy="11.2" r=".55" />
+                  <circle className="fm-spot" cx="50" cy="88.8" r=".55" />
+
+                  <rect className="fm-goal" x="44.5" y="0" width="11" height="1.9" />
+                  <rect className="fm-goal" x="44.5" y="98.1" width="11" height="1.9" />
+                </g>
+
                 {lines.map((line, idx) => {
                   const kind = line.kind || 'coach-arrow';
                   const color = kind === 'pass' ? '#fbbf24' : kind === 'dribble' ? '#a3e635' : kind === 'player-run' ? '#60a5fa' : '#fb923c';
